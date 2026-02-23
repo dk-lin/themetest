@@ -127,6 +127,7 @@ export const WithSearch: Story = {
       pagination={{ pageSize: 5 }}
       dateFormatter="string"
       headerTitle={<TableHeader>Searchable Payments</TableHeader>}
+      search={{ labelWidth: 'auto' }}
       toolBarRender={() => [
         <NswButton key="export" variant="secondary">Export</NswButton>,
       ]}
