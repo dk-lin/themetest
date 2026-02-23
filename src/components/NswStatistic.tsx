@@ -3,6 +3,11 @@ import { Statistic as AntStatistic, StatisticProps as AntStatisticProps } from '
 
 export interface NswStatisticProps extends AntStatisticProps {}
 
-export const NswStatistic: React.FC<NswStatisticProps> = (props) => <AntStatistic {...props} />;
+export const NswStatistic: React.FC<NswStatisticProps> & {
+  Countdown: typeof AntStatistic.Countdown;
+} = Object.assign(
+  (props: NswStatisticProps) => <AntStatistic {...props} />,
+  { Countdown: AntStatistic.Countdown }
+);
 
 export default NswStatistic;

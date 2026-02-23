@@ -159,7 +159,7 @@ export const CollapsibleSider: Story = {
         <NswLayout>
           <NswLayout.Header style={{ ...headerStyle, justifyContent: 'space-between' }}>
             <NswButton
-              variant="outline"
+              variant="ghost"
               aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
               icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
               onClick={() => setCollapsed(!collapsed)}

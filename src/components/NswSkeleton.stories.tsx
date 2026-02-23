@@ -100,7 +100,7 @@ export const ListSkeleton: Story = {
     <NswList
       aria-label="Loading list"
       itemLayout="horizontal"
-      dataSource={[1, 2, 3]}
+      dataSource={[{}, {}, {}]}
       renderItem={() => (
         <NswList.Item>
           <NswSkeleton avatar active paragraph={{ rows: 1 }} />

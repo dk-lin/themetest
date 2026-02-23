@@ -28,7 +28,7 @@ export const Default: Story = {
   args: {
     'aria-label': 'Simple list',
     dataSource: simpleData,
-    renderItem: (item: string) => <NswList.Item>{item}</NswList.Item>,
+    renderItem: (item) => <NswList.Item>{item as string}</NswList.Item>,
   },
 };
 
@@ -37,7 +37,7 @@ export const Bordered: Story = {
     'aria-label': 'Bordered list',
     bordered: true,
     dataSource: simpleData,
-    renderItem: (item: string) => <NswList.Item>{item}</NswList.Item>,
+    renderItem: (item) => <NswList.Item>{item as string}</NswList.Item>,
     header: <div>Header</div>,
     footer: <div>Footer</div>,
   },

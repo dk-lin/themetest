@@ -16,7 +16,7 @@ export interface NswListItemProps extends ListItemProps {
  * NSW DDS styled List component
  * Displays content in a structured list format
  */
-export const NswList = <T extends object>({ 
+export const NswList = <T,>({ 
   'aria-label': ariaLabel,
   ...props 
 }: NswListProps<T>) => {

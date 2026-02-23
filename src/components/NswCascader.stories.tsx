@@ -90,7 +90,7 @@ export const Searchable: Story = {
     placeholder: 'Search and select',
     options,
     showSearch: {
-      filter: (inputValue, path) =>
+      filter: (inputValue: string, path: { label?: string }[]) =>
         path.some(
           (option) =>
             (option.label as string).toLowerCase().indexOf(inputValue.toLowerCase()) > -1

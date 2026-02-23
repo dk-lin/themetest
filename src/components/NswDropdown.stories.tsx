@@ -95,7 +95,7 @@ export const IconTrigger: Story = {
   render: () => (
     <NswDropdown menu={{ items }} trigger={['click']}>
       <NswButton 
-        variant="outline" 
+        variant="secondary" 
         aria-label="More actions"
         icon={<MoreOutlined />}
       />

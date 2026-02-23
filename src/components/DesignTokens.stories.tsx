@@ -200,16 +200,16 @@ export const AllTokens: StoryObj = {
           Single source of truth for all design values. Import from <code>theme/nswTokens</code>.
         </p>
       </div>
-      {BrandColors.render?.({} as any)}
-      {GreyScale.render?.({} as any)}
-      {StatusColors.render?.({} as any)}
-      {Spacing.render?.({} as any)}
-      {Typography.render?.({} as any)}
-      {Elevation.render?.({} as any)}
-      {Borders.render?.({} as any)}
-      {Breakpoints.render?.({} as any)}
-      {Transitions.render?.({} as any)}
-      {LayoutTokens.render?.({} as any)}
+      {BrandColors.render?.({} as any, {} as any)}
+      {GreyScale.render?.({} as any, {} as any)}
+      {StatusColors.render?.({} as any, {} as any)}
+      {Spacing.render?.({} as any, {} as any)}
+      {Typography.render?.({} as any, {} as any)}
+      {Elevation.render?.({} as any, {} as any)}
+      {Borders.render?.({} as any, {} as any)}
+      {Breakpoints.render?.({} as any, {} as any)}
+      {Transitions.render?.({} as any, {} as any)}
+      {LayoutTokens.render?.({} as any, {} as any)}
     </div>
   ),
 };
