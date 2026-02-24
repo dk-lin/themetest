@@ -1,58 +1,46 @@
 import React from 'react';
 import { Slider } from 'antd';
 import type { SliderSingleProps, SliderRangeProps } from 'antd/es/slider';
+import { nswTokens } from '../theme';
 
 export interface NswSliderProps extends Omit<SliderSingleProps, 'range'> {
-  /** Accessible label for the slider */
   label: string;
-  /** Help text displayed below the slider */
   helpText?: string;
-  /** Whether this is a range slider */
   range?: false;
 }
 
 export interface NswRangeSliderProps extends Omit<SliderRangeProps, 'range'> {
-  /** Accessible label for the slider */
   label: string;
-  /** Help text displayed below the slider */
   helpText?: string;
-  /** Whether this is a range slider */
   range: true;
 }
 
-/**
- * NSW DDS styled Slider component
- * Slider input for selecting values from a range
- */
 export const NswSlider: React.FC<NswSliderProps | NswRangeSliderProps> = ({
   label,
   helpText,
   id,
   ...props
 }) => {
-  const inputId = id || `slider-${label.toLowerCase().replace(/\s+/g, '-')}`;
+  const inputId = id || `slider-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+  const labelId = `${inputId}-label`;
   const helpId = helpText ? `${inputId}-help` : undefined;
-  
+
   return (
     <div>
-      <label 
+      <label
         htmlFor={inputId}
-        id={`${inputId}-label`}
-        style={{ 
-          display: 'block', 
-          marginBottom: 4,
-          fontWeight: 600,
-        }}
+        id={labelId}
+        style={{ display: 'block', marginBottom: nswTokens.spacing.xs, fontWeight: nswTokens.typography.weight.medium }}
       >
         {label}
       </label>
       <Slider
-        aria-labelledby={`${inputId}-label`}
+        aria-labelledby={labelId}
         aria-describedby={helpId}
         {...props}
       />
       {helpText && (
-        <div id={helpId} style={{ fontSize: 12, color: '#495054', marginTop: 4 }}>
+        <div id={helpId} style={{ fontSize: nswTokens.typography.size.md, color: nswTokens.grey['02'], marginTop: nswTokens.spacing.xs }}>
           {helpText}
         </div>
       )}

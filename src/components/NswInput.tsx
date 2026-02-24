@@ -15,19 +15,27 @@ export const NswInput: React.FC<NswInputProps> = ({
   id,
   ...props
 }) => {
-  const inputId = id || `input-${label.toLowerCase().replace(/\s+/g, '-')}`;
+  const inputId = id || `input-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+  const helperId = helperText ? `${inputId}-helper` : undefined;
+  const errorId = error ? `${inputId}-error` : undefined;
 
   return (
     <div style={{ marginBottom: nswTokens.spacing.md }}>
       <label htmlFor={inputId} style={{ display: 'block', marginBottom: nswTokens.spacing.sm, fontWeight: nswTokens.typography.weight.medium }}>
         {label}
       </label>
-      <AntInput id={inputId} status={error ? 'error' : undefined} {...props} />
+      <AntInput
+        id={inputId}
+        status={error ? 'error' : undefined}
+        aria-describedby={[helperId, errorId].filter(Boolean).join(' ') || undefined}
+        aria-invalid={!!error || undefined}
+        {...props}
+      />
       {helperText && !error && (
-        <div style={{ marginTop: nswTokens.spacing.xs, fontSize: nswTokens.typography.size.md, color: nswTokens.grey['02'] }}>{helperText}</div>
+        <div id={helperId} style={{ marginTop: nswTokens.spacing.xs, fontSize: nswTokens.typography.size.md, color: nswTokens.grey['02'] }}>{helperText}</div>
       )}
       {error && (
-        <div role="alert" style={{ marginTop: nswTokens.spacing.xs, fontSize: nswTokens.typography.size.md, color: nswTokens.status.error }}>{error}</div>
+        <div id={errorId} role="alert" style={{ marginTop: nswTokens.spacing.xs, fontSize: nswTokens.typography.size.md, color: nswTokens.status.error }}>{error}</div>
       )}
     </div>
   );

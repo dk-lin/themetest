@@ -1,23 +1,18 @@
 import React from 'react';
 import { DatePicker as AntDatePicker } from 'antd';
 import type { DatePickerProps as AntDatePickerProps } from 'antd';
+import type { RangePickerProps as AntRangePickerProps } from 'antd/es/date-picker';
+import { nswTokens } from '../theme';
 
 const { RangePicker } = AntDatePicker;
 
 export interface NswDatePickerProps extends AntDatePickerProps {
-  /** Accessible label for the date picker (required) */
   label: string;
-  /** Helper text displayed below the picker */
   helperText?: string;
-  /** Error message (displays error state when provided) */
   error?: string;
-  /** Hide the label visually (still accessible to screen readers) */
   hideLabel?: boolean;
 }
 
-/**
- * NSW DDS styled DatePicker with built-in accessibility.
- */
 export const NswDatePicker: React.FC<NswDatePickerProps> = ({
   label,
   helperText,
@@ -26,19 +21,19 @@ export const NswDatePicker: React.FC<NswDatePickerProps> = ({
   id,
   ...props
 }) => {
-  const pickerId = id || `datepicker-${label.toLowerCase().replace(/\s+/g, '-')}`;
-  const helperId = `${pickerId}-helper`;
-  const errorId = `${pickerId}-error`;
+  const pickerId = id || `datepicker-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+  const helperId = helperText ? `${pickerId}-helper` : undefined;
+  const errorId = error ? `${pickerId}-error` : undefined;
 
   return (
-    <div style={{ marginBottom: 16 }}>
+    <div style={{ marginBottom: nswTokens.spacing.md }}>
       <label
         htmlFor={pickerId}
         style={{
           display: hideLabel ? 'none' : 'block',
-          marginBottom: 8,
-          fontWeight: 500,
-          color: '#22272B',
+          marginBottom: nswTokens.spacing.sm,
+          fontWeight: nswTokens.typography.weight.medium,
+          color: nswTokens.grey['01'],
         }}
       >
         {label}
@@ -46,18 +41,18 @@ export const NswDatePicker: React.FC<NswDatePickerProps> = ({
       <AntDatePicker
         id={pickerId}
         status={error ? 'error' : undefined}
-        aria-describedby={error ? errorId : helperText ? helperId : undefined}
-        aria-invalid={!!error}
+        aria-describedby={[helperId, errorId].filter(Boolean).join(' ') || undefined}
+        aria-invalid={!!error || undefined}
         style={{ width: '100%', ...props.style }}
         {...props}
       />
       {helperText && !error && (
-        <div id={helperId} style={{ marginTop: 4, fontSize: 14, color: '#495054' }}>
+        <div id={helperId} style={{ marginTop: nswTokens.spacing.xs, fontSize: nswTokens.typography.size.md, color: nswTokens.grey['02'] }}>
           {helperText}
         </div>
       )}
       {error && (
-        <div id={errorId} role="alert" style={{ marginTop: 4, fontSize: 14, color: '#B81237' }}>
+        <div id={errorId} role="alert" style={{ marginTop: nswTokens.spacing.xs, fontSize: nswTokens.typography.size.md, color: nswTokens.status.error }}>
           {error}
         </div>
       )}
@@ -65,14 +60,12 @@ export const NswDatePicker: React.FC<NswDatePickerProps> = ({
   );
 };
 
-// Range Picker variant
-export interface NswRangePickerProps {
+export interface NswRangePickerProps extends Omit<AntRangePickerProps, 'id'> {
   label: string;
   helperText?: string;
   error?: string;
   hideLabel?: boolean;
   id?: string;
-  [key: string]: any;
 }
 
 export const NswRangePicker: React.FC<NswRangePickerProps> = ({
@@ -83,19 +76,19 @@ export const NswRangePicker: React.FC<NswRangePickerProps> = ({
   id,
   ...props
 }) => {
-  const pickerId = id || `rangepicker-${label.toLowerCase().replace(/\s+/g, '-')}`;
-  const helperId = `${pickerId}-helper`;
-  const errorId = `${pickerId}-error`;
+  const pickerId = id || `rangepicker-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+  const helperId = helperText ? `${pickerId}-helper` : undefined;
+  const errorId = error ? `${pickerId}-error` : undefined;
 
   return (
-    <div style={{ marginBottom: 16 }}>
+    <div style={{ marginBottom: nswTokens.spacing.md }}>
       <label
         htmlFor={pickerId}
         style={{
           display: hideLabel ? 'none' : 'block',
-          marginBottom: 8,
-          fontWeight: 500,
-          color: '#22272B',
+          marginBottom: nswTokens.spacing.sm,
+          fontWeight: nswTokens.typography.weight.medium,
+          color: nswTokens.grey['01'],
         }}
       >
         {label}
@@ -103,17 +96,18 @@ export const NswRangePicker: React.FC<NswRangePickerProps> = ({
       <RangePicker
         id={pickerId}
         status={error ? 'error' : undefined}
-        aria-describedby={error ? errorId : helperText ? helperId : undefined}
+        aria-describedby={[helperId, errorId].filter(Boolean).join(' ') || undefined}
+        aria-invalid={!!error || undefined}
         style={{ width: '100%', ...props.style }}
         {...props}
       />
       {helperText && !error && (
-        <div id={helperId} style={{ marginTop: 4, fontSize: 14, color: '#495054' }}>
+        <div id={helperId} style={{ marginTop: nswTokens.spacing.xs, fontSize: nswTokens.typography.size.md, color: nswTokens.grey['02'] }}>
           {helperText}
         </div>
       )}
       {error && (
-        <div id={errorId} role="alert" style={{ marginTop: 4, fontSize: 14, color: '#B81237' }}>
+        <div id={errorId} role="alert" style={{ marginTop: nswTokens.spacing.xs, fontSize: nswTokens.typography.size.md, color: nswTokens.status.error }}>
           {error}
         </div>
       )}

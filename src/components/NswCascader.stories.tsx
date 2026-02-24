@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { DefaultOptionType } from 'antd/es/cascader';
 import { NswCascader } from './NswCascader';
 
 const meta: Meta<typeof NswCascader> = {
@@ -90,10 +91,10 @@ export const Searchable: Story = {
     placeholder: 'Search and select',
     options,
     showSearch: {
-      filter: (inputValue: string, path: { label?: string }[]) =>
+      filter: (inputValue: string, path: DefaultOptionType[]) =>
         path.some(
           (option) =>
-            (option.label as string).toLowerCase().indexOf(inputValue.toLowerCase()) > -1
+            String(option.label ?? '').toLowerCase().indexOf(inputValue.toLowerCase()) > -1
         ),
     },
   },

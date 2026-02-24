@@ -8,20 +8,7 @@ export interface NswDividerProps extends DividerProps {
 
 export const NswDivider: React.FC<NswDividerProps> = ({
   'aria-label': ariaLabel,
-  children,
   ...props
 }) => {
-  if (children) {
-    return (
-      <div role="separator" aria-label={ariaLabel}>
-        <Divider {...props}>{children}</Divider>
-      </div>
-    );
-  }
-
-  return (
-    <div role="separator">
-      <Divider {...props} />
-    </div>
-  );
+  return <Divider aria-label={ariaLabel} {...props} />;
 };

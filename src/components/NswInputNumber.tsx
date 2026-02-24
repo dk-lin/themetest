@@ -1,5 +1,6 @@
 import React from 'react';
 import { InputNumber as AntInputNumber, InputNumberProps as AntInputNumberProps } from 'antd';
+import { nswTokens } from '../theme';
 
 export interface NswInputNumberProps extends AntInputNumberProps {
   label: string;
@@ -14,15 +15,29 @@ export const NswInputNumber: React.FC<NswInputNumberProps> = ({
   id,
   ...props
 }) => {
-  const inputId = id || `number-${label.toLowerCase().replace(/\s+/g, '-')}`;
+  const inputId = id || `number-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+  const helperId = helperText ? `${inputId}-helper` : undefined;
+  const errorId = error ? `${inputId}-error` : undefined;
+
   return (
-    <div style={{ marginBottom: 16 }}>
-      <label htmlFor={inputId} style={{ display: 'block', marginBottom: 8, fontWeight: 500 }}>
+    <div style={{ marginBottom: nswTokens.spacing.md }}>
+      <label htmlFor={inputId} style={{ display: 'block', marginBottom: nswTokens.spacing.sm, fontWeight: nswTokens.typography.weight.medium }}>
         {label}
       </label>
-      <AntInputNumber id={inputId} status={error ? 'error' : undefined} style={{ width: '100%', ...props.style }} {...props} />
-      {helperText && !error && <div style={{ marginTop: 4, fontSize: 14, color: '#495054' }}>{helperText}</div>}
-      {error && <div role="alert" style={{ marginTop: 4, fontSize: 14, color: '#B81237' }}>{error}</div>}
+      <AntInputNumber
+        id={inputId}
+        status={error ? 'error' : undefined}
+        aria-describedby={[helperId, errorId].filter(Boolean).join(' ') || undefined}
+        aria-invalid={!!error || undefined}
+        style={{ width: '100%', ...props.style }}
+        {...props}
+      />
+      {helperText && !error && (
+        <div id={helperId} style={{ marginTop: nswTokens.spacing.xs, fontSize: nswTokens.typography.size.md, color: nswTokens.grey['02'] }}>{helperText}</div>
+      )}
+      {error && (
+        <div id={errorId} role="alert" style={{ marginTop: nswTokens.spacing.xs, fontSize: nswTokens.typography.size.md, color: nswTokens.status.error }}>{error}</div>
+      )}
     </div>
   );
 };

@@ -1,47 +1,39 @@
 import React from 'react';
 import { Rate } from 'antd';
 import type { RateProps } from 'antd';
+import { nswTokens } from '../theme';
 
 export interface NswRateProps extends RateProps {
-  /** Accessible label for the rating */
   label: string;
-  /** Help text displayed below the rating */
   helpText?: string;
 }
 
-/**
- * NSW DDS styled Rate component
- * Star rating input for feedback
- */
 export const NswRate: React.FC<NswRateProps> = ({
   label,
   helpText,
   id,
   ...props
 }) => {
-  const inputId = id || `rate-${label.toLowerCase().replace(/\s+/g, '-')}`;
+  const inputId = id || `rate-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+  const labelId = `${inputId}-label`;
   const helpId = helpText ? `${inputId}-help` : undefined;
-  
+
   return (
     <div>
-      <label 
+      <label
         htmlFor={inputId}
-        id={`${inputId}-label`}
-        style={{ 
-          display: 'block', 
-          marginBottom: 4,
-          fontWeight: 600,
-        }}
+        id={labelId}
+        style={{ display: 'block', marginBottom: nswTokens.spacing.xs, fontWeight: nswTokens.typography.weight.medium }}
       >
         {label}
       </label>
       <Rate
-        aria-labelledby={`${inputId}-label`}
+        aria-labelledby={labelId}
         aria-describedby={helpId}
         {...props}
       />
       {helpText && (
-        <div id={helpId} style={{ fontSize: 12, color: '#495054', marginTop: 4 }}>
+        <div id={helpId} style={{ fontSize: nswTokens.typography.size.md, color: nswTokens.grey['02'], marginTop: nswTokens.spacing.xs }}>
           {helpText}
         </div>
       )}

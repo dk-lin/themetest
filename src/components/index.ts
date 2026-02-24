@@ -84,7 +84,7 @@ export type { NswDescriptionsProps } from './NswDescriptions';
 export { NswEmpty } from './NswEmpty';
 export type { NswEmptyProps } from './NswEmpty';
 
-export { NswTypography } from './NswTypography';
+export { NswTypography, NswTitle, NswText, NswParagraph, NswLink } from './NswTypography';
 
 export { NswCollapse } from './NswCollapse';
 export type { NswCollapseProps } from './NswCollapse';

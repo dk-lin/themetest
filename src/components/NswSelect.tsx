@@ -1,5 +1,6 @@
 import React from 'react';
 import { Select as AntSelect, SelectProps as AntSelectProps } from 'antd';
+import { nswTokens } from '../theme';
 
 export interface NswSelectProps extends Omit<AntSelectProps, 'mode'> {
   label: string;
@@ -18,11 +19,13 @@ export const NswSelect: React.FC<NswSelectProps> = ({
   id,
   ...props
 }) => {
-  const selectId = id || `select-${label.toLowerCase().replace(/\s+/g, '-')}`;
+  const selectId = id || `select-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+  const helperId = helperText ? `${selectId}-helper` : undefined;
+  const errorId = error ? `${selectId}-error` : undefined;
 
   return (
-    <div style={{ marginBottom: 16 }}>
-      <label htmlFor={selectId} style={{ display: 'block', marginBottom: 8, fontWeight: 500 }}>
+    <div style={{ marginBottom: nswTokens.spacing.md }}>
+      <label htmlFor={selectId} style={{ display: 'block', marginBottom: nswTokens.spacing.sm, fontWeight: nswTokens.typography.weight.medium }}>
         {label}
       </label>
       <AntSelect
@@ -30,14 +33,16 @@ export const NswSelect: React.FC<NswSelectProps> = ({
         mode={multiple ? 'multiple' : undefined}
         showSearch={searchable}
         status={error ? 'error' : undefined}
+        aria-describedby={[helperId, errorId].filter(Boolean).join(' ') || undefined}
+        aria-invalid={!!error || undefined}
         style={{ width: '100%', ...props.style }}
         {...props}
       />
       {helperText && !error && (
-        <div style={{ marginTop: 4, fontSize: 14, color: '#495054' }}>{helperText}</div>
+        <div id={helperId} style={{ marginTop: nswTokens.spacing.xs, fontSize: nswTokens.typography.size.md, color: nswTokens.grey['02'] }}>{helperText}</div>
       )}
       {error && (
-        <div role="alert" style={{ marginTop: 4, fontSize: 14, color: '#B81237' }}>{error}</div>
+        <div id={errorId} role="alert" style={{ marginTop: nswTokens.spacing.xs, fontSize: nswTokens.typography.size.md, color: nswTokens.status.error }}>{error}</div>
       )}
     </div>
   );

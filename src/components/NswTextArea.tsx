@@ -1,6 +1,7 @@
 import React from 'react';
 import { Input } from 'antd';
 import type { TextAreaProps as AntTextAreaProps } from 'antd/es/input';
+import { nswTokens } from '../theme';
 
 const { TextArea: AntTextArea } = Input;
 
@@ -17,15 +18,28 @@ export const NswTextArea: React.FC<NswTextAreaProps> = ({
   id,
   ...props
 }) => {
-  const textareaId = id || `textarea-${label.toLowerCase().replace(/\s+/g, '-')}`;
+  const textareaId = id || `textarea-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+  const helperId = helperText ? `${textareaId}-helper` : undefined;
+  const errorId = error ? `${textareaId}-error` : undefined;
+
   return (
-    <div style={{ marginBottom: 16 }}>
-      <label htmlFor={textareaId} style={{ display: 'block', marginBottom: 8, fontWeight: 500 }}>
+    <div style={{ marginBottom: nswTokens.spacing.md }}>
+      <label htmlFor={textareaId} style={{ display: 'block', marginBottom: nswTokens.spacing.sm, fontWeight: nswTokens.typography.weight.medium }}>
         {label}
       </label>
-      <AntTextArea id={textareaId} status={error ? 'error' : undefined} {...props} />
-      {helperText && !error && <div style={{ marginTop: 4, fontSize: 14, color: '#495054' }}>{helperText}</div>}
-      {error && <div role="alert" style={{ marginTop: 4, fontSize: 14, color: '#B81237' }}>{error}</div>}
+      <AntTextArea
+        id={textareaId}
+        status={error ? 'error' : undefined}
+        aria-describedby={[helperId, errorId].filter(Boolean).join(' ') || undefined}
+        aria-invalid={!!error || undefined}
+        {...props}
+      />
+      {helperText && !error && (
+        <div id={helperId} style={{ marginTop: nswTokens.spacing.xs, fontSize: nswTokens.typography.size.md, color: nswTokens.grey['02'] }}>{helperText}</div>
+      )}
+      {error && (
+        <div id={errorId} role="alert" style={{ marginTop: nswTokens.spacing.xs, fontSize: nswTokens.typography.size.md, color: nswTokens.status.error }}>{error}</div>
+      )}
     </div>
   );
 };

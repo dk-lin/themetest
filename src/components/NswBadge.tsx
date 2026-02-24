@@ -4,7 +4,6 @@ import type { BadgeProps } from 'antd';
 import { nswTokens } from '../theme';
 
 export interface NswBadgeProps extends BadgeProps {
-  /** Accessible label for screen readers */
   'aria-label'?: string;
 }
 
@@ -16,25 +15,21 @@ const statusColorMap: Record<string, string> = {
   default: nswTokens.grey['02'],
 };
 
-/**
- * NSW DDS styled Badge component
- * Displays notification counts or status indicators
- */
 export const NswBadge: React.FC<NswBadgeProps> & {
   Ribbon: typeof Badge.Ribbon;
-} = ({ 
+} = ({
   'aria-label': ariaLabel,
   status,
   color,
   children,
-  ...props 
+  ...props
 }) => {
+  // Use status-mapped colour OR explicit colour — never both
   const resolvedColor = status ? statusColorMap[status] : color;
-  
+
   return (
-    <Badge 
+    <Badge
       color={resolvedColor}
-      status={status}
       {...props}
     >
       {children && (

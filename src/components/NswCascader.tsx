@@ -1,12 +1,12 @@
 import React from 'react';
 import { Cascader } from 'antd';
+import type { CascaderProps as AntCascaderProps, DefaultOptionType } from 'antd/es/cascader';
+import { nswTokens } from '../theme';
 
-export interface NswCascaderProps {
+export interface NswCascaderProps extends Omit<AntCascaderProps, 'label'> {
   label: string;
   helpText?: string;
   error?: string;
-  id?: string;
-  [key: string]: unknown;
 }
 
 export const NswCascader: React.FC<NswCascaderProps> = ({
@@ -16,7 +16,7 @@ export const NswCascader: React.FC<NswCascaderProps> = ({
   id,
   ...props
 }) => {
-  const inputId = id || `cascader-${label.toLowerCase().replace(/\s+/g, '-')}`;
+  const inputId = id || `cascader-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
   const helpId = helpText ? `${inputId}-help` : undefined;
   const errorId = error ? `${inputId}-error` : undefined;
 
@@ -24,7 +24,7 @@ export const NswCascader: React.FC<NswCascaderProps> = ({
     <div>
       <label
         htmlFor={inputId}
-        style={{ display: 'block', marginBottom: 4, fontWeight: 600 }}
+        style={{ display: 'block', marginBottom: nswTokens.spacing.xs, fontWeight: nswTokens.typography.weight.medium }}
       >
         {label}
       </label>
@@ -32,16 +32,17 @@ export const NswCascader: React.FC<NswCascaderProps> = ({
         id={inputId}
         status={error ? 'error' : undefined}
         aria-describedby={[helpId, errorId].filter(Boolean).join(' ') || undefined}
+        aria-invalid={!!error || undefined}
         style={{ width: '100%' }}
-        {...(props as Record<string, unknown>)}
+        {...(props as any)}
       />
       {helpText && !error && (
-        <div id={helpId} style={{ fontSize: 12, color: '#495054', marginTop: 4 }}>
+        <div id={helpId} style={{ fontSize: nswTokens.typography.size.md, color: nswTokens.grey['02'], marginTop: nswTokens.spacing.xs }}>
           {helpText}
         </div>
       )}
       {error && (
-        <div id={errorId} style={{ fontSize: 12, color: '#B81237', marginTop: 4 }} role="alert">
+        <div id={errorId} style={{ fontSize: nswTokens.typography.size.md, color: nswTokens.status.error, marginTop: nswTokens.spacing.xs }} role="alert">
           {error}
         </div>
       )}
