@@ -7,17 +7,20 @@ export interface NswSliderProps extends Omit<SliderSingleProps, 'range'> {
   label: string;
   helpText?: string;
   range?: false;
+  required?: boolean;
 }
 
 export interface NswRangeSliderProps extends Omit<SliderRangeProps, 'range'> {
   label: string;
   helpText?: string;
   range: true;
+  required?: boolean;
 }
 
 export const NswSlider: React.FC<NswSliderProps | NswRangeSliderProps> = ({
   label,
   helpText,
+  required,
   id,
   ...props
 }) => {
@@ -32,11 +35,12 @@ export const NswSlider: React.FC<NswSliderProps | NswRangeSliderProps> = ({
         id={labelId}
         style={{ display: 'block', marginBottom: nswTokens.spacing.xs, fontWeight: nswTokens.typography.weight.medium }}
       >
-        {label}
+        {label}{required && <span style={{ color: nswTokens.status.error, marginLeft: 4 }} aria-hidden="true">*</span>}
       </label>
       <Slider
         aria-labelledby={labelId}
         aria-describedby={helpId}
+        aria-required={required || undefined}
         {...props}
       />
       {helpText && (

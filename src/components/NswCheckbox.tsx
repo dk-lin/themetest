@@ -11,6 +11,7 @@ export interface NswCheckboxGroupProps extends AntCheckboxGroupProps {
   label: string;
   helperText?: string;
   error?: string;
+  required?: boolean;
 }
 
 export const NswCheckbox: React.FC<NswCheckboxProps> = ({ label, children, ...props }) => (
@@ -21,6 +22,7 @@ export const NswCheckboxGroup: React.FC<NswCheckboxGroupProps> = ({
   label,
   helperText,
   error,
+  required,
   ...props
 }) => {
   const groupId = label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
@@ -35,8 +37,11 @@ export const NswCheckboxGroup: React.FC<NswCheckboxGroupProps> = ({
       aria-labelledby={labelId}
       aria-describedby={[helperId, errorId].filter(Boolean).join(' ') || undefined}
       aria-invalid={!!error || undefined}
+      aria-required={required || undefined}
     >
-      <div id={labelId} style={{ marginBottom: nswTokens.spacing.sm, fontWeight: nswTokens.typography.weight.medium }}>{label}</div>
+      <div id={labelId} style={{ marginBottom: nswTokens.spacing.sm, fontWeight: nswTokens.typography.weight.medium }}>
+        {label}{required && <span style={{ color: nswTokens.status.error, marginLeft: 4 }} aria-hidden="true">*</span>}
+      </div>
       <AntCheckbox.Group {...props} />
       {helperText && !error && <div id={helperId} style={{ marginTop: nswTokens.spacing.xs, fontSize: nswTokens.typography.size.md, color: nswTokens.grey['02'] }}>{helperText}</div>}
       {error && <div id={errorId} role="alert" style={{ marginTop: nswTokens.spacing.xs, fontSize: nswTokens.typography.size.md, color: nswTokens.status.error }}>{error}</div>}

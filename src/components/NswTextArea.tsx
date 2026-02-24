@@ -9,12 +9,14 @@ export interface NswTextAreaProps extends AntTextAreaProps {
   label: string;
   helperText?: string;
   error?: string;
+  required?: boolean;
 }
 
 export const NswTextArea: React.FC<NswTextAreaProps> = ({
   label,
   helperText,
   error,
+  required,
   id,
   ...props
 }) => {
@@ -25,13 +27,14 @@ export const NswTextArea: React.FC<NswTextAreaProps> = ({
   return (
     <div style={{ marginBottom: nswTokens.spacing.md }}>
       <label htmlFor={textareaId} style={{ display: 'block', marginBottom: nswTokens.spacing.sm, fontWeight: nswTokens.typography.weight.medium }}>
-        {label}
+        {label}{required && <span style={{ color: nswTokens.status.error, marginLeft: 4 }} aria-hidden="true">*</span>}
       </label>
       <AntTextArea
         id={textareaId}
         status={error ? 'error' : undefined}
         aria-describedby={[helperId, errorId].filter(Boolean).join(' ') || undefined}
         aria-invalid={!!error || undefined}
+        aria-required={required || undefined}
         {...props}
       />
       {helperText && !error && (

@@ -7,12 +7,14 @@ export interface NswCascaderProps extends Omit<AntCascaderProps, 'label'> {
   label: string;
   helpText?: string;
   error?: string;
+  required?: boolean;
 }
 
 export const NswCascader: React.FC<NswCascaderProps> = ({
   label,
   helpText,
   error,
+  required,
   id,
   ...props
 }) => {
@@ -26,13 +28,14 @@ export const NswCascader: React.FC<NswCascaderProps> = ({
         htmlFor={inputId}
         style={{ display: 'block', marginBottom: nswTokens.spacing.xs, fontWeight: nswTokens.typography.weight.medium }}
       >
-        {label}
+        {label}{required && <span style={{ color: nswTokens.status.error, marginLeft: 4 }} aria-hidden="true">*</span>}
       </label>
       <Cascader
         id={inputId}
         status={error ? 'error' : undefined}
         aria-describedby={[helpId, errorId].filter(Boolean).join(' ') || undefined}
         aria-invalid={!!error || undefined}
+        aria-required={required || undefined}
         style={{ width: '100%' }}
         {...(props as any)}
       />

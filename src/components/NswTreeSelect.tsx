@@ -7,12 +7,14 @@ export interface NswTreeSelectProps extends TreeSelectProps {
   label: string;
   helpText?: string;
   error?: string;
+  required?: boolean;
 }
 
 export const NswTreeSelect: React.FC<NswTreeSelectProps> = ({
   label,
   helpText,
   error,
+  required,
   id,
   status,
   ...props
@@ -27,13 +29,14 @@ export const NswTreeSelect: React.FC<NswTreeSelectProps> = ({
         htmlFor={inputId}
         style={{ display: 'block', marginBottom: nswTokens.spacing.xs, fontWeight: nswTokens.typography.weight.medium }}
       >
-        {label}
+        {label}{required && <span style={{ color: nswTokens.status.error, marginLeft: 4 }} aria-hidden="true">*</span>}
       </label>
       <TreeSelect
         id={inputId}
         status={error ? 'error' : status}
         aria-describedby={[helpId, errorId].filter(Boolean).join(' ') || undefined}
         aria-invalid={!!error || undefined}
+        aria-required={required || undefined}
         style={{ width: '100%' }}
         {...props}
       />

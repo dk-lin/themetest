@@ -6,12 +6,14 @@ export interface NswInputNumberProps extends AntInputNumberProps {
   label: string;
   helperText?: string;
   error?: string;
+  required?: boolean;
 }
 
 export const NswInputNumber: React.FC<NswInputNumberProps> = ({
   label,
   helperText,
   error,
+  required,
   id,
   ...props
 }) => {
@@ -22,13 +24,14 @@ export const NswInputNumber: React.FC<NswInputNumberProps> = ({
   return (
     <div style={{ marginBottom: nswTokens.spacing.md }}>
       <label htmlFor={inputId} style={{ display: 'block', marginBottom: nswTokens.spacing.sm, fontWeight: nswTokens.typography.weight.medium }}>
-        {label}
+        {label}{required && <span style={{ color: nswTokens.status.error, marginLeft: 4 }} aria-hidden="true">*</span>}
       </label>
       <AntInputNumber
         id={inputId}
         status={error ? 'error' : undefined}
         aria-describedby={[helperId, errorId].filter(Boolean).join(' ') || undefined}
         aria-invalid={!!error || undefined}
+        aria-required={required || undefined}
         style={{ width: '100%', ...props.style }}
         {...props}
       />

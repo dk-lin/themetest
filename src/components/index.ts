@@ -64,6 +64,10 @@ export type { NswRateProps } from './NswRate';
 export { NswSlider } from './NswSlider';
 export type { NswSliderProps, NswRangeSliderProps } from './NswSlider';
 
+// Form
+export { NswForm } from './NswForm';
+export type { NswFormProps, NswFormItemProps } from './NswForm';
+
 // Data Display
 export { NswTable } from './NswTable';
 export type { NswTableProps } from './NswTable';

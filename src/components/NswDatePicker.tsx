@@ -11,6 +11,7 @@ export interface NswDatePickerProps extends AntDatePickerProps {
   helperText?: string;
   error?: string;
   hideLabel?: boolean;
+  required?: boolean;
 }
 
 export const NswDatePicker: React.FC<NswDatePickerProps> = ({
@@ -18,6 +19,7 @@ export const NswDatePicker: React.FC<NswDatePickerProps> = ({
   helperText,
   error,
   hideLabel = false,
+  required,
   id,
   ...props
 }) => {
@@ -36,13 +38,14 @@ export const NswDatePicker: React.FC<NswDatePickerProps> = ({
           color: nswTokens.grey['01'],
         }}
       >
-        {label}
+        {label}{required && <span style={{ color: nswTokens.status.error, marginLeft: 4 }} aria-hidden="true">*</span>}
       </label>
       <AntDatePicker
         id={pickerId}
         status={error ? 'error' : undefined}
         aria-describedby={[helperId, errorId].filter(Boolean).join(' ') || undefined}
         aria-invalid={!!error || undefined}
+        aria-required={required || undefined}
         style={{ width: '100%', ...props.style }}
         {...props}
       />
@@ -66,6 +69,7 @@ export interface NswRangePickerProps extends Omit<AntRangePickerProps, 'id'> {
   error?: string;
   hideLabel?: boolean;
   id?: string;
+  required?: boolean;
 }
 
 export const NswRangePicker: React.FC<NswRangePickerProps> = ({
@@ -73,6 +77,7 @@ export const NswRangePicker: React.FC<NswRangePickerProps> = ({
   helperText,
   error,
   hideLabel = false,
+  required,
   id,
   ...props
 }) => {
@@ -91,13 +96,14 @@ export const NswRangePicker: React.FC<NswRangePickerProps> = ({
           color: nswTokens.grey['01'],
         }}
       >
-        {label}
+        {label}{required && <span style={{ color: nswTokens.status.error, marginLeft: 4 }} aria-hidden="true">*</span>}
       </label>
       <RangePicker
         id={pickerId}
         status={error ? 'error' : undefined}
         aria-describedby={[helperId, errorId].filter(Boolean).join(' ') || undefined}
         aria-invalid={!!error || undefined}
+        aria-required={required || undefined}
         style={{ width: '100%', ...props.style }}
         {...props}
       />

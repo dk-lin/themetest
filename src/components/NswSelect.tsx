@@ -8,6 +8,7 @@ export interface NswSelectProps extends Omit<AntSelectProps, 'mode'> {
   error?: string;
   multiple?: boolean;
   searchable?: boolean;
+  required?: boolean;
 }
 
 export const NswSelect: React.FC<NswSelectProps> = ({
@@ -16,6 +17,7 @@ export const NswSelect: React.FC<NswSelectProps> = ({
   error,
   multiple = false,
   searchable = false,
+  required,
   id,
   ...props
 }) => {
@@ -26,7 +28,7 @@ export const NswSelect: React.FC<NswSelectProps> = ({
   return (
     <div style={{ marginBottom: nswTokens.spacing.md }}>
       <label htmlFor={selectId} style={{ display: 'block', marginBottom: nswTokens.spacing.sm, fontWeight: nswTokens.typography.weight.medium }}>
-        {label}
+        {label}{required && <span style={{ color: nswTokens.status.error, marginLeft: 4 }} aria-hidden="true">*</span>}
       </label>
       <AntSelect
         id={selectId}
@@ -35,6 +37,7 @@ export const NswSelect: React.FC<NswSelectProps> = ({
         status={error ? 'error' : undefined}
         aria-describedby={[helperId, errorId].filter(Boolean).join(' ') || undefined}
         aria-invalid={!!error || undefined}
+        aria-required={required || undefined}
         style={{ width: '100%', ...props.style }}
         {...props}
       />

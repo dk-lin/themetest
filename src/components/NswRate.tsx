@@ -6,11 +6,13 @@ import { nswTokens } from '../theme';
 export interface NswRateProps extends RateProps {
   label: string;
   helpText?: string;
+  required?: boolean;
 }
 
 export const NswRate: React.FC<NswRateProps> = ({
   label,
   helpText,
+  required,
   id,
   ...props
 }) => {
@@ -25,11 +27,12 @@ export const NswRate: React.FC<NswRateProps> = ({
         id={labelId}
         style={{ display: 'block', marginBottom: nswTokens.spacing.xs, fontWeight: nswTokens.typography.weight.medium }}
       >
-        {label}
+        {label}{required && <span style={{ color: nswTokens.status.error, marginLeft: 4 }} aria-hidden="true">*</span>}
       </label>
       <Rate
         aria-labelledby={labelId}
         aria-describedby={helpId}
+        aria-required={required || undefined}
         {...props}
       />
       {helpText && (
