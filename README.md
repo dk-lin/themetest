@@ -36,10 +36,44 @@ npm install @revenue-digital/internal-component-library
 Peer dependencies (must already be in your project):
 
 ```
-react ^18 · react-dom ^18 · antd ^5.12 · @ant-design/icons ^5
-@ant-design/pro-table ^3 · @ant-design/pro-provider ^2
+react ^18 · react-dom ^18 · antd 5.29.3 · @ant-design/icons 5.6.1
+@ant-design/pro-table 3.21.0 · @ant-design/pro-provider 2.16.2
 styled-components ^5 · dayjs ^1
 ```
+
+> **Pinned versions:** The antd ecosystem packages are pinned to exact versions matching our internal fork. See [Ant Design Fork](#ant-design-fork) below.
+
+## Ant Design Fork
+
+The antd source code is forked into this repo under `antd-forks/` using `git subtree`. This gives us source-level control for security vetting — updates flow from upstream through review before reaching consuming apps.
+
+### Forked Repos
+
+| Directory | Upstream | Pinned Version |
+|---|---|---|
+| `antd-forks/ant-design` | [ant-design/ant-design](https://github.com/ant-design/ant-design) | `5.29.3` |
+| `antd-forks/ant-design-icons` | [ant-design/ant-design-icons](https://github.com/ant-design/ant-design-icons) | `5.6.1` (commit `c40b685d`) |
+| `antd-forks/pro-components` | [ant-design/pro-components](https://github.com/ant-design/pro-components) | `3.21.0` |
+
+### Upstream Sync
+
+Remotes are configured for pulling upstream updates:
+
+```bash
+# Example: update antd to 5.30.0
+git subtree pull --prefix=antd-forks/ant-design upstream-antd 5.30.0 --squash
+
+# Example: update pro-components
+git subtree pull --prefix=antd-forks/pro-components upstream-pro '@ant-design/pro-table@3.22.0' --squash
+
+# Icons (no version tags — fetch master, find commit, then pull)
+git fetch upstream-icons
+git subtree pull --prefix=antd-forks/ant-design-icons upstream-icons <commit-sha> --squash
+```
+
+After syncing, update the pinned versions in `package.json` to match.
+
+See `docs/antd-fork-plan.md` for the full strategy, build system notes, and security scanning plan.
 
 ## Usage
 
