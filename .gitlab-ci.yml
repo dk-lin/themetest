@@ -38,12 +38,11 @@ build-antd:
   script:
     - cd antd-forks/ant-design
     - npm install --legacy-peer-deps
-    - npm run build
+    - npm run compile
   artifacts:
     paths:
       - antd-forks/ant-design/es/
       - antd-forks/ant-design/lib/
-      - antd-forks/ant-design/dist/
     expire_in: 1 week
 
 # ──────────────────────────────────────────────
