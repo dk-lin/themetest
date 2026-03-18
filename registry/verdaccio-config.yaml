@@ -1,0 +1,62 @@
+# Verdaccio configuration for internal antd fork registry
+# Proxies to public npm but serves internally-published packages first
+
+storage: ./storage
+auth:
+  htpasswd:
+    file: ./htpasswd
+    max_users: -1 # disable self-registration
+
+uplinks:
+  npmjs:
+    url: https://registry.npmjs.org/
+    timeout: 30s
+    max_fails: 3
+    fail_timeout: 10m
+    rate_limit:
+      window_ms: 60000
+      max: 100
+
+packages:
+  # Internal antd fork - local first, proxy fallback
+  'antd':
+    access: $all
+    publish: $authenticated
+    proxy: npmjs
+
+  # Scoped ant-design packages
+  '@ant-design/*':
+    access: $all
+    publish: $authenticated
+    proxy: npmjs
+
+  # rc-* component packages
+  'rc-*':
+    access: $all
+    publish: $authenticated
+    proxy: npmjs
+
+  '@rc-component/*':
+    access: $all
+    publish: $authenticated
+    proxy: npmjs
+
+  # Everything else proxied from public npm
+  '**':
+    access: $all
+    publish: $authenticated
+    proxy: npmjs
+
+server:
+  keepAliveTimeout: 60
+
+listen: 0.0.0.0:4873
+
+middlewares:
+  audit:
+    enabled: true
+
+log:
+  type: stdout
+  format: pretty
+  level: info
