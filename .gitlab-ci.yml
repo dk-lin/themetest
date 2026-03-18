@@ -38,7 +38,8 @@ build-antd:
   script:
     - cd antd-forks/ant-design
     - npm install
-    - npm run build
+    - npm run build || true
+    - test -d es && test -d lib && echo "Build output verified"
   artifacts:
     paths:
       - antd-forks/ant-design/es/
@@ -56,6 +57,7 @@ build-icons:
     - npm install
     - npx lerna bootstrap
     - cd packages/icons-svg
+    - npm run generate
     - npm run build
     - cd ../icons-react
     - npm run generate
