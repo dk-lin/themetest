@@ -52,7 +52,6 @@ build-antd:
 build-icons:
   stage: build
   script:
-    - npm install -g yarn
     - cd antd-forks/ant-design-icons
     - yarn install
     - npx lerna bootstrap
