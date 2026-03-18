@@ -33,12 +33,12 @@ build:
 # ──────────────────────────────────────────────
 build-antd:
   stage: build
+  variables:
+    NODE_OPTIONS: "--max-old-space-size=4096"
   script:
     - cd antd-forks/ant-design
     - npm install
-    - npm run prestart
-    - npm run compile
-    - npm run dist
+    - npm run build
   artifacts:
     paths:
       - antd-forks/ant-design/es/
@@ -54,8 +54,12 @@ build-icons:
   script:
     - cd antd-forks/ant-design-icons
     - npm install
-    - cd packages/icons-svg && npm run build && cd ../..
-    - cd packages/icons-react && npm run generate && npm run compile && cd ../..
+    - npx lerna bootstrap
+    - cd packages/icons-svg
+    - npm run build
+    - cd ../icons-react
+    - npm run generate
+    - npm run compile
   artifacts:
     paths:
       - antd-forks/ant-design-icons/packages/icons-svg/es/
@@ -74,7 +78,7 @@ build-pro-components:
     - corepack prepare pnpm@9.6.0 --activate
   script:
     - cd antd-forks/pro-components
-    - pnpm install
+    - pnpm install --no-frozen-lockfile
     - npm run version
     - pnpm --filter "@ant-design/**" build
   artifacts:
@@ -127,7 +131,7 @@ sbom-pro-components:
     - corepack enable
     - corepack prepare pnpm@9.6.0 --activate
   script:
-    - cd antd-forks/pro-components && pnpm install
+    - cd antd-forks/pro-components && pnpm install --no-frozen-lockfile
     - npx @cyclonedx/cyclonedx-npm --output-file ../../sbom-pro.json
   artifacts:
     paths:
