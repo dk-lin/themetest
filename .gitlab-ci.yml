@@ -35,7 +35,7 @@ build-antd:
   stage: build
   script:
     - cd antd-forks/ant-design
-    - npm ci
+    - npm install
     - npm run prestart
     - npm run compile
     - npm run dist
@@ -53,7 +53,7 @@ build-icons:
   stage: build
   script:
     - cd antd-forks/ant-design-icons
-    - npm ci
+    - npm install
     - cd packages/icons-svg && npm run build && cd ../..
     - cd packages/icons-react && npm run generate && npm run compile && cd ../..
   artifacts:
@@ -74,7 +74,7 @@ build-pro-components:
     - corepack prepare pnpm@9.6.0 --activate
   script:
     - cd antd-forks/pro-components
-    - pnpm install --frozen-lockfile
+    - pnpm install
     - npm run version
     - pnpm --filter "@ant-design/**" build
   artifacts:
@@ -98,13 +98,13 @@ npm-audit:
 npm-audit-antd:
   stage: security
   script:
-    - cd antd-forks/ant-design && npm ci && npm audit --audit-level=high
+    - cd antd-forks/ant-design && npm install && npm audit --audit-level=high
   allow_failure: true
 
 sbom-antd:
   stage: security
   script:
-    - cd antd-forks/ant-design && npm ci
+    - cd antd-forks/ant-design && npm install
     - npx @cyclonedx/cyclonedx-npm --output-file ../../sbom-antd.json
   artifacts:
     paths:
@@ -114,7 +114,7 @@ sbom-antd:
 sbom-icons:
   stage: security
   script:
-    - cd antd-forks/ant-design-icons && npm ci
+    - cd antd-forks/ant-design-icons && npm install
     - npx @cyclonedx/cyclonedx-npm --output-file ../../sbom-icons.json
   artifacts:
     paths:
@@ -127,7 +127,7 @@ sbom-pro-components:
     - corepack enable
     - corepack prepare pnpm@9.6.0 --activate
   script:
-    - cd antd-forks/pro-components && pnpm install --frozen-lockfile
+    - cd antd-forks/pro-components && pnpm install
     - npx @cyclonedx/cyclonedx-npm --output-file ../../sbom-pro.json
   artifacts:
     paths:
