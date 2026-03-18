@@ -38,8 +38,7 @@ build-antd:
   script:
     - cd antd-forks/ant-design
     - npm install
-    - npm run build || true
-    - test -d es && test -d lib && echo "Build output verified"
+    - npm run build
   artifacts:
     paths:
       - antd-forks/ant-design/es/
