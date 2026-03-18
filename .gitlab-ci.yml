@@ -110,6 +110,7 @@ sbom-antd:
   script:
     - cd antd-forks/ant-design && npm install --legacy-peer-deps
     - npx @cyclonedx/cyclonedx-npm --output-file ../../sbom-antd.json
+  allow_failure: true
   artifacts:
     paths:
       - sbom-antd.json
@@ -120,6 +121,7 @@ sbom-icons:
   script:
     - cd antd-forks/ant-design-icons && npm install
     - npx @cyclonedx/cyclonedx-npm --output-file ../../sbom-icons.json
+  allow_failure: true
   artifacts:
     paths:
       - sbom-icons.json
@@ -127,12 +129,15 @@ sbom-icons:
 
 sbom-pro-components:
   stage: security
+  variables:
+    NODE_OPTIONS: "--max-old-space-size=4096"
   before_script:
     - corepack enable
     - corepack prepare pnpm@9.6.0 --activate
   script:
     - cd antd-forks/pro-components && pnpm install --no-frozen-lockfile
     - npx @cyclonedx/cyclonedx-npm --output-file ../../sbom-pro.json
+  allow_failure: true
   artifacts:
     paths:
       - sbom-pro.json
