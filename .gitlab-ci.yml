@@ -37,7 +37,7 @@ build-antd:
     NODE_OPTIONS: "--max-old-space-size=4096"
   script:
     - cd antd-forks/ant-design
-    - npm install
+    - npm install --legacy-peer-deps
     - npm run build
   artifacts:
     paths:
@@ -52,8 +52,9 @@ build-antd:
 build-icons:
   stage: build
   script:
+    - npm install -g yarn
     - cd antd-forks/ant-design-icons
-    - npm install
+    - yarn install
     - npx lerna bootstrap
     - cd packages/icons-svg
     - npm run generate
@@ -103,13 +104,13 @@ npm-audit:
 npm-audit-antd:
   stage: security
   script:
-    - cd antd-forks/ant-design && npm install && npm audit --audit-level=high
+    - cd antd-forks/ant-design && npm install --legacy-peer-deps && npm audit --audit-level=high
   allow_failure: true
 
 sbom-antd:
   stage: security
   script:
-    - cd antd-forks/ant-design && npm install
+    - cd antd-forks/ant-design && npm install --legacy-peer-deps
     - npx @cyclonedx/cyclonedx-npm --output-file ../../sbom-antd.json
   artifacts:
     paths:
