@@ -103,14 +103,14 @@ npm-audit-antd:
   stage: security
   script:
     - cd antd-forks/ant-design
-    - npm install --legacy-peer-deps --package-lock-only
+    - npm install --legacy-peer-deps --package-lock-only --ignore-scripts
     - npm audit --audit-level=critical
 
 sbom-antd:
   stage: security
   script:
     - cd antd-forks/ant-design
-    - npm install --legacy-peer-deps --package-lock-only
+    - npm install --legacy-peer-deps --package-lock-only --ignore-scripts
     - npx @cyclonedx/cyclonedx-npm --package-lock-only --output-file ../../sbom-antd.json
   artifacts:
     paths:
@@ -121,7 +121,7 @@ sbom-icons:
   stage: security
   script:
     - cd antd-forks/ant-design-icons
-    - npm install --package-lock-only
+    - npm install --package-lock-only --ignore-scripts
     - npx @cyclonedx/cyclonedx-npm --package-lock-only --output-file ../../sbom-icons.json
   artifacts:
     paths:
@@ -138,7 +138,7 @@ sbom-pro-components:
   script:
     - cd antd-forks/pro-components
     - pnpm install --no-frozen-lockfile
-    - npx @cyclonedx/cyclonedx-npm --package-lock-only --output-file ../../sbom-pro.json || npx @cyclonedx/cyclonedx-npm --output-file ../../sbom-pro.json
+    - npx @cyclonedx/cdxgen -o ../../sbom-pro.json
   artifacts:
     paths:
       - sbom-pro.json
