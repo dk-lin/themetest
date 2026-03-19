@@ -88,7 +88,8 @@ build-pro-components:
     expire_in: 1 week
 
 # ──────────────────────────────────────────────
-# Security
+# Security — these are HARD GATES per fork plan
+# SAST + SBOM must pass. Audit blocks on critical.
 # ──────────────────────────────────────────────
 sast:
   stage: security
@@ -96,21 +97,21 @@ sast:
 npm-audit:
   stage: security
   script:
-    - npm audit --audit-level=high
-  allow_failure: true
+    - npm audit --audit-level=critical
 
 npm-audit-antd:
   stage: security
   script:
-    - cd antd-forks/ant-design && npm install --legacy-peer-deps && npm audit --audit-level=high
-  allow_failure: true
+    - cd antd-forks/ant-design
+    - npm install --legacy-peer-deps --package-lock-only
+    - npm audit --audit-level=critical
 
 sbom-antd:
   stage: security
   script:
-    - cd antd-forks/ant-design && npm install --legacy-peer-deps
-    - npx @cyclonedx/cyclonedx-npm --output-file ../../sbom-antd.json
-  allow_failure: true
+    - cd antd-forks/ant-design
+    - npm install --legacy-peer-deps --package-lock-only
+    - npx @cyclonedx/cyclonedx-npm --package-lock-only --output-file ../../sbom-antd.json
   artifacts:
     paths:
       - sbom-antd.json
@@ -119,9 +120,9 @@ sbom-antd:
 sbom-icons:
   stage: security
   script:
-    - cd antd-forks/ant-design-icons && npm install
-    - npx @cyclonedx/cyclonedx-npm --output-file ../../sbom-icons.json
-  allow_failure: true
+    - cd antd-forks/ant-design-icons
+    - npm install --package-lock-only
+    - npx @cyclonedx/cyclonedx-npm --package-lock-only --output-file ../../sbom-icons.json
   artifacts:
     paths:
       - sbom-icons.json
@@ -135,23 +136,25 @@ sbom-pro-components:
     - corepack enable
     - corepack prepare pnpm@9.6.0 --activate
   script:
-    - cd antd-forks/pro-components && pnpm install --no-frozen-lockfile
-    - npx @cyclonedx/cyclonedx-npm --output-file ../../sbom-pro.json
-  allow_failure: true
+    - cd antd-forks/pro-components
+    - pnpm install --no-frozen-lockfile
+    - npx @cyclonedx/cyclonedx-npm --package-lock-only --output-file ../../sbom-pro.json || npx @cyclonedx/cyclonedx-npm --output-file ../../sbom-pro.json
   artifacts:
     paths:
       - sbom-pro.json
     expire_in: 30 days
 
 # ──────────────────────────────────────────────
-# Audit
+# Audit — Phase 5 gate (fork plan)
+# Cannot pass until internal registry is live and
+# lockfile is regenerated. Becomes a hard gate then.
 # ──────────────────────────────────────────────
 audit-lockfile:
   stage: audit
   script:
     - apt-get update -qq && apt-get install -y -qq jq > /dev/null
     - bash scripts/audit-lockfile.sh
-  allow_failure: true  # Will fail until fork packages are published to internal registry
+  allow_failure: true  # Phase 5: enforce after first publish to internal registry
 
 # ──────────────────────────────────────────────
 # Publish: Library (on version tag)

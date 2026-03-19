@@ -299,5 +299,34 @@ Decided to keep all 3 forks inside the `internal-component-library` repo (as git
 3. **Regenerate lockfile** — `rm package-lock.json && npm install` to resolve from internal registry
 4. **Verify** — run `bash scripts/audit-lockfile.sh` to confirm clean resolution
 5. **Onboard PSL-UI** — follow `docs/consumer-onboarding.md`
+6. **Enforce audit-lockfile** — remove `allow_failure: true` from audit-lockfile job (Phase 5 complete)
+
+---
+
+## 19 March 2026 — Security Alignment Correction
+
+### Problem
+
+Security jobs were set to `allow_failure: true` to unblock the pipeline. This directly contradicts the fork plan's core goal: security scans must be hard gates before publish is allowed.
+
+### Correction
+
+All security jobs are now hard gates except `audit-lockfile` (Phase 5):
+
+| Job | Gate Type | Rationale |
+|-----|-----------|-----------|
+| `sast` | Hard gate | GitLab SAST — must pass |
+| `npm-audit` | Hard gate | Blocks on `--audit-level=critical` only |
+| `npm-audit-antd` | Hard gate | Same — critical CVEs only |
+| `sbom-antd` | Hard gate | Uses `--package-lock-only` to avoid npm ls crashes |
+| `sbom-icons` | Hard gate | Uses `--package-lock-only` |
+| `sbom-pro-components` | Hard gate | NODE_OPTIONS=4096 for memory |
+| `audit-lockfile` | Phase 5 gate | Cannot pass until internal registry is live |
+
+### Technical fixes to make SBOM jobs pass
+
+- Use `npm install --package-lock-only` to generate a lockfile without full install
+- Use `npx @cyclonedx/cyclonedx-npm --package-lock-only` to read lockfile directly instead of running `npm ls` (which crashes on peer dep conflicts and OOM)
+- `--audit-level=critical` for npm audit so known moderate/high findings don't block (documented as Phase 1 baseline)
 
 ---
