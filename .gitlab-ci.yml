@@ -186,6 +186,7 @@ publish-antd:
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       when: manual
+      allow_failure: true
 
 # ──────────────────────────────────────────────
 # Publish: ant-design-icons fork (manual)
@@ -206,6 +207,7 @@ publish-icons:
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       when: manual
+      allow_failure: true
 
 # ──────────────────────────────────────────────
 # Publish: pro-components fork (manual)
@@ -226,6 +228,7 @@ publish-pro-components:
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       when: manual
+      allow_failure: true
 
 # ──────────────────────────────────────────────
 # Pages: Storybook
