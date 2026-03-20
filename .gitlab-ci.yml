@@ -53,7 +53,7 @@ build-icons:
   script:
     - cd antd-forks/ant-design-icons
     - yarn install
-    - npx lerna bootstrap
+    - npx lerna bootstrap --ignore @ant-design/icons-vue --ignore @ant-design/icons-angular
     - cd packages/icons-svg
     - npm run generate
     - npm run build
