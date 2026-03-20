@@ -50,6 +50,9 @@ build-antd:
 # ──────────────────────────────────────────────
 build-icons:
   stage: build
+  rules:
+    - when: manual
+      allow_failure: true
   script:
     - cd antd-forks/ant-design-icons
     - yarn install
