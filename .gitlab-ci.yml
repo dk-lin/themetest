@@ -1,7 +1,12 @@
-image: node:lts
+include:
+  - template: Jobs/SAST.gitlab-ci.yml
+
+image: node:20
 
 stages:
   - build
+  - security
+  - audit
   - publish
   - pages
 
@@ -10,6 +15,9 @@ cache:
   paths:
     - node_modules/
 
+# ──────────────────────────────────────────────
+# Build: Library
+# ──────────────────────────────────────────────
 build:
   stage: build
   script:
@@ -20,6 +28,137 @@ build:
     paths:
       - dist/
 
+# ──────────────────────────────────────────────
+# Build: antd fork
+# ──────────────────────────────────────────────
+build-antd:
+  stage: build
+  variables:
+    NODE_OPTIONS: "--max-old-space-size=4096"
+  script:
+    - cd antd-forks/ant-design
+    - npm install --legacy-peer-deps
+    - npm run compile
+  artifacts:
+    paths:
+      - antd-forks/ant-design/es/
+      - antd-forks/ant-design/lib/
+    expire_in: 1 week
+
+# ──────────────────────────────────────────────
+# Build: ant-design-icons fork
+# ──────────────────────────────────────────────
+build-icons:
+  stage: build
+  script:
+    - cd antd-forks/ant-design-icons
+    - yarn install
+    - npx lerna bootstrap
+    - cd packages/icons-svg
+    - npm run generate
+    - npm run build
+    - cd ../icons-react
+    - npm run generate
+    - npm run compile
+  artifacts:
+    paths:
+      - antd-forks/ant-design-icons/packages/icons-svg/es/
+      - antd-forks/ant-design-icons/packages/icons-svg/lib/
+      - antd-forks/ant-design-icons/packages/icons-react/es/
+      - antd-forks/ant-design-icons/packages/icons-react/lib/
+    expire_in: 1 week
+
+# ──────────────────────────────────────────────
+# Build: pro-components fork
+# ──────────────────────────────────────────────
+build-pro-components:
+  stage: build
+  before_script:
+    - corepack enable
+    - corepack prepare pnpm@9.6.0 --activate
+  script:
+    - cd antd-forks/pro-components
+    - pnpm install --no-frozen-lockfile
+    - npm run version
+    - pnpm --filter "@ant-design/**" build
+  artifacts:
+    paths:
+      - antd-forks/pro-components/packages/*/es
+      - antd-forks/pro-components/packages/*/lib
+    expire_in: 1 week
+
+# ──────────────────────────────────────────────
+# Security — these are HARD GATES per fork plan
+# SAST + SBOM must pass. Audit blocks on critical.
+# ──────────────────────────────────────────────
+sast:
+  stage: security
+
+npm-audit:
+  stage: security
+  script:
+    - npm audit --audit-level=critical
+
+npm-audit-antd:
+  stage: security
+  script:
+    - cd antd-forks/ant-design
+    - npm install --legacy-peer-deps --package-lock-only --ignore-scripts
+    - npm audit --audit-level=critical --omit=dev
+
+sbom-antd:
+  stage: security
+  script:
+    - cd antd-forks/ant-design
+    - npm install --legacy-peer-deps --ignore-scripts
+    - npx @cyclonedx/cdxgen -o ../../sbom-antd.json
+  artifacts:
+    paths:
+      - sbom-antd.json
+    expire_in: 30 days
+
+sbom-icons:
+  stage: security
+  script:
+    - cd antd-forks/ant-design-icons
+    - npm install --package-lock-only --ignore-scripts
+    - npx @cyclonedx/cyclonedx-npm --package-lock-only --output-file ../../sbom-icons.json
+  artifacts:
+    paths:
+      - sbom-icons.json
+    expire_in: 30 days
+
+sbom-pro-components:
+  stage: security
+  variables:
+    NODE_OPTIONS: "--max-old-space-size=4096"
+  before_script:
+    - corepack enable
+    - corepack prepare pnpm@9.6.0 --activate
+  script:
+    - cd antd-forks/pro-components
+    - pnpm install --no-frozen-lockfile
+    - npx @cyclonedx/cdxgen -o ../../sbom-pro.json
+  artifacts:
+    paths:
+      - sbom-pro.json
+    expire_in: 30 days
+
+# ──────────────────────────────────────────────
+# Audit — Phase 5 gate (fork plan)
+# Cannot pass until internal registry is live and
+# lockfile is regenerated. Becomes a hard gate then.
+# ──────────────────────────────────────────────
+audit-lockfile:
+  stage: audit
+  script:
+    - apt-get update -qq && apt-get install -y -qq jq > /dev/null
+    - bash scripts/audit-lockfile.sh
+  allow_failure: true  # Phase 5: enforce after first publish to internal registry
+
+# ──────────────────────────────────────────────
+# Publish: Library (on version tag)
+# ──────────────────────────────────────────────
 publish:
   stage: publish
   script:
@@ -32,6 +171,65 @@ publish:
   rules:
     - if: $CI_COMMIT_TAG =~ /^v\d+/
 
+# ──────────────────────────────────────────────
+# Publish: antd fork (manual)
+# ──────────────────────────────────────────────
+publish-antd:
+  stage: publish
+  dependencies:
+    - build-antd
+  script:
+    - cd antd-forks/ant-design
+    - |
+      echo "//gitlab.com/api/v4/projects/${CI_PROJECT_ID}/packages/npm/:_authToken=${CI_JOB_TOKEN}" > .npmrc
+    - npm publish
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+
+# ──────────────────────────────────────────────
+# Publish: ant-design-icons fork (manual)
+# ──────────────────────────────────────────────
+publish-icons:
+  stage: publish
+  dependencies:
+    - build-icons
+  script:
+    - cd antd-forks/ant-design-icons
+    - |
+      NPMRC_CONTENT="@ant-design:registry=https://gitlab.com/api/v4/projects/${CI_PROJECT_ID}/packages/npm/
+      //gitlab.com/api/v4/projects/${CI_PROJECT_ID}/packages/npm/:_authToken=${CI_JOB_TOKEN}"
+      echo "$NPMRC_CONTENT" > packages/icons-svg/.npmrc
+      echo "$NPMRC_CONTENT" > packages/icons-react/.npmrc
+    - cd packages/icons-svg && npm publish && cd ../..
+    - cd packages/icons-react && npm publish && cd ../..
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+
+# ──────────────────────────────────────────────
+# Publish: pro-components fork (manual)
+# ──────────────────────────────────────────────
+publish-pro-components:
+  stage: publish
+  dependencies:
+    - build-pro-components
+  before_script:
+    - corepack enable
+    - corepack prepare pnpm@9.6.0 --activate
+  script:
+    - cd antd-forks/pro-components
+    - |
+      echo "@ant-design:registry=https://gitlab.com/api/v4/projects/${CI_PROJECT_ID}/packages/npm/" > .npmrc
+      echo "//gitlab.com/api/v4/projects/${CI_PROJECT_ID}/packages/npm/:_authToken=${CI_JOB_TOKEN}" >> .npmrc
+    - pnpm --filter "@ant-design/**" publish --no-git-checks
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+
+# ──────────────────────────────────────────────
+# Pages: Storybook
+# ──────────────────────────────────────────────
 pages:
   stage: pages
   script:
