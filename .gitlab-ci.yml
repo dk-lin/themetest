@@ -50,14 +50,18 @@ build-antd:
 # ──────────────────────────────────────────────
 build-icons:
   stage: build
+  rules:
+    - when: manual
+      allow_failure: true
   script:
     - cd antd-forks/ant-design-icons
     - yarn install
-    - npx lerna bootstrap
     - cd packages/icons-svg
+    - npm install
     - npm run generate
     - npm run build
     - cd ../icons-react
+    - npm install
     - npm run generate
     - npm run compile
   artifacts:
@@ -186,6 +190,7 @@ publish-antd:
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       when: manual
+      allow_failure: true
 
 # ──────────────────────────────────────────────
 # Publish: ant-design-icons fork (manual)
@@ -206,6 +211,7 @@ publish-icons:
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       when: manual
+      allow_failure: true
 
 # ──────────────────────────────────────────────
 # Publish: pro-components fork (manual)
@@ -226,6 +232,7 @@ publish-pro-components:
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       when: manual
+      allow_failure: true
 
 # ──────────────────────────────────────────────
 # Pages: Storybook
