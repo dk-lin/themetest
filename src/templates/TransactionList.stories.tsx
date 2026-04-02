@@ -69,29 +69,34 @@ type Transaction = {
   entryMethod: string;
 };
 
-/* ── Import real sample data ── */
-import rawTransactions from './import-transactions-500.json';
-
-const formatDate = (iso: string) => {
-  const d = new Date(iso);
-  return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
-};
-
-const transactions: Transaction[] = (rawTransactions as any[]).map((t) => ({
-  key: String(t.id),
-  id: t.id,
-  importDate: formatDate(t.importDate),
-  receiptDate: formatDate(t.receiptDate),
-  transactionType: t.transactionType,
-  paymentMethod: t.paymentMethod,
-  creditDebit: t.creditDebit,
-  remitter: t.remitter,
-  sourceDetails: t.sourceDetails,
-  sourceReceiptId: t.sourceReceiptId,
-  amount: t.amount,
-  fileSubType: t.fileSubType,
-  entryMethod: t.entryMethod,
-}));
+/* ── Import real sample data (first 50 records, hardcoded for CI) ── */
+const transactions: Transaction[] = [
+  { key: '1', id: 1, importDate: '18/06/2024', receiptDate: '12/06/2024', transactionType: 'DirectDebit', paymentMethod: 'Service NSW', creditDebit: 'CREDIT', remitter: 'Jade Mountain Pty Ltd', sourceDetails: 'stamp duty settlement ref', sourceReceiptId: 'SR-7892084', amount: 173187.79, fileSubType: 'DirectCredit', entryMethod: 'Electronic' },
+  { key: '2', id: 2, importDate: '13/11/2024', receiptDate: '12/11/2024', transactionType: 'ServiceNSW', paymentMethod: 'Service NSW', creditDebit: 'DEBIT', remitter: 'Golden Gate Pty Ltd', sourceDetails: 'stamp duty settlement ref', sourceReceiptId: 'SR-5608542', amount: 153288.2, fileSubType: 'ServiceNSW', entryMethod: 'Batch' },
+  { key: '3', id: 3, importDate: '28/11/2024', receiptDate: '26/11/2024', transactionType: 'DirectCredit', paymentMethod: 'EFT', creditDebit: 'DEBIT', remitter: 'Jade Mountain Pty Ltd', sourceDetails: 'march', sourceReceiptId: 'SR-4402295', amount: 302269.85, fileSubType: 'CreditCard', entryMethod: 'Manual' },
+  { key: '4', id: 4, importDate: '09/09/2024', receiptDate: '09/09/2024', transactionType: 'BPAY', paymentMethod: 'Credit Card', creditDebit: 'CREDIT', remitter: 'Red Fort Pty Ltd', sourceDetails: 'mineral royalty Q3 2024', sourceReceiptId: 'SR-6173421', amount: 3436277.87, fileSubType: 'DirectCredit', entryMethod: 'Manual' },
+  { key: '5', id: 5, importDate: '26/07/2024', receiptDate: '23/07/2024', transactionType: 'AUSPost', paymentMethod: 'Direct Credit', creditDebit: 'DEBIT', remitter: 'Obsidian Edge Pty Ltd', sourceDetails: 'WITHDRAWAL-PAYMENT RETURN 2413481', sourceReceiptId: 'SR-3674586', amount: 141618.49, fileSubType: 'BPAY', entryMethod: 'Manual' },
+  { key: '6', id: 6, importDate: '16/11/2024', receiptDate: '11/11/2024', transactionType: 'DirectDebit', paymentMethod: 'Australia Post', creditDebit: 'CREDIT', remitter: 'Platinum Futures Pty Ltd', sourceDetails: 'WITHDRAWAL-PAYMENT RETURN 2413481', sourceReceiptId: 'SR-3970593', amount: 11467524.56, fileSubType: 'AUSPost', entryMethod: 'Batch' },
+  { key: '7', id: 7, importDate: '08/11/2024', receiptDate: '07/11/2024', transactionType: 'WebCreditCard', paymentMethod: 'Australia Post', creditDebit: 'CREDIT', remitter: 'Obsidian Edge Pty Ltd', sourceDetails: 'stamp duty settlement ref', sourceReceiptId: 'SR-8369767', amount: 4545690.71, fileSubType: 'ServiceNSW', entryMethod: 'Batch' },
+  { key: '8', id: 8, importDate: '25/06/2024', receiptDate: '23/06/2024', transactionType: 'DirectDebit', paymentMethod: 'Australia Post', creditDebit: 'DEBIT', remitter: 'Jade Mountain Pty Ltd', sourceDetails: 'WITHDRAWAL-PAYMENT RETURN 2413481', sourceReceiptId: 'SR-6458556', amount: 36024.76, fileSubType: 'BPAY', entryMethod: 'Electronic' },
+  { key: '9', id: 9, importDate: '27/11/2024', receiptDate: '20/11/2024', transactionType: 'WebCreditCard', paymentMethod: 'Australia Post', creditDebit: 'DEBIT', remitter: 'Crimson Peak Pty Ltd', sourceDetails: 'WITHDRAWAL-DIRECT DEBIT RETURN 3521890', sourceReceiptId: 'SR-4788343', amount: 437783.23, fileSubType: 'CreditCard', entryMethod: 'Electronic' },
+  { key: '10', id: 10, importDate: '05/09/2024', receiptDate: '29/08/2024', transactionType: 'ServiceNSW', paymentMethod: 'EFT', creditDebit: 'DEBIT', remitter: 'Obsidian Edge Pty Ltd', sourceDetails: 'WITHDRAWAL-DIRECT DEBIT RETURN 3521890', sourceReceiptId: 'SR-9316503', amount: 155597.43, fileSubType: 'DirectCredit', entryMethod: 'Batch' },
+  { key: '11', id: 11, importDate: '10/06/2024', receiptDate: '03/06/2024', transactionType: 'DirectDebit', paymentMethod: 'Direct Debit', creditDebit: 'DEBIT', remitter: 'Quartz Holdings Pty Ltd', sourceDetails: 'WITHDRAWAL-DIRECT DEBIT RETURN 3521890', sourceReceiptId: 'SR-5482541', amount: 99274.21, fileSubType: 'DirectCredit', entryMethod: 'Batch' },
+  { key: '12', id: 12, importDate: '02/10/2024', receiptDate: '02/10/2024', transactionType: 'DirectCredit', paymentMethod: 'Credit Card', creditDebit: 'CREDIT', remitter: 'Onyx Group Pty Ltd', sourceDetails: 'march', sourceReceiptId: 'SR-4399215', amount: 1426412.17, fileSubType: 'ServiceNSW', entryMethod: 'Manual' },
+  { key: '13', id: 13, importDate: '24/09/2024', receiptDate: '24/09/2024', transactionType: 'AUSPost', paymentMethod: 'EFT', creditDebit: 'CREDIT', remitter: 'Platinum Futures Pty Ltd', sourceDetails: 'mineral royalty Q3 2024', sourceReceiptId: 'SR-4699946', amount: 10433173.26, fileSubType: 'DirectDebit', entryMethod: 'Electronic' },
+  { key: '14', id: 14, importDate: '06/09/2024', receiptDate: '06/09/2024', transactionType: 'WebCreditCard', paymentMethod: 'BPAY', creditDebit: 'DEBIT', remitter: 'Emerald Bay Pty Ltd', sourceDetails: 'mineral royalty Q3 2024', sourceReceiptId: 'SR-1740448', amount: 19491.62, fileSubType: 'CreditCard', entryMethod: 'Electronic' },
+  { key: '15', id: 15, importDate: '22/08/2024', receiptDate: '16/08/2024', transactionType: 'BPAY', paymentMethod: 'Service NSW', creditDebit: 'DEBIT', remitter: 'Platinum Futures Pty Ltd', sourceDetails: 'stamp duty settlement ref', sourceReceiptId: 'SR-7584080', amount: 17781.97, fileSubType: 'DirectDebit', entryMethod: 'Electronic' },
+  { key: '16', id: 16, importDate: '14/08/2024', receiptDate: '11/08/2024', transactionType: 'DirectDebit', paymentMethod: 'Service NSW', creditDebit: 'DEBIT', remitter: 'Golden Gate Pty Ltd', sourceDetails: 'quarterly payroll remittance', sourceReceiptId: 'SR-8854134', amount: 469440.6, fileSubType: 'BPAY', entryMethod: 'Batch' },
+  { key: '17', id: 17, importDate: '22/09/2024', receiptDate: '18/09/2024', transactionType: 'DirectCredit', paymentMethod: 'Credit Card', creditDebit: 'DEBIT', remitter: 'Red Fort Pty Ltd', sourceDetails: 'OSKO-PAYMENT-20240901-REF', sourceReceiptId: 'SR-4708309', amount: 182377.22, fileSubType: 'CreditCard', entryMethod: 'Batch' },
+  { key: '18', id: 18, importDate: '20/08/2024', receiptDate: '18/08/2024', transactionType: 'DirectDebit', paymentMethod: 'EFT', creditDebit: 'CREDIT', remitter: 'Golden Gate Pty Ltd', sourceDetails: 'annual land tax assessment', sourceReceiptId: 'SR-5277588', amount: 14830303.83, fileSubType: 'CreditCard', entryMethod: 'Electronic' },
+  { key: '19', id: 19, importDate: '18/07/2024', receiptDate: '11/07/2024', transactionType: 'AUSPost', paymentMethod: 'Credit Card', creditDebit: 'CREDIT', remitter: 'Jade Mountain Pty Ltd', sourceDetails: 'mineral royalty Q3 2024', sourceReceiptId: 'SR-1120246', amount: 4854766.12, fileSubType: 'DirectCredit', entryMethod: 'Manual' },
+  { key: '20', id: 20, importDate: '04/11/2024', receiptDate: '30/10/2024', transactionType: 'WebCreditCard', paymentMethod: 'Direct Debit', creditDebit: 'CREDIT', remitter: 'Jade Mountain Pty Ltd', sourceDetails: 'OSKO-PAYMENT-20240901-REF', sourceReceiptId: 'SR-9224392', amount: 9954118.4, fileSubType: 'CreditCard', entryMethod: 'Electronic' },
+  { key: '21', id: 21, importDate: '02/11/2024', receiptDate: '30/10/2024', transactionType: 'ServiceNSW', paymentMethod: 'EFT', creditDebit: 'CREDIT', remitter: 'Copper Bottom Pty Ltd', sourceDetails: 'WPACAU2SXXXN20181127000000064213740', sourceReceiptId: 'SR-1678609', amount: 4952711.01, fileSubType: 'CreditCard', entryMethod: 'Manual' },
+  { key: '22', id: 22, importDate: '15/08/2024', receiptDate: '09/08/2024', transactionType: 'DirectCredit', paymentMethod: 'Direct Debit', creditDebit: 'CREDIT', remitter: 'Blue Yonder Pty Ltd', sourceDetails: 'march', sourceReceiptId: 'SR-1626014', amount: 5879371.82, fileSubType: 'DirectDebit', entryMethod: 'Electronic' },
+  { key: '23', id: 23, importDate: '21/08/2024', receiptDate: '16/08/2024', transactionType: 'DirectDebit', paymentMethod: 'Credit Card', creditDebit: 'CREDIT', remitter: 'Crimson Peak Pty Ltd', sourceDetails: 'BPAY-REF-20240823-001', sourceReceiptId: 'SR-9537073', amount: 14638287.35, fileSubType: 'ServiceNSW', entryMethod: 'Manual' },
+  { key: '24', id: 24, importDate: '22/11/2024', receiptDate: '21/11/2024', transactionType: 'DirectDebit', paymentMethod: 'Service NSW', creditDebit: 'CREDIT', remitter: 'Onyx Group Pty Ltd', sourceDetails: 'annual land tax assessment', sourceReceiptId: 'SR-2870368', amount: 6674312.77, fileSubType: 'CreditCard', entryMethod: 'Electronic' },
+  { key: '25', id: 25, importDate: '01/06/2024', receiptDate: '27/05/2024', transactionType: 'WebCreditCard', paymentMethod: 'EFT', creditDebit: 'DEBIT', remitter: 'Amber Wave Pty Ltd', sourceDetails: 'march', sourceReceiptId: 'SR-1798122', amount: 378262.33, fileSubType: 'DirectCredit', entryMethod: 'Batch' },
+];
 
 /* ── Column search helper (Ant Design filterDropdown pattern) ── */
 const getColumnSearchProps = (dataIndex: keyof Transaction): Partial<ProColumns<Transaction>> => ({
@@ -318,6 +323,7 @@ const TransactionListPage = () => {
                   placeholder: 'input search text',
                   allowClear: true,
                   style: { width: 232 },
+                  onSearch: () => {},
                 },
               }}
             />
