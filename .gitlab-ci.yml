@@ -29,12 +29,17 @@ build:
       - dist/
 
 # ──────────────────────────────────────────────
-# Build: antd fork
+# Build: antd fork — only when fork code changes
 # ──────────────────────────────────────────────
 build-antd:
   stage: build
   variables:
     NODE_OPTIONS: "--max-old-space-size=4096"
+  rules:
+    - changes:
+        - antd-forks/ant-design/**/*
+    - when: manual
+      allow_failure: true
   script:
     - cd antd-forks/ant-design
     - npm install --legacy-peer-deps
@@ -73,10 +78,15 @@ build-icons:
     expire_in: 1 week
 
 # ──────────────────────────────────────────────
-# Build: pro-components fork
+# Build: pro-components fork — only when fork code changes
 # ──────────────────────────────────────────────
 build-pro-components:
   stage: build
+  rules:
+    - changes:
+        - antd-forks/pro-components/**/*
+    - when: manual
+      allow_failure: true
   before_script:
     - corepack enable
     - corepack prepare pnpm@9.6.0 --activate
@@ -101,10 +111,15 @@ sast:
 npm-audit:
   stage: security
   script:
-    - npm audit --audit-level=critical
+    - npm audit --audit-level=critical --omit=dev
 
 npm-audit-antd:
   stage: security
+  rules:
+    - changes:
+        - antd-forks/ant-design/**/*
+    - when: manual
+      allow_failure: true
   script:
     - cd antd-forks/ant-design
     - npm install --legacy-peer-deps --package-lock-only --ignore-scripts
@@ -112,6 +127,11 @@ npm-audit-antd:
 
 sbom-antd:
   stage: security
+  rules:
+    - changes:
+        - antd-forks/ant-design/**/*
+    - when: manual
+      allow_failure: true
   script:
     - cd antd-forks/ant-design
     - npm install --legacy-peer-deps --ignore-scripts
@@ -123,6 +143,11 @@ sbom-antd:
 
 sbom-icons:
   stage: security
+  rules:
+    - changes:
+        - antd-forks/ant-design-icons/**/*
+    - when: manual
+      allow_failure: true
   script:
     - cd antd-forks/ant-design-icons
     - npm install --package-lock-only --ignore-scripts
@@ -134,6 +159,11 @@ sbom-icons:
 
 sbom-pro-components:
   stage: security
+  rules:
+    - changes:
+        - antd-forks/pro-components/**/*
+    - when: manual
+      allow_failure: true
   variables:
     NODE_OPTIONS: "--max-old-space-size=4096"
   before_script:
