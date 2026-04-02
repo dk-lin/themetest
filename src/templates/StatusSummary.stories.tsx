@@ -11,6 +11,7 @@ import { NswBadge } from '../components/NswBadge';
 import { NswStatistic } from '../components/NswStatistic';
 import { NswTitle, NswText } from '../components/NswTypography';
 import { nswTokens } from '../theme';
+import nswLogo from '../assets/nsw-government-logo.png';
 
 /* ── Sidebar menu items per Figma ── */
 const sideMenuItems = [
@@ -179,6 +180,7 @@ const StatusSummaryPage = () => {
           lineHeight: '48px',
         }}
       >
+        <img src={nswLogo} alt="NSW Government" style={{ height: 22, marginRight: 8 }} />
         <NswTitle level={5} style={{ color: nswTokens.brand.dark, margin: 0, whiteSpace: 'nowrap', marginRight: nswTokens.spacing.lg }}>
           Payment Integrator
         </NswTitle>
