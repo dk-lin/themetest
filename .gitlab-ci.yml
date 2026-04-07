@@ -272,6 +272,7 @@ pages:
   script:
     - npm ci
     - npx storybook build -o public
+    - cd usability-hub && npm ci && npx vite build --base=/usability/ && cp -r dist ../public/usability && cd ..
   artifacts:
     paths:
       - public
