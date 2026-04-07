@@ -17,7 +17,7 @@ export function NswProTable<T extends Record<string, any>>(props: NswProTablePro
 
   return (
     <div role="region" aria-label={typeof props.headerTitle === 'string' ? props.headerTitle : 'Data table'}>
-      <ProTable<T> defaultSize="large" search={resolvedSearch} {...rest} />
+      <ProTable<T> search={resolvedSearch} {...rest} />
     </div>
   );
 }

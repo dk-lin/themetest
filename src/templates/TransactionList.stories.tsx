@@ -22,6 +22,18 @@ import { nswTokens } from '../theme';
 import rawTransactions from './import-transactions-500.json';
 import nswLogo from '../assets/nsw-government-logo.png';
 
+/* ── Storybook cross-navigation ── */
+const storyRoutes: Record<string, string> = {
+  status: 'payment-integrator-demo-status-summary--default',
+  transactions: 'payment-integrator-demo-transaction-list--default',
+};
+const navigateToStory = (key: string) => {
+  const storyId = storyRoutes[key];
+  if (storyId && window.top) {
+    window.top.location.href = window.top.location.pathname + '?path=/story/' + storyId;
+  }
+};
+
 /* ── Sidebar menu items ── */
 const sideMenuItems = [
   { key: 'status', label: 'Status' },
@@ -173,6 +185,7 @@ const TransactionListPage = () => {
   ];
   return (
     <ConfigProvider locale={enUS}>
+    <ProConfigProvider intl={enUSIntl}>
     <NswLayout style={{ minHeight: '100vh' }}>
       <div style={{ background: nswTokens.brand.dark, padding: '8px 16px' }}>
         <NswText style={{ color: nswTokens.grey.white, fontSize: 12, lineHeight: '18px' }}>A NSW Government website</NswText>
@@ -189,7 +202,7 @@ const TransactionListPage = () => {
           trigger={<div style={{ display: 'flex', alignItems: 'center', justifyContent: collapsed ? 'center' : 'flex-start', padding: collapsed ? 0 : '0 16px', height: 40, borderTop: '1px solid #f0f0f0', cursor: 'pointer' }}>{collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}</div>}
           style={{ background: nswTokens.grey.white, borderRight: '1px solid #f0f0f0', overflow: 'auto', position: 'sticky', top: 0, height: '100vh', alignSelf: 'flex-start' }}>
           <ConfigProvider theme={siderTheme}>
-            <NswMenu aria-label="Main navigation" mode="inline" selectedKeys={['transactions']} defaultOpenKeys={collapsed ? [] : ['operations', 'reconciliation', 'reports', 'system']} items={sideMenuItems} inlineCollapsed={collapsed} style={{ border: 'none' }} />
+            <NswMenu aria-label="Main navigation" mode="inline" selectedKeys={['transactions']} defaultOpenKeys={collapsed ? [] : ['operations', 'reconciliation', 'reports', 'system']} items={sideMenuItems} inlineCollapsed={collapsed} style={{ border: 'none' }} onClick={({ key }) => navigateToStory(key)} />
           </ConfigProvider>
         </NswLayout.Sider>
         <NswLayout style={{ background: '#e4e4e6', display: 'flex', flexDirection: 'column' }}>
@@ -210,7 +223,8 @@ const TransactionListPage = () => {
               dateFormatter="string"
               headerTitle="Transactions"
               options={{ reload: true, density: true, setting: true, fullScreen: true }}
-              size="middle"
+              defaultSize="middle"
+              columnsState={{ persistenceType: 'localStorage', persistenceKey: 'pi-txn-columns' }}
               scroll={{ x: 2200 }}
               pagination={{ defaultPageSize: 50, showSizeChanger: true, showQuickJumper: true, pageSizeOptions: ['50', '100', '200', '500'] }}
               toolBarRender={() => [
@@ -225,7 +239,6 @@ const TransactionListPage = () => {
       </NswLayout>
     </NswLayout>
 
-    {/* Transaction / Client detail drawer */}
     <NswDrawer
       title={selectedTxn ? (drawerType === 'transaction' ? 'Transaction no. ' + selectedTxn.sourceReceiptId : selectedTxn.remitter) : ''}
       open={drawerOpen}
@@ -274,6 +287,7 @@ const TransactionListPage = () => {
       )}
     </NswDrawer>
 
+    </ProConfigProvider>
     </ConfigProvider>
   );
 };
@@ -281,7 +295,6 @@ const TransactionListPage = () => {
 const meta: Meta = {
   title: 'Payment Integrator Demo/Transaction List',
   tags: ['autodocs'],
-  decorators: [(Story) => <ProConfigProvider intl={enUSIntl}><Story /></ProConfigProvider>],
   parameters: { layout: 'fullscreen' },
 };
 export default meta;

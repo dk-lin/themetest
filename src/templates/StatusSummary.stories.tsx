@@ -13,6 +13,18 @@ import { NswTitle, NswText } from '../components/NswTypography';
 import { nswTokens } from '../theme';
 import nswLogo from '../assets/nsw-government-logo.png';
 
+/* ── Storybook cross-navigation ── */
+const storyRoutes: Record<string, string> = {
+  status: 'payment-integrator-demo-status-summary--default',
+  transactions: 'payment-integrator-demo-transaction-list--default',
+};
+const navigateToStory = (key: string) => {
+  const storyId = storyRoutes[key];
+  if (storyId && window.top) {
+    window.top.location.href = window.top.location.pathname + '?path=/story/' + storyId;
+  }
+};
+
 /* ── Sidebar menu items per Figma ── */
 const sideMenuItems = [
   { key: 'status', label: 'Status' },
@@ -229,6 +241,7 @@ const StatusSummaryPage = () => {
               items={sideMenuItems}
               inlineCollapsed={collapsed}
               style={{ border: 'none' }}
+              onClick={({ key }) => navigateToStory(key)}
             />
           </ConfigProvider>
         </NswLayout.Sider>
