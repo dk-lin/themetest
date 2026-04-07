@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { ConfigProvider, Input, Button, Space } from 'antd';
 import enUS from 'antd/locale/en_US';
-import { MenuFoldOutlined, MenuUnfoldOutlined, SearchOutlined } from '@ant-design/icons';
+import { MenuFoldOutlined, MenuUnfoldOutlined, SearchOutlined, DashboardOutlined, ToolOutlined, AuditOutlined, BarChartOutlined, SettingOutlined } from '@ant-design/icons';
 import { ProConfigProvider, enUSIntl } from '@ant-design/pro-provider';
 import type { ProColumns } from '../components/NswProTable';
 import { NswProTable } from '../components/NswProTable';
@@ -36,24 +36,24 @@ const navigateToStory = (key: string) => {
 
 /* ── Sidebar menu items ── */
 const sideMenuItems = [
-  { key: 'status', label: 'Status' },
-  { key: 'operations', label: 'Operations', children: [
+  { key: 'status', icon: <DashboardOutlined />, label: 'Status' },
+  { key: 'operations', icon: <ToolOutlined />, label: 'Operations', children: [
     { key: 'error-resolution', label: 'Error resolution' },
     { key: 'file-management', label: 'File management' },
     { key: 'suspense-management', label: 'Suspense management' },
   ]},
-  { key: 'search', label: 'Search' },
-  { key: 'reconciliation', label: 'Reconciliation', children: [
+  { key: 'search', icon: <SearchOutlined />, label: 'Search' },
+  { key: 'reconciliation', icon: <AuditOutlined />, label: 'Reconciliation', children: [
     { key: 'import-reconciliation', label: 'Import reconciliation' },
     { key: 'bank-reconciliation', label: 'Bank reconciliation' },
   ]},
-  { key: 'reports', label: 'Reports', children: [
+  { key: 'reports', icon: <BarChartOutlined />, label: 'Reports', children: [
     { key: 'transactions', label: 'Transactions' },
     { key: 'payment-channels', label: 'Payment channels' },
     { key: 'client', label: 'Client' },
     { key: 'reversals', label: 'Reversals' },
   ]},
-  { key: 'system', label: 'System', children: [
+  { key: 'system', icon: <SettingOutlined />, label: 'System', children: [
     { key: 'summary', label: 'Summary' },
     { key: 'actions', label: 'Actions' },
     { key: 'audit', label: 'Audit' },
@@ -139,7 +139,8 @@ const statusColor: Record<string, StatusType> = { Imported: 'pending', Pending: 
 
 const siderTheme = { components: { Menu: {
   itemColor: 'rgba(0,0,0,0.85)', itemHoverColor: nswTokens.brand.dark, itemHoverBg: nswTokens.grey.offWhite,
-  itemSelectedColor: nswTokens.brand.dark, itemSelectedBg: nswTokens.brand.light, itemBg: 'transparent', subMenuItemBg: 'transparent', fontSize: 14, itemHeight: 40,
+  itemSelectedColor: nswTokens.brand.dark, itemSelectedBg: nswTokens.brand.light, itemBg: 'transparent', subMenuItemBg: 'transparent',
+  itemBorderRadius: 0, activeBarBorderWidth: 3, fontSize: 14, itemHeight: 40,
 }}};
 
 const TransactionListPage = () => {
