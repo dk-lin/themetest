@@ -1,34 +1,47 @@
 import { useState } from 'react';
 import { Typography, Card, Button, message, Tag, Modal, Tabs, Table, InputNumber, Drawer } from 'antd';
-import { SaveOutlined, CheckCircleOutlined, HistoryOutlined, PlusOutlined } from '@ant-design/icons';
+import { SaveOutlined, CheckCircleOutlined, HistoryOutlined, PlusOutlined, CheckOutlined, WarningOutlined } from '@ant-design/icons';
+import StatusBadge from '../components/StatusBadge';
 import { nswTokens } from '../theme';
 
+/* ── Westpac Import Reconciliation summary data ── */
+type SummaryRow = { key: string; source: string; fileDate: string; transaction: number; bulkPayment: number | null; children?: SummaryRow[] };
+const summaryData: SummaryRow[] = [
+  { key: '1', source: 'Westpac Direct Credit', fileDate: '', transaction: 33955479.52 + 12450000.00, bulkPayment: null, children: [
+    { key: '1-1', source: 'Westpac Direct Credit', fileDate: '20/03/2025 06:45:12', transaction: 33955479.52, bulkPayment: null },
+    { key: '1-2', source: 'Westpac Direct Credit', fileDate: '19/03/2025 18:10:45', transaction: 12450000.00, bulkPayment: null },
+  ]},
+  { key: '2', source: 'Westpac Australia Post - Invoices', fileDate: '19/03/2025 18:32:04', transaction: 1077623.30, bulkPayment: 1346445.51 },
+  { key: '3', source: 'Westpac BPAY - Returns', fileDate: '20/03/2025 06:42:15', transaction: 892371.29, bulkPayment: 892371.29 },
+  { key: '4', source: 'Westpac BPAY - Invoices', fileDate: '20/03/2025 06:43:00', transaction: 27561694.06, bulkPayment: 27561694.06 },
+  { key: '5', source: 'Westpac Direct Debit', fileDate: '20/03/2025 06:40:00', transaction: 3171037.52, bulkPayment: 3171037.52 },
+  { key: '6', source: 'Westpac Web Credit Card - Invoices', fileDate: '', transaction: 2076689.83 + 1534210.45, bulkPayment: 2076689.83 + 1534210.45, children: [
+    { key: '6-1', source: 'Westpac Web Credit Card - Invoices', fileDate: '20/03/2025 06:48:15', transaction: 2076689.83, bulkPayment: 2076689.83 },
+    { key: '6-2', source: 'Westpac Web Credit Card - Invoices', fileDate: '19/03/2025 22:30:10', transaction: 1534210.45, bulkPayment: 1534210.45 },
+  ]},
+  { key: '7', source: 'Westpac IVR Credit Card - Invoices', fileDate: '20/03/2025 06:49:42', transaction: 218899.00, bulkPayment: 218899.00 },
+  { key: '8', source: 'Westpac Service NSW - Invoices', fileDate: '19/03/2025 17:15:33', transaction: 37358.35, bulkPayment: 48016.85 },
+];
+
 const { Text } = Typography;
-const fmtAud = (v: number) => (v < 0 ? '-' : '') + '$' + Math.abs(v).toLocaleString('en-AU', { minimumFractionDigits: 2 });
+const fmtAud = (v: number) => (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString('en-AU', { minimumFractionDigits: 2 });
 const today = new Date();
 const systemDate = String(today.getDate()).padStart(2, '0') + '/' + String(today.getMonth() + 1).padStart(2, '0') + '/' + today.getFullYear();
-const closingBalance = 260242796.10;
+const defaultClosingBalance = 1383803.86;
 
-type RecRow = { id: string; description: string; systemAmount: number; bankAmount: number; isDeduction?: boolean };
+type RecRow = { id: string; description: string; fileDate: string; systemAmount: number; bankAmount: number; isDeduction?: boolean };
 
 const initialData: RecRow[] = [
-  { id: '1', description: 'Australia Post AP Invoices', systemAmount: 3121720.52, bankAmount: 5551187.85 },
-  { id: '2', description: 'Australia Post AP Returns', systemAmount: 0, bankAmount: 0 },
-  { id: '3', description: 'Service NSW Invoices', systemAmount: 12382.90, bankAmount: 112039.55 },
-  { id: '4', description: 'Service NSW Deduct / Returns', systemAmount: 3134103.42, bankAmount: -5663227.40, isDeduction: true },
-  { id: '5', description: 'Westpac Web Credit Card Invoices', systemAmount: 245891034.21, bankAmount: 0 },
-  { id: '6', description: 'Westpac Web Credit Card Returns', systemAmount: -1245032.50, bankAmount: 0, isDeduction: true },
-  { id: '7', description: 'Westpac IVR Credit Card Invoices', systemAmount: 6823441.08, bankAmount: 0 },
-  { id: '8', description: 'Westpac IVR Credit Card Returns', systemAmount: -755662.52, bankAmount: 0, isDeduction: true },
-  { id: '9', description: 'CC Surcharge running balance', systemAmount: 0, bankAmount: 0, isDeduction: true },
+  { id: '1', description: 'Australia Post AP Invoices', fileDate: '19/03/2025 18:32:04', systemAmount: 1077623.30, bankAmount: 1346445.51 },
+  { id: '2', description: 'Australia Post AP Returns', fileDate: '19/03/2025 18:32:04', systemAmount: 0, bankAmount: 0 },
+  { id: '3', description: 'Service NSW Invoices', fileDate: '19/03/2025 17:15:33', systemAmount: 37358.35, bankAmount: 48016.85 },
+  { id: '4', description: 'Service NSW Deduct / Returns', fileDate: '19/03/2025 17:15:33', systemAmount: 0, bankAmount: -10658.50, isDeduction: true },
 ];
 
 type TransferRow = { id: string; accountName: string; accountNumber: string; amount: number };
 const initialTransfers: TransferRow[] = [
-  { id: '1', accountName: 'Crown Consolidated', accountNumber: '***-*** ******50', amount: 260242531.84 },
+  { id: '1', accountName: 'Crown Consolidated', accountNumber: '***-*** ******50', amount: 1383539.60 },
   { id: '2', accountName: 'Crown Fund (FHOGS & Homebuilder)', accountNumber: '***-*** *****3575', amount: 264.26 },
-  { id: '3', accountName: 'Invoice Services', accountNumber: '***-*** ******64', amount: 0 },
-  { id: '4', accountName: 'Credit Card Surcharge', accountNumber: '***-*** *****3575', amount: 0 },
 ];
 
 const savedHistory = [
@@ -39,11 +52,12 @@ const savedHistory = [
   { key: '5', date: '13/03/2025', status: 'Variance', systemTotal: '$189,234,567.89', bankNet: '$189,235,012.34', variance: '-$444.45', savedBy: 'jane.smith@revenue.nsw.gov.au', savedAt: '13/03/2025 15:30' },
 ];
 
-const inputStyle: React.CSSProperties = { width: 180, textAlign: 'right' };
+const inputStyle: React.CSSProperties = { width: 160, textAlign: 'right' };
 
 export default function ImportReconciliation() {
   const [data, setData] = useState(initialData);
   const [transfers, setTransfers] = useState(initialTransfers);
+  const [closingBalance, setClosingBalance] = useState(defaultClosingBalance);
   const [saved, setSaved] = useState(false);
   const [activeTab, setActiveTab] = useState('current');
   const [historyDrawer, setHistoryDrawer] = useState<typeof savedHistory[0] | null>(null);
@@ -64,13 +78,17 @@ export default function ImportReconciliation() {
   const systemTotal = data.reduce((s, r) => s + r.systemAmount, 0);
 
   const addRow = () => {
-    setData(prev => [...prev, { id: String(Date.now()), description: 'New entry', systemAmount: 0, bankAmount: 0 }]);
+    setData(prev => [...prev, { id: String(Date.now()), description: 'New entry', fileDate: systemDate, systemAmount: 0, bankAmount: 0 }]);
   };
   const bankTotal = data.reduce((s, r) => s + r.bankAmount, 0);
   const variance = systemTotal - (closingBalance + bankTotal);
   const transferTotal = transfers.reduce((s, r) => s + r.amount, 0);
 
   const handleSave = () => {
+    if (transferTotal > closingBalance) {
+      message.error('Total transfer cannot exceed closing balance');
+      return;
+    }
     Modal.confirm({
       title: 'Save reconciliation', content: 'Save and lock this reconciliation?', okText: 'Save',
       onOk: () => { setSaved(true); message.success('Reconciliation saved'); setTimeout(() => setSaved(false), 3000); },
@@ -111,26 +129,59 @@ export default function ImportReconciliation() {
           </Card>
         ) : (
         <>
-          {/* Bank summary */}
-          <Card style={{ borderRadius: 4, marginBottom: 24 }}>
-            <Text strong style={{ fontSize: 16, display: 'block', marginBottom: 16 }}>Bank statement</Text>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-              <div style={{ marginRight: 48 }}><Text type="secondary" style={{ fontSize: 13 }}>Account:&nbsp;&nbsp;</Text><Text>032-001 ****73</Text></div>
-              <div style={{ marginRight: 48 }}><Text type="secondary" style={{ fontSize: 13 }}>Statement date:&nbsp;&nbsp;</Text><Text>19/03/2025</Text></div>
-              <div style={{ marginRight: 48 }}><Text type="secondary" style={{ fontSize: 13 }}>System date:&nbsp;&nbsp;</Text><Text>{systemDate}</Text></div>
-              <div><Text type="secondary" style={{ fontSize: 13 }}>Closing balance:&nbsp;&nbsp;</Text><Text strong>{fmtAud(closingBalance)}</Text></div>
-            </div>
+          {/* Westpac Import Reconciliation summary */}
+          <Card style={{ borderRadius: 4, marginBottom: 24 }}
+            title={<Text strong style={{ fontSize: 16 }}>Import Reconciliation</Text>}
+            variant="borderless" styles={{ header: { borderBottom: 'none', paddingBottom: 0 }, body: { paddingTop: 8 } }}>
+            <Table<SummaryRow>
+              dataSource={summaryData} rowKey="key" pagination={false} size="small" bordered
+              columns={[
+                { title: 'Source', dataIndex: 'source', width: 280 },
+                { title: 'File timestamp', dataIndex: 'fileDate', width: 180,
+                  render: (v: string, r: SummaryRow) => r.children ? <Text type="secondary" style={{ fontSize: 12 }}>({r.children.length} files)</Text> : v },
+                { title: 'Transaction', dataIndex: 'transaction', align: 'right' as const, width: 160,
+                  render: (v: number) => fmtAud(v) },
+                { title: 'Bulk Payments', dataIndex: 'bulkPayment', align: 'right' as const, width: 160,
+                  render: (v: number | null) => v === null ? <Text type="secondary">N/A</Text> : fmtAud(v) },
+                { title: 'Reconciled', dataIndex: 'reconciled', align: 'right' as const, width: 140,
+                  render: (_: any, r: SummaryRow) => {
+                    if (r.bulkPayment === null) return <Text type="secondary">N/A</Text>;
+                    const diff = Math.round((r.transaction - r.bulkPayment) * 100) / 100;
+                    return <Text style={{ color: Math.abs(diff) < 0.01 ? nswTokens.status.success : nswTokens.status.error }}>{fmtAud(diff)}</Text>;
+                  },
+                },
+              ]}
+              summary={() => {
+                const txnTotal = summaryData.reduce((s, r) => s + r.transaction, 0);
+                const bulkTotal = summaryData.filter(r => r.bulkPayment !== null).reduce((s, r) => s + (r.bulkPayment ?? 0), 0);
+                return (
+                  <Table.Summary fixed>
+                    <Table.Summary.Row style={{ background: '#F2F2F2' }}>
+                      <Table.Summary.Cell index={0}><Text strong>Total</Text></Table.Summary.Cell>
+                      <Table.Summary.Cell index={1} />
+                      <Table.Summary.Cell index={2} align="right"><Text strong>{fmtAud(txnTotal)}</Text></Table.Summary.Cell>
+                      <Table.Summary.Cell index={3} align="right"><Text strong>{fmtAud(bulkTotal)}</Text></Table.Summary.Cell>
+                      <Table.Summary.Cell index={4} align="right">
+                        <Text strong style={{ color: Math.abs(txnTotal - bulkTotal) < 0.01 ? nswTokens.status.success : nswTokens.status.error }}>{fmtAud(txnTotal - bulkTotal)}</Text>
+                      </Table.Summary.Cell>
+                    </Table.Summary.Row>
+                  </Table.Summary>
+                );
+              }}
+            />
           </Card>
+
 
           {/* Reconciliation form */}
           <Card style={{ borderRadius: 4, marginBottom: 24 }}
-            title={<Text strong style={{ fontSize: 16 }}>Reconciliation</Text>}
+            title={<Text strong style={{ fontSize: 16 }}>Shorts and overs</Text>}
             variant="borderless"
-            styles={{ header: { borderBottom: 'none' } }}
+            styles={{ header: { borderBottom: 'none', paddingBottom: 0 }, body: { paddingTop: 8 } }}
             extra={saved ? <Tag icon={<CheckCircleOutlined />} color="success">Saved</Tag> : null}>
             {/* Header row */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 180px 180px 140px', gap: 8, padding: '8px 0', borderBottom: '1px solid #f0f0f0', marginBottom: 4 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 170px 160px 160px 130px', gap: 8, padding: '8px 0', borderBottom: '1px solid #f0f0f0', marginBottom: 4 }}>
               <Text strong style={{ fontSize: 13 }}>Description</Text>
+              <Text strong style={{ fontSize: 13 }}>File timestamp</Text>
               <Text strong style={{ fontSize: 13, textAlign: 'right' }}>System ($)</Text>
               <Text strong style={{ fontSize: 13, textAlign: 'right' }}>Bank ($)</Text>
               <Text strong style={{ fontSize: 13, textAlign: 'right' }}>Variance ($)</Text>
@@ -140,16 +191,17 @@ export default function ImportReconciliation() {
             {data.map((r) => {
               const v = Math.round((r.systemAmount - r.bankAmount) * 100) / 100;
               return (
-                <div key={r.id} style={{ display: 'grid', gridTemplateColumns: '1fr 180px 180px 140px', gap: 8, padding: '6px 0', borderBottom: '1px solid #f0f0f0', alignItems: 'center' }}>
+                <div key={r.id} style={{ display: 'grid', gridTemplateColumns: '1fr 170px 160px 160px 130px', gap: 8, padding: '6px 0', borderBottom: '1px solid #f0f0f0', alignItems: 'center' }}>
                   {r.description === 'New entry' ? (
                     <input defaultValue={r.description} style={{ border: '1px solid #d9d9d9', borderRadius: 2, padding: '4px 8px', fontSize: 14, width: '100%' }}
                       onBlur={(e) => setData(prev => prev.map(row => row.id === r.id ? { ...row, description: e.target.value } : row))} />
                   ) : (
                     <Text style={{ fontSize: 14 }}>{r.description}</Text>
                   )}
-                  <InputNumber className="rec-input" controls={false} value={r.systemAmount} precision={2} style={inputStyle}
+                  <Text type="secondary" style={{ fontSize: 13 }}>{r.fileDate}</Text>
+                  <InputNumber className="rec-input" controls={false} value={r.systemAmount} precision={2} formatter={(v) => `$${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')} parser={(v) => Number(v?.replace(/\$\s?|(,)/g, '') || 0)} style={{ width: '100%', textAlign: 'right' }}
                     onChange={(val) => updateRow(r.id, 'systemAmount', val)} />
-                  <InputNumber className="rec-input" controls={false} value={r.bankAmount} precision={2} style={inputStyle}
+                  <InputNumber className="rec-input" controls={false} value={r.bankAmount} precision={2} formatter={(v) => `$${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')} parser={(v) => Number(v?.replace(/\$\s?|(,)/g, '') || 0)} style={{ width: '100%', textAlign: 'right' }}
                     onChange={(val) => updateRow(r.id, 'bankAmount', val)} />
                   <Text style={{ textAlign: 'right', fontSize: 14, color: Math.abs(v) > 0.01 ? nswTokens.status.error : nswTokens.status.success }}>{fmtAud(v)}</Text>
                 </div>
@@ -157,17 +209,28 @@ export default function ImportReconciliation() {
             })}
 
             {/* Total row */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 180px 180px 140px', gap: 8, padding: '10px 0', marginTop: 0 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 170px 160px 160px 130px', gap: 8, padding: '10px 0', marginTop: 0 }}>
               <Text strong>Total</Text>
+              <div />
               <Text strong style={{ textAlign: 'right' }}>{fmtAud(systemTotal)}</Text>
               <Text strong style={{ textAlign: 'right' }}>{fmtAud(bankTotal)}</Text>
               <Text strong style={{ textAlign: 'right', color: Math.abs(variance) > 0.01 ? nswTokens.status.error : nswTokens.status.success }}>{fmtAud(variance)}</Text>
             </div>
             <Button type="dashed" icon={<PlusOutlined />} onClick={addRow} style={{ marginTop: 12 }} block>Add row</Button>
           </Card>
+          {/* Bank summary */}
+          <Card style={{ borderRadius: 4, marginBottom: 24 }}>
+            <Text strong style={{ fontSize: 16, display: 'block', marginBottom: 16 }}>Bank statement</Text>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+              <div style={{ marginRight: 48 }}><Text type="secondary" style={{ fontSize: 13 }}>Account:&nbsp;&nbsp;</Text><Text>032-001 ****73</Text></div>
+              <div style={{ marginRight: 48 }}><Text type="secondary" style={{ fontSize: 13 }}>Statement date:&nbsp;&nbsp;</Text><Text>19/03/2025</Text></div>
+              <div style={{ marginRight: 48 }}><Text type="secondary" style={{ fontSize: 13 }}>System date:&nbsp;&nbsp;</Text><Text>{systemDate}</Text></div>
+              <div style={{ display: 'flex', alignItems: 'center' }}><Text type="secondary" style={{ fontSize: 13 }}>Closing balance:&nbsp;&nbsp;</Text><InputNumber className="rec-input" controls={false} value={closingBalance} precision={2} formatter={(v) => `$${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')} parser={(v) => Number(v?.replace(/\$\s?|(,)/g, '') || 0)} style={{ width: 180 }} onChange={(val) => setClosingBalance(val ?? 0)} /></div>
+            </div>
+          </Card>
 
           {/* Transfer */}
-          <Card style={{ borderRadius: 4 }} variant="borderless" styles={{ header: { borderBottom: 'none' } }} title={<Text strong style={{ fontSize: 16 }}>Daily transfer calculation</Text>}>
+          <Card style={{ borderRadius: 4 }} variant="borderless" styles={{ header: { borderBottom: 'none', paddingBottom: 0 }, body: { paddingTop: 8 } }} title={<Text strong style={{ fontSize: 16 }}>Daily transfer calculation</Text>}>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 180px 180px', gap: 8, padding: '8px 0', borderBottom: '1px solid #f0f0f0', marginBottom: 4 }}>
               <Text strong style={{ fontSize: 13 }}>Account name</Text>
               <Text strong style={{ fontSize: 13 }}>Account number</Text>
@@ -177,15 +240,20 @@ export default function ImportReconciliation() {
               <div key={t.id} style={{ display: 'grid', gridTemplateColumns: '1fr 180px 180px', gap: 8, padding: '6px 0', borderBottom: '1px solid #f0f0f0', alignItems: 'center' }}>
                 <Text style={{ fontSize: 14 }}>{t.accountName}</Text>
                 <Text type="secondary" style={{ fontSize: 14 }}>{t.accountNumber}</Text>
-                <InputNumber className="rec-input" controls={false} value={t.amount} precision={2} min={0} style={inputStyle}
+                <InputNumber className="rec-input" controls={false} value={t.amount} precision={2} formatter={(v) => `$${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')} parser={(v) => Number(v?.replace(/\$\s?|(,)/g, '') || 0)} min={0} style={{ width: '100%', textAlign: 'right' }}
                   onChange={(val) => updateTransfer(t.id, val)} />
               </div>
             ))}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 180px 180px', gap: 8, padding: '10px 0', marginTop: 0 }}>
               <Text strong>Total transfer</Text>
               <div />
-              <Text strong style={{ textAlign: 'right' }}>{fmtAud(transferTotal)}</Text>
+              <Text strong style={{ textAlign: 'right', color: transferTotal > closingBalance ? nswTokens.status.error : undefined }}>{fmtAud(transferTotal)}</Text>
             </div>
+            {transferTotal > closingBalance && (
+              <div style={{ padding: '8px 12px', background: nswTokens.status.errorBg, borderRadius: 4, marginBottom: 8 }}>
+                <Text style={{ color: nswTokens.status.error, fontSize: 13 }}>Total transfer ({fmtAud(transferTotal)}) exceeds closing balance ({fmtAud(closingBalance)})</Text>
+              </div>
+            )}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 180px 180px', gap: 8, padding: '4px 0' }}>
               <Text type="secondary">Closing balance</Text>
               <div />

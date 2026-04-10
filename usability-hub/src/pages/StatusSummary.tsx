@@ -97,9 +97,9 @@ export default function StatusSummary() {
       <div style={{ padding: 24 }}>
 
       <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
-        <Col xs={24} lg={8}><SummaryStatCard title="Files" rows={[{ label: 'Imported', value: 16 }, { label: 'Exported', value: 14 }, { label: 'Unprocessed', value: 2, badge: true }]} /></Col>
-        <Col xs={24} lg={8}><SummaryStatCard title="Transactions" rows={[{ label: 'Imported', value: '125,543' }, { label: 'Exported', value: '125,000' }, { label: 'Errors', value: 99, badge: true }, { label: 'Unprocessed', value: '175,000' }]} /></Col>
-        <Col xs={24} lg={8}><SummaryStatCard title="Totals ($)" rows={[{ label: 'Imported', value: '303,790,454.15' }, { label: 'Exported', value: '303,090,454.15' }, { label: 'Errors', value: '700,000.00', color: nswTokens.status.error }, { label: 'Diff', value: '0.00', color: '#008A07' }]} /></Col>
+        <Col xs={24} lg={8}><SummaryStatCard title="Files" rows={[{ label: 'Processed', value: 16 }, { label: 'Exported', value: 14 }, { label: 'Unprocessed', value: 2, badge: true }]} /></Col>
+        <Col xs={24} lg={8}><SummaryStatCard title="Transactions" rows={[{ label: 'Processed', value: '125,543' }, { label: 'Exported', value: '125,000' }, { label: 'Errors', value: 99, badge: true }, { label: 'Unprocessed', value: '175,000' }]} /></Col>
+        <Col xs={24} lg={8}><SummaryStatCard title="Totals" rows={[{ label: 'Processed', value: '$303,790,454.15' }, { label: 'Exported', value: '$303,090,454.15' }, { label: 'Errors', value: '$700,000.00', color: nswTokens.status.error }, { label: 'Diff', value: '$0.00', color: '#008A07' }]} /></Col>
       </Row>
 
       <Card style={{ borderRadius: 4 }}>
