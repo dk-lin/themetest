@@ -6,7 +6,9 @@ type StatusType = 'Imported' | 'Pending' | 'Exported' | 'Suspense' | 'Error';
 const config: Record<string, { color: string; bg: string; icon: any }> = {
   Imported: { color: '#495054', bg: '#EBEBEB', icon: <ClockCircleOutlined /> },
   Pending: { color: '#C95000', bg: '#FBEEE5', icon: <SyncOutlined /> },
+  Processing: { color: '#C95000', bg: '#FBEEE5', icon: <SyncOutlined /> },
   Exported: { color: '#008A07', bg: '#E5F6E6', icon: <CheckCircleOutlined /> },
+  'Ready to export': { color: '#2E5299', bg: '#EAEDF4', icon: <CheckCircleOutlined /> },
   Suspense: { color: '#B81237', bg: '#F7E7EB', icon: <CloseCircleOutlined /> },
   Error: { color: '#B81237', bg: '#F7E7EB', icon: <ExclamationCircleOutlined /> },
 };

@@ -1,46 +1,53 @@
 import { useState } from 'react';
 import { Typography, Card, Button, message, Tag, Modal, Tabs, Table, InputNumber, Drawer } from 'antd';
-import { SaveOutlined, CheckCircleOutlined, HistoryOutlined, PlusOutlined, CheckOutlined, WarningOutlined } from '@ant-design/icons';
+import { SaveOutlined, CheckCircleOutlined, HistoryOutlined, PlusOutlined, CheckOutlined, WarningOutlined, DeleteOutlined } from '@ant-design/icons';
 import StatusBadge from '../components/StatusBadge';
 import { nswTokens } from '../theme';
 
 /* ── Westpac Import Reconciliation summary data ── */
 type SummaryRow = { key: string; source: string; fileDate: string; transaction: number; bulkPayment: number | null; children?: SummaryRow[] };
 const summaryData: SummaryRow[] = [
-  { key: '1', source: 'Westpac Direct Credit', fileDate: '', transaction: 33955479.52 + 12450000.00, bulkPayment: null, children: [
-    { key: '1-1', source: 'Westpac Direct Credit', fileDate: '20/03/2025 06:45:12', transaction: 33955479.52, bulkPayment: null },
-    { key: '1-2', source: 'Westpac Direct Credit', fileDate: '19/03/2025 18:10:45', transaction: 12450000.00, bulkPayment: null },
+  { key: '1', source: 'Westpac Direct Credit', fileDate: '', transaction: 12450230.10 + 10234100.00, bulkPayment: null, children: [
+    { key: '1-1', source: 'Westpac Direct Credit', fileDate: '20MAR25 0645 AEST', transaction: 12450230.10, bulkPayment: null },
+    { key: '1-2', source: 'Westpac Direct Credit', fileDate: '19MAR25 0645 AEST', transaction: 10234100.00, bulkPayment: null },
   ]},
-  { key: '2', source: 'Westpac Australia Post - Invoices', fileDate: '19/03/2025 18:32:04', transaction: 1077623.30, bulkPayment: 1346445.51 },
-  { key: '3', source: 'Westpac BPAY - Returns', fileDate: '20/03/2025 06:42:15', transaction: 892371.29, bulkPayment: 892371.29 },
-  { key: '4', source: 'Westpac BPAY - Invoices', fileDate: '20/03/2025 06:43:00', transaction: 27561694.06, bulkPayment: 27561694.06 },
-  { key: '5', source: 'Westpac Direct Debit', fileDate: '20/03/2025 06:40:00', transaction: 3171037.52, bulkPayment: 3171037.52 },
+  { key: '2', source: 'Westpac Australia Post - Invoices', fileDate: '19MAR25 0645 AEST', transaction: 1077623.30, bulkPayment: 1346445.51 },
+  { key: '3', source: 'Westpac BPAY - Returns', fileDate: '20MAR25 0645 AEST', transaction: 892371.29, bulkPayment: 892371.29 },
+  { key: '4', source: 'Westpac BPAY - Invoices', fileDate: '20MAR25 0645 AEST', transaction: 8561694.06, bulkPayment: 8561694.06 },
+  { key: '5', source: 'Westpac Direct Debit', fileDate: '20MAR25 0645 AEST', transaction: 3171037.52, bulkPayment: 3171037.52 },
   { key: '6', source: 'Westpac Web Credit Card - Invoices', fileDate: '', transaction: 2076689.83 + 1534210.45, bulkPayment: 2076689.83 + 1534210.45, children: [
-    { key: '6-1', source: 'Westpac Web Credit Card - Invoices', fileDate: '20/03/2025 06:48:15', transaction: 2076689.83, bulkPayment: 2076689.83 },
-    { key: '6-2', source: 'Westpac Web Credit Card - Invoices', fileDate: '19/03/2025 22:30:10', transaction: 1534210.45, bulkPayment: 1534210.45 },
+    { key: '6-1', source: 'Westpac Web Credit Card - Invoices', fileDate: '20MAR25 0645 AEST', transaction: 2076689.83, bulkPayment: 2076689.83 },
+    { key: '6-2', source: 'Westpac Web Credit Card - Invoices', fileDate: '19MAR25 0645 AEST', transaction: 1534210.45, bulkPayment: 1534210.45 },
   ]},
-  { key: '7', source: 'Westpac IVR Credit Card - Invoices', fileDate: '20/03/2025 06:49:42', transaction: 218899.00, bulkPayment: 218899.00 },
-  { key: '8', source: 'Westpac Service NSW - Invoices', fileDate: '19/03/2025 17:15:33', transaction: 37358.35, bulkPayment: 48016.85 },
+  { key: '7', source: 'Westpac IVR Credit Card - Invoices', fileDate: '20MAR25 0645 AEST', transaction: 218899.00, bulkPayment: 218899.00 },
+  { key: '8', source: 'Westpac Service NSW - Invoices', fileDate: '19MAR25 0645 AEST', transaction: 37358.35, bulkPayment: 48016.85 },
 ];
 
 const { Text } = Typography;
 const fmtAud = (v: number) => (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString('en-AU', { minimumFractionDigits: 2 });
+const fmtInput = (v: string | number | undefined) => {
+  if (v === undefined || v === '') return '$0.00';
+  const num = typeof v === 'string' ? parseFloat(v) : v;
+  if (isNaN(num)) return '$0.00';
+  return '$' + Math.abs(num).toLocaleString('en-AU', { minimumFractionDigits: 2 });
+};
+const parseInput = (v: string | undefined) => Number(v?.replace(/[^0-9.-]/g, '') || 0);
 const today = new Date();
 const systemDate = String(today.getDate()).padStart(2, '0') + '/' + String(today.getMonth() + 1).padStart(2, '0') + '/' + today.getFullYear();
-const defaultClosingBalance = 1383803.86;
+const defaultClosingBalance = 1394462.36;
 
-type RecRow = { id: string; description: string; fileDate: string; systemAmount: number; bankAmount: number; isDeduction?: boolean };
+type RecRow = { id: string; description: string; fileDate: string; systemAmount: number; bankAmount: number };
 
 const initialData: RecRow[] = [
-  { id: '1', description: 'Australia Post AP Invoices', fileDate: '19/03/2025 18:32:04', systemAmount: 1077623.30, bankAmount: 1346445.51 },
-  { id: '2', description: 'Australia Post AP Returns', fileDate: '19/03/2025 18:32:04', systemAmount: 0, bankAmount: 0 },
-  { id: '3', description: 'Service NSW Invoices', fileDate: '19/03/2025 17:15:33', systemAmount: 37358.35, bankAmount: 48016.85 },
-  { id: '4', description: 'Service NSW Deduct / Returns', fileDate: '19/03/2025 17:15:33', systemAmount: 0, bankAmount: -10658.50, isDeduction: true },
+  { id: '1', description: 'Australia Post AP Invoices', fileDate: '20MAR25 0645 AEST', systemAmount: 1077623.30, bankAmount: 1346445.51 },
+  { id: '2', description: 'Australia Post AP Returns', fileDate: '20MAR25 0645 AEST', systemAmount: 0, bankAmount: 0 },
+  { id: '3', description: 'Service NSW Invoices', fileDate: '20MAR25 0645 AEST', systemAmount: 37358.35, bankAmount: 48016.85 },
+  { id: '4', description: 'Service NSW Returns', fileDate: '20MAR25 0645 AEST', systemAmount: 0, bankAmount: 0 },
 ];
 
 type TransferRow = { id: string; accountName: string; accountNumber: string; amount: number };
 const initialTransfers: TransferRow[] = [
-  { id: '1', accountName: 'Crown Consolidated', accountNumber: '***-*** ******50', amount: 1383539.60 },
+  { id: '1', accountName: 'Crown Consolidated', accountNumber: '***-*** ******50', amount: 1394198.10 },
   { id: '2', accountName: 'Crown Fund (FHOGS & Homebuilder)', accountNumber: '***-*** *****3575', amount: 264.26 },
 ];
 
@@ -66,32 +73,62 @@ export default function ImportReconciliation() {
     setData(prev => prev.map(r => {
       if (r.id !== id) return r;
       let v = value ?? 0;
-      if (r.isDeduction) v = -Math.abs(v);
       return { ...r, [field]: v };
     }));
   };
 
   const updateTransfer = (id: string, value: number | null) => {
-    setTransfers(prev => prev.map(r => r.id === id ? { ...r, amount: value ?? 0 } : r));
+    const v = Math.max(0, value ?? 0);
+    setTransfers(prev => {
+      const updated = prev.map(r => r.id === id ? { ...r, amount: v } : r);
+      // The total must stay fixed at closingBalance.
+      // Redistribute the remainder to the last row that isn't the one being edited.
+      const fixedTotal = closingBalance;
+      const editedIdx = updated.findIndex(r => r.id === id);
+      const othersSum = updated.reduce((s, r, i) => i === editedIdx ? s : s + r.amount, 0);
+      const editedVal = updated[editedIdx].amount;
+      const deficit = fixedTotal - editedVal - othersSum;
+      // Apply deficit to the last other row
+      const lastOtherIdx = editedIdx === updated.length - 1 ? updated.length - 2 : updated.length - 1;
+      if (lastOtherIdx >= 0 && lastOtherIdx !== editedIdx) {
+        updated[lastOtherIdx] = { ...updated[lastOtherIdx], amount: Math.max(0, updated[lastOtherIdx].amount + deficit) };
+      }
+      return updated;
+    });
   };
 
   const systemTotal = data.reduce((s, r) => s + r.systemAmount, 0);
 
   const addRow = () => {
-    setData(prev => [...prev, { id: String(Date.now()), description: 'New entry', fileDate: systemDate, systemAmount: 0, bankAmount: 0 }]);
+    const now = new Date();
+    const months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+    const dtg = String(now.getDate()).padStart(2,'0') + months[now.getMonth()] + String(now.getFullYear()).slice(2) + ' ' + String(now.getHours()).padStart(2,'0') + String(now.getMinutes()).padStart(2,'0') + ' AEST';
+    setData(prev => [...prev, { id: String(Date.now()), description: 'New entry', fileDate: dtg, systemAmount: 0, bankAmount: 0 }]);
+  };
+  const deleteRow = (id: string) => {
+    setData(prev => prev.filter(r => r.id !== id));
   };
   const bankTotal = data.reduce((s, r) => s + r.bankAmount, 0);
   const variance = systemTotal - (closingBalance + bankTotal);
   const transferTotal = transfers.reduce((s, r) => s + r.amount, 0);
 
-  const handleSave = () => {
+  const handleSaveDraft = () => {
+    setSaved(true);
+    message.success('Draft saved');
+    setTimeout(() => setSaved(false), 3000);
+  };
+
+  const handleComplete = () => {
     if (transferTotal > closingBalance) {
       message.error('Total transfer cannot exceed closing balance');
       return;
     }
     Modal.confirm({
-      title: 'Save reconciliation', content: 'Save and lock this reconciliation?', okText: 'Save',
-      onOk: () => { setSaved(true); message.success('Reconciliation saved'); setTimeout(() => setSaved(false), 3000); },
+      title: 'Complete reconciliation',
+      content: 'This will lock the reconciliation and prevent further changes. Continue?',
+      okText: 'Complete',
+      okButtonProps: { danger: false },
+      onOk: () => { setSaved(true); message.success('Reconciliation completed and locked'); setTimeout(() => setSaved(false), 3000); },
     });
   };
 
@@ -105,7 +142,10 @@ export default function ImportReconciliation() {
         <Text style={{ fontSize: 14 }}>Import reconciliation</Text>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 }}>
           <Text strong style={{ fontSize: 20 }}>Import reconciliation</Text>
-          <Button type="primary" icon={<SaveOutlined />} onClick={handleSave}>Save reconciliation</Button>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <Button icon={<SaveOutlined />} onClick={handleSaveDraft}>Save draft</Button>
+            <Button type="primary" icon={<CheckCircleOutlined />} onClick={handleComplete}>Complete reconciliation</Button>
+          </div>
         </div>
         <Tabs defaultActiveKey="current" style={{ marginTop: 8 }} items={[
           { key: 'current', label: 'Current' },
@@ -135,11 +175,12 @@ export default function ImportReconciliation() {
             variant="borderless" styles={{ header: { borderBottom: 'none', paddingBottom: 0 }, body: { paddingTop: 8 } }}>
             <Table<SummaryRow>
               dataSource={summaryData} rowKey="key" pagination={false} size="small" bordered
+              defaultExpandAllRows
               columns={[
                 { title: 'Source', dataIndex: 'source', width: 280 },
                 { title: 'File timestamp', dataIndex: 'fileDate', width: 180,
                   render: (v: string, r: SummaryRow) => r.children ? <Text type="secondary" style={{ fontSize: 12 }}>({r.children.length} files)</Text> : v },
-                { title: 'Transaction', dataIndex: 'transaction', align: 'right' as const, width: 160,
+                { title: 'Amount', dataIndex: 'transaction', align: 'right' as const, width: 160,
                   render: (v: number) => fmtAud(v) },
                 { title: 'Bulk Payments', dataIndex: 'bulkPayment', align: 'right' as const, width: 160,
                   render: (v: number | null) => v === null ? <Text type="secondary">N/A</Text> : fmtAud(v) },
@@ -179,19 +220,21 @@ export default function ImportReconciliation() {
             styles={{ header: { borderBottom: 'none', paddingBottom: 0 }, body: { paddingTop: 8 } }}
             extra={saved ? <Tag icon={<CheckCircleOutlined />} color="success">Saved</Tag> : null}>
             {/* Header row */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 170px 160px 160px 130px', gap: 8, padding: '8px 0', borderBottom: '1px solid #f0f0f0', marginBottom: 4 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 170px 160px 160px 130px 40px', gap: 8, padding: '8px 0', borderBottom: '1px solid #f0f0f0', marginBottom: 4 }}>
               <Text strong style={{ fontSize: 13 }}>Description</Text>
               <Text strong style={{ fontSize: 13 }}>File timestamp</Text>
-              <Text strong style={{ fontSize: 13, textAlign: 'right' }}>System ($)</Text>
-              <Text strong style={{ fontSize: 13, textAlign: 'right' }}>Bank ($)</Text>
-              <Text strong style={{ fontSize: 13, textAlign: 'right' }}>Variance ($)</Text>
+              <Text strong style={{ fontSize: 13, textAlign: 'right' }}>System</Text>
+              <Text strong style={{ fontSize: 13, textAlign: 'right' }}>Bank</Text>
+              <Text strong style={{ fontSize: 13, textAlign: 'right' }}>Variance</Text>
+              <div />
             </div>
 
             {/* Data rows */}
             {data.map((r) => {
               const v = Math.round((r.systemAmount - r.bankAmount) * 100) / 100;
+              const isNewRow = !initialData.find(d => d.id === r.id);
               return (
-                <div key={r.id} style={{ display: 'grid', gridTemplateColumns: '1fr 170px 160px 160px 130px', gap: 8, padding: '6px 0', borderBottom: '1px solid #f0f0f0', alignItems: 'center' }}>
+                <div key={r.id} style={{ display: 'grid', gridTemplateColumns: '1fr 170px 160px 160px 130px 40px', gap: 8, padding: '6px 0', borderBottom: '1px solid #f0f0f0', alignItems: 'center' }}>
                   {r.description === 'New entry' ? (
                     <input defaultValue={r.description} style={{ border: '1px solid #d9d9d9', borderRadius: 2, padding: '4px 8px', fontSize: 14, width: '100%' }}
                       onBlur={(e) => setData(prev => prev.map(row => row.id === r.id ? { ...row, description: e.target.value } : row))} />
@@ -204,17 +247,19 @@ export default function ImportReconciliation() {
                   <InputNumber className="rec-input" controls={false} value={r.bankAmount} precision={2} formatter={(v) => `$${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')} parser={(v) => Number(v?.replace(/\$\s?|(,)/g, '') || 0)} style={{ width: '100%', textAlign: 'right' }}
                     onChange={(val) => updateRow(r.id, 'bankAmount', val)} />
                   <Text style={{ textAlign: 'right', fontSize: 14, color: Math.abs(v) > 0.01 ? nswTokens.status.error : nswTokens.status.success }}>{fmtAud(v)}</Text>
+                  {isNewRow ? <Button type="text" danger size="small" icon={<DeleteOutlined />} onClick={() => deleteRow(r.id)} /> : <div />}
                 </div>
               );
             })}
 
             {/* Total row */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 170px 160px 160px 130px', gap: 8, padding: '10px 0', marginTop: 0 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 170px 160px 160px 130px 40px', gap: 8, padding: '10px 0', marginTop: 0 }}>
               <Text strong>Total</Text>
               <div />
               <Text strong style={{ textAlign: 'right' }}>{fmtAud(systemTotal)}</Text>
               <Text strong style={{ textAlign: 'right' }}>{fmtAud(bankTotal)}</Text>
               <Text strong style={{ textAlign: 'right', color: Math.abs(variance) > 0.01 ? nswTokens.status.error : nswTokens.status.success }}>{fmtAud(variance)}</Text>
+              <div />
             </div>
             <Button type="dashed" icon={<PlusOutlined />} onClick={addRow} style={{ marginTop: 12 }} block>Add row</Button>
           </Card>

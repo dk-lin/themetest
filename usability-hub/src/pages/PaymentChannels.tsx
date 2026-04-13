@@ -8,14 +8,14 @@ const { Text } = Typography;
 type ChannelRow = { key: string; channel: string; totalCount: number; totalValue: number; errorCount: number; errorValue: number };
 
 const data: ChannelRow[] = [
-  { key: '1', channel: 'BPAY', totalCount: 45230, totalValue: 89456123.45, errorCount: 312, errorValue: 1245678.90 },
-  { key: '2', channel: 'Direct Credit', totalCount: 38912, totalValue: 156234567.89, errorCount: 45, errorValue: 234567.12 },
-  { key: '3', channel: 'Direct Debit', totalCount: 12456, totalValue: 34567890.12, errorCount: 89, errorValue: 567890.34 },
-  { key: '4', channel: 'Web Credit Card', totalCount: 8934, totalValue: 12345678.90, errorCount: 156, errorValue: 890123.45 },
-  { key: '5', channel: 'IVR Credit Card', totalCount: 2341, totalValue: 4567890.12, errorCount: 23, errorValue: 45678.90 },
-  { key: '6', channel: 'Australia Post', totalCount: 15678, totalValue: 67890123.45, errorCount: 67, errorValue: 345678.12 },
-  { key: '7', channel: 'Service NSW', totalCount: 9876, totalValue: 23456789.01, errorCount: 34, errorValue: 123456.78 },
-  { key: '8', channel: 'EFT', totalCount: 6543, totalValue: 45678901.23, errorCount: 12, errorValue: 67890.12 },
+  { key: '1', channel: 'BPAY', totalCount: 2848, totalValue: 9454065.35, errorCount: 45, errorValue: 312890.45 },
+  { key: '2', channel: 'Direct Credit', totalCount: 1420, totalValue: 22684330.10, errorCount: 12, errorValue: 45230.10 },
+  { key: '3', channel: 'Direct Debit', totalCount: 1234, totalValue: 3171037.52, errorCount: 8, errorValue: 23456.78 },
+  { key: '4', channel: 'Web Credit Card', totalCount: 114, totalValue: 3656130.38, errorCount: 34, errorValue: 1534210.45 },
+  { key: '5', channel: 'IVR Credit Card', totalCount: 38, totalValue: 218899.00, errorCount: 2, errorValue: 4500.00 },
+  { key: '6', channel: 'Australia Post', totalCount: 8424, totalValue: 2424068.81, errorCount: 42, errorValue: 1077623.30 },
+  { key: '7', channel: 'Service NSW', totalCount: 479, totalValue: 85375.20, errorCount: 14, errorValue: 48016.85 },
+  { key: '8', channel: 'EFT', totalCount: 0, totalValue: 0, errorCount: 0, errorValue: 0 },
 ];
 
 const fmtAud = (v: number) => '$' + v.toLocaleString('en-AU', { minimumFractionDigits: 2 });
