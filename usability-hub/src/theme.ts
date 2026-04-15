@@ -13,11 +13,17 @@ export const nswTheme: ThemeConfig = {
   token: {
     colorPrimary: nswTokens.brand.dark,
     colorLink: nswTokens.brand.dark,
+    colorLinkHover: nswTokens.brand.supplementary,
     colorError: nswTokens.status.error,
     colorErrorBg: nswTokens.status.errorBg,
     colorErrorBorder: nswTokens.status.error,
     fontFamily: nswTokens.typography.fontFamily,
     borderRadius: nswTokens.borders.radius,
     colorBgLayout: '#F5F5F5',
+  },
+  components: {
+    Typography: {
+      linkDecoration: 'underline',
+    },
   },
 };
