@@ -61,12 +61,12 @@ const savedHistory = [
 
 const inputStyle: React.CSSProperties = { width: 160, textAlign: 'right' };
 
-export default function ImportReconciliation() {
+export default function ImportReconciliation({ defaultState }: { defaultState?: 'history' } = {}) {
   const [data, setData] = useState(initialData);
   const [transfers, setTransfers] = useState(initialTransfers);
   const [closingBalance, setClosingBalance] = useState(defaultClosingBalance);
   const [saved, setSaved] = useState(false);
-  const [activeTab, setActiveTab] = useState('current');
+  const [activeTab, setActiveTab] = useState(defaultState === 'history' ? 'history' : 'current');
   const [historyDrawer, setHistoryDrawer] = useState<typeof savedHistory[0] | null>(null);
 
   const updateRow = (id: string, field: 'systemAmount' | 'bankAmount', value: number | null) => {

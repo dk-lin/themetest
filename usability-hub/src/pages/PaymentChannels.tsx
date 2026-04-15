@@ -15,7 +15,6 @@ const data: ChannelRow[] = [
   { key: '5', channel: 'IVR Credit Card', totalCount: 38, totalValue: 218899.00, errorCount: 2, errorValue: 4500.00 },
   { key: '6', channel: 'Australia Post', totalCount: 8424, totalValue: 2424068.81, errorCount: 42, errorValue: 1077623.30 },
   { key: '7', channel: 'Service NSW', totalCount: 479, totalValue: 85375.20, errorCount: 14, errorValue: 48016.85 },
-  { key: '8', channel: 'EFT', totalCount: 0, totalValue: 0, errorCount: 0, errorValue: 0 },
 ];
 
 const fmtAud = (v: number) => '$' + v.toLocaleString('en-AU', { minimumFractionDigits: 2 });

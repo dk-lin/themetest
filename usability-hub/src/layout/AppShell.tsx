@@ -3,7 +3,7 @@ import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { Layout, Menu, ConfigProvider, Typography, Badge, Button } from 'antd';
 import {
   MenuFoldOutlined, MenuUnfoldOutlined, DashboardOutlined, ToolOutlined,
-  SearchOutlined, AuditOutlined, BarChartOutlined, SettingOutlined, BugOutlined,
+  SearchOutlined, AuditOutlined, BarChartOutlined, SettingOutlined, BugOutlined, SunOutlined,
 } from '@ant-design/icons';
 import { useAuth } from '../auth';
 import { nswTokens } from '../theme';
@@ -21,6 +21,7 @@ const menuItems = [
   { key: '/search', icon: <SearchOutlined />, label: 'Search' },
   { key: '/reconciliation', icon: <AuditOutlined />, label: 'Reconciliation', children: [
     { key: '/reconciliation/import', label: 'Import reconciliation' },
+    { key: '/reconciliation/export', label: 'Export reconciliation' },
     { key: '/reconciliation/bank', label: 'Bank reconciliation' },
   ]},
   { key: '/reports', icon: <BarChartOutlined />, label: 'Reports', children: [
@@ -46,6 +47,7 @@ const siderTheme = { components: { Menu: {
 export default function AppShell() {
   const [collapsed, setCollapsed] = useState(false);
   const [testMode, setTestMode] = useState(() => sessionStorage.getItem('pi_test') === '1');
+  const [morningMode, setMorningMode] = useState(() => sessionStorage.getItem('pi_morning') === '1');
   const navigate = useNavigate();
   const location = useLocation();
   const { logout, user } = useAuth();
@@ -77,7 +79,11 @@ export default function AppShell() {
         <Sider collapsible collapsed={collapsed} onCollapse={setCollapsed} width={240} collapsedWidth={48} theme="light"
           trigger={
             <div>
-              <div style={{ padding: collapsed ? '8px 0' : '8px 16px', borderTop: '1px solid #f0f0f0' }}>
+              <div style={{ padding: collapsed ? '8px 0' : '8px 16px', borderTop: '1px solid #f0f0f0', display: 'flex', flexDirection: 'column', gap: 4 }}>
+                <Button size="small" block={!collapsed} icon={<SunOutlined />}
+                  type={morningMode ? 'primary' : 'default'}
+                  onClick={(e) => { e.stopPropagation(); const next = !morningMode; setMorningMode(next); sessionStorage.setItem('pi_morning', next ? '1' : '0'); window.dispatchEvent(new Event('pi_morning_toggle')); }}
+                >{collapsed ? '' : morningMode ? 'Morning ON' : 'Morning'}</Button>
                 <Button danger size="small" block={!collapsed} icon={<BugOutlined />}
                   type={testMode ? 'primary' : 'default'}
                   onClick={(e) => { e.stopPropagation(); const next = !testMode; setTestMode(next); sessionStorage.setItem('pi_test', next ? '1' : '0'); window.dispatchEvent(new Event('pi_test_toggle')); }}

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Typography, Badge, Drawer, Button, Input, Space } from 'antd';
+import { Typography, Drawer, Button, Input, Space, Tag } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
 import StatusBadge from '../components/StatusBadge';
 import ProTable from '@ant-design/pro-table';
@@ -19,7 +19,7 @@ type Txn = {
 };
 
 const fmt = (iso: string) => { const d = new Date(iso); return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear(); };
-const statusOpts = ['Imported','Pending','Exported','Suspense','Error'];
+const statusOpts = ['Imported','Exported','Error','Suspense','Ready to export','Bank DR'];
 const revTypes = ['Payroll Tax','Land Tax','Stamp Duty','Mineral Royalty','Parking Space Levy',''];
 const retPeriods = ['Q1 2024','Q2 2024','Q3 2024','Q4 2024','FY2024',''];
 const statusColor: Record<string,string> = { Imported:'default', Pending:'warning', Exported:'success', Suspense:'error', Error:'error' };
@@ -32,16 +32,6 @@ const transactions: Txn[] = (rawData as any[]).map((t:any,i:number) => ({
   status: statusOpts[i%statusOpts.length], creditDebit: t.creditDebit, transactionType: t.transactionType,
 }));
 
-const colSearch = (dataIndex: keyof Txn): Partial<ProColumns<Txn>> => ({
-  filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => (
-    <div style={{ padding: 8 }}>
-      <Input placeholder={'Search ' + String(dataIndex)} value={selectedKeys[0]} onChange={(e) => setSelectedKeys(e.target.value ? [e.target.value] : [])} onPressEnter={() => confirm()} style={{ marginBottom: 8, display: 'block' }} />
-      <Space><Button type="primary" onClick={() => confirm()} icon={<SearchOutlined />} size="small" style={{ width: 90 }}>Search</Button><Button onClick={() => { clearFilters?.(); confirm(); }} size="small" style={{ width: 90 }}>Reset</Button></Space>
-    </div>
-  ),
-  filterIcon: (filtered: boolean) => <SearchOutlined style={{ color: filtered ? nswTokens.brand.supplementary : undefined }} />,
-  onFilter: (value, record) => String(record[dataIndex]).toLowerCase().includes(String(value).toLowerCase()),
-});
 
 const uv = (field: keyof Txn) => [...new Set(transactions.map((t) => String(t[field])))].sort().map((v) => ({ text: v, value: v }));
 
@@ -55,24 +45,22 @@ export default function TransactionList() {
   const open = (r: Txn) => { setSelected(r); setDrawerOpen(true); };
 
   const columns: ProColumns<Txn>[] = [
-    { title: 'Receipt date', dataIndex: 'receiptDate', sorter: true, width: 120, defaultSortOrder: 'descend' },
-    { title: 'Import date', dataIndex: 'importDate', sorter: true, width: 120 },
-    { title: 'Channel', dataIndex: 'paymentMethod', width: 130, filters: uv('paymentMethod'), onFilter: (v, r) => r.paymentMethod === v },
-    { title: 'Transaction ID', dataIndex: 'sourceReceiptId', width: 145, sorter: true, ...colSearch('sourceReceiptId'),
-      render: (_, r) => <Link onClick={() => open(r)} style={{ color: nswTokens.brand.dark }}>{r.sourceReceiptId}</Link> },
-    { title: 'Status', dataIndex: 'status', width: 110, filters: statusOpts.map(s => ({ text: s, value: s })), onFilter: (v, r) => r.status === v,
+    { title: 'Channel', dataIndex: 'paymentMethod', width: 130, filters: uv('paymentMethod'), onFilter: (v, r) => r.paymentMethod === v,
+      render: (v: string) => <Tag style={{ margin: 0 }}>{v}</Tag> },
+    { title: 'Transaction', dataIndex: 'sourceReceiptId', width: 130, sorter: true,
+      render: (_, r) => <Link onClick={() => open(r)}>{r.sourceReceiptId}</Link> },
+    { title: 'Trace', dataIndex: 'id', width: 100, render: (v: number) => String(v).padStart(9, '0') },
+    { title: 'Date', dataIndex: 'receiptDate', sorter: true, width: 100, defaultSortOrder: 'descend' },
+    { title: 'Client', dataIndex: 'remitter', width: 180, sorter: true, ellipsis: true,
+      render: (_, r) => <Link onClick={() => open(r)}>{r.remitter}</Link> },
+    { title: 'Type', dataIndex: 'transactionType', width: 100,
+      render: (v: string) => <Tag style={{ margin: 0 }}>{v}</Tag> },
+    { title: 'Revenue Type', dataIndex: 'revenueType', width: 120, filters: revTypes.filter(Boolean).map(r => ({ text: r, value: r })), onFilter: (v, r) => r.revenueType === v },
+    { title: 'Period', dataIndex: 'returnPeriod', width: 90 },
+    { title: 'Status', dataIndex: 'status', width: 140, filters: statusOpts.map(s => ({ text: s, value: s })), onFilter: (v, r) => r.status === v,
       render: (_, r) => <StatusBadge status={r.status} /> },
-    { title: 'Client ID', dataIndex: 'remitter', width: 200, sorter: true, ellipsis: true, ...colSearch('remitter'),
-      render: (_, r) => <Link onClick={() => open(r)} style={{ color: nswTokens.brand.dark }}>{r.remitter}</Link> },
-    { title: 'Amount', dataIndex: 'amount', sorter: (a, b) => a.amount - b.amount, width: 150, align: 'right', ...colSearch('amount'),
+    { title: 'Amount', dataIndex: 'amount', sorter: (a, b) => a.amount - b.amount, width: 130, align: 'right', fixed: 'right' as const,
       render: (_, r) => '$' + r.amount.toLocaleString('en-AU', { minimumFractionDigits: 2 }) },
-    { title: 'Bank BSB', dataIndex: 'customerBsb', width: 110 },
-    { title: 'Bank Account', dataIndex: 'customerAccount', width: 130 },
-    { title: 'Invoice/Details', dataIndex: 'sourceDetails', width: 280, sorter: true, ellipsis: true, ...colSearch('sourceDetails') },
-    { title: 'Revenue Type', dataIndex: 'revenueType', width: 150, filters: revTypes.filter(Boolean).map(r => ({ text: r, value: r })), onFilter: (v, r) => r.revenueType === v },
-    { title: 'Return Period', dataIndex: 'returnPeriod', width: 130 },
-    { title: 'Credit/Debit', dataIndex: 'creditDebit', width: 115, filters: [{ text: 'CREDIT', value: 'CREDIT' }, { text: 'DEBIT', value: 'DEBIT' }], onFilter: (v, r) => r.creditDebit === v,
-      render: (_, r) => <Badge status={r.creditDebit === 'CREDIT' ? 'success' : 'error'} text={r.creditDebit} /> },
   ];
 
   return (
@@ -92,9 +80,9 @@ export default function TransactionList() {
           dateFormatter="string"
           headerTitle="Transactions"
           options={{ reload: true, density: true, setting: true, fullScreen: true }}
-          defaultSize="middle"
-          columnsState={{ persistenceType: 'localStorage', persistenceKey: 'pi-txn-cols' }}
-          scroll={{ x: 2200 }}
+          defaultSize="small"
+          columnsState={{ persistenceType: 'localStorage', persistenceKey: 'pi-txn-cols-v2' }}
+          scroll={{ x: 1300 }}
           pagination={{ defaultPageSize: 50, showSizeChanger: true, showQuickJumper: true, pageSizeOptions: ['50','100','200','500'] }}
           toolbar={{ search: { placeholder: 'Search transactions...', allowClear: true, style: { width: 232 }, onSearch: (v: string) => setSearchText(v) } }}
         />

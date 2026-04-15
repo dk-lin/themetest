@@ -29,16 +29,6 @@ const reversals: Txn[] = (rawData as any[])
   }))
   .filter(t => t.creditDebit === 'DEBIT');
 
-const colSearch = (dataIndex: keyof Txn): Partial<ProColumns<Txn>> => ({
-  filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => (
-    <div style={{ padding: 8 }}>
-      <Input placeholder="Search" value={selectedKeys[0]} onChange={(e) => setSelectedKeys(e.target.value ? [e.target.value] : [])} onPressEnter={() => confirm()} style={{ marginBottom: 8, display: 'block' }} />
-      <Space><Button type="primary" onClick={() => confirm()} icon={<SearchOutlined />} size="small">Search</Button><Button onClick={() => { clearFilters?.(); confirm(); }} size="small">Reset</Button></Space>
-    </div>
-  ),
-  filterIcon: (filtered: boolean) => <SearchOutlined style={{ color: filtered ? nswTokens.brand.supplementary : undefined }} />,
-  onFilter: (value, record) => String(record[dataIndex]).toLowerCase().includes(String(value).toLowerCase()),
-});
 
 const uv = (field: keyof Txn) => [...new Set(reversals.map((t) => String(t[field])))].sort().map((v) => ({ text: v, value: v }));
 
@@ -54,13 +44,13 @@ export default function Reversals() {
     { title: 'Receipt date', dataIndex: 'receiptDate', sorter: true, width: 120, defaultSortOrder: 'descend' },
     { title: 'Import date', dataIndex: 'importDate', sorter: true, width: 120 },
     { title: 'Channel', dataIndex: 'paymentMethod', width: 130, filters: uv('paymentMethod'), onFilter: (v, r) => r.paymentMethod === v },
-    { title: 'Transaction ID', dataIndex: 'sourceReceiptId', width: 145, ...colSearch('sourceReceiptId'),
-      render: (_, r) => <Link onClick={() => open(r)} style={{ color: nswTokens.brand.dark }}>{r.sourceReceiptId}</Link> },
+    { title: 'Transaction ID', dataIndex: 'sourceReceiptId', width: 145,
+      render: (_, r) => <Link onClick={() => open(r)}>{r.sourceReceiptId}</Link> },
     { title: 'Status', dataIndex: 'status', width: 110,
       filters: statusOpts.map(s => ({ text: s, value: s })), onFilter: (v, r) => r.status === v,
       render: (_, r) => <StatusBadge status={r.status} /> },
-    { title: 'Client', dataIndex: 'remitter', width: 200, ellipsis: true, ...colSearch('remitter') },
-    { title: 'Details', dataIndex: 'sourceDetails', ellipsis: true, ...colSearch('sourceDetails') },
+    { title: 'Client', dataIndex: 'remitter', width: 200, ellipsis: true },
+    { title: 'Details', dataIndex: 'sourceDetails', ellipsis: true },
     { title: 'Amount', dataIndex: 'amount', sorter: (a, b) => a.amount - b.amount, width: 150, align: 'right',
       render: (_, r) => <Text style={{ color: nswTokens.status.error }}>-${r.amount.toLocaleString('en-AU', { minimumFractionDigits: 2 })}</Text> },
   ];
