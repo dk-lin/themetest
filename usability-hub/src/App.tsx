@@ -7,6 +7,9 @@ import ErrorResolution from './pages/ErrorResolution';
 import FileManagement from './pages/FileManagement';
 import ImportReconciliation from './pages/ImportReconciliation';
 import ExportReconciliation from './pages/ExportReconciliation';
+import TestAdmin from './pages/TestAdmin';
+import DataFields from './pages/DataFields';
+import Search from './pages/Search';
 import PaymentChannels from './pages/PaymentChannels';
 import Reversals from './pages/Reversals';
 import OperationsShell from './pages/OperationsShell';
@@ -22,6 +25,7 @@ export default function App() {
         <Route path="status" element={<StatusSummary />} />
         <Route path="status/alert" element={<StatusSummary defaultAlert />} />
         <Route path="reports/transactions" element={<TransactionList />} />
+        <Route path="search" element={<Search />} />
         <Route path="reports/payment-channels" element={<PaymentChannels />} />
         <Route path="reports/reversals" element={<Reversals />} />
         <Route path="operations/error-resolution" element={<ErrorResolution />} />
@@ -35,6 +39,8 @@ export default function App() {
         <Route path="reconciliation/import" element={<ImportReconciliation />} />
         <Route path="reconciliation/import/history" element={<ImportReconciliation defaultState="history" />} />
         <Route path="reconciliation/export" element={<ExportReconciliation />} />
+        <Route path="system/test" element={<TestAdmin />} />
+        <Route path="system/data-fields" element={<DataFields />} />
       </Route>
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>

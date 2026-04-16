@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
-import { Layout, Menu, ConfigProvider, Typography, Badge, Button } from 'antd';
+import { Layout, Menu, ConfigProvider, Typography, Badge, FloatButton, Drawer, Radio, Space, Divider, Button } from 'antd';
 import {
   MenuFoldOutlined, MenuUnfoldOutlined, DashboardOutlined, ToolOutlined,
-  SearchOutlined, AuditOutlined, BarChartOutlined, SettingOutlined, BugOutlined, SunOutlined,
+  SearchOutlined, AuditOutlined, BarChartOutlined, SettingOutlined, ControlOutlined, ReloadOutlined,
 } from '@ant-design/icons';
 import { useAuth } from '../auth';
 import { nswTokens } from '../theme';
@@ -34,6 +34,7 @@ const menuItems = [
     { key: '/system/summary', label: 'Summary' },
     { key: '/system/actions', label: 'Actions' },
     { key: '/system/audit', label: 'Audit' },
+    { key: '/system/test', label: 'Test' },
   ]},
 ];
 
@@ -46,18 +47,32 @@ const siderTheme = { components: { Menu: {
 
 export default function AppShell() {
   const [collapsed, setCollapsed] = useState(false);
-  const [testMode, setTestMode] = useState(() => sessionStorage.getItem('pi_test') === '1');
-  const [morningMode, setMorningMode] = useState(() => sessionStorage.getItem('pi_morning') === '1');
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [scenario, setScenario] = useState(() => sessionStorage.getItem('pi_scenario') || 'happy');
   const navigate = useNavigate();
   const location = useLocation();
   const { logout, user } = useAuth();
 
   const selectedKey = location.pathname;
+  const changeScenario = (key: string) => {
+    setScenario(key);
+    sessionStorage.setItem('pi_scenario', key);
+    window.dispatchEvent(new Event('pi_scenario_change'));
+  };
+  const scenarios = [
+    { key: 'happy', label: 'Happy path' },
+    { key: 'file-error', label: 'File error (BPAY)' },
+    { key: 'file-missing', label: 'File missing (BPAY)' },
+    { key: 'late-file', label: 'Late file (BPAY)' },
+    { key: 'late-files', label: 'Late files (Service NSW)' },
+    { key: 'exported', label: 'All exported (with errors)' },
+  ];
   const openKeys = menuItems
     .filter((m) => m.children?.some((c) => selectedKey.startsWith(c.key)))
     .map((m) => m.key);
 
   return (
+    <>
     <Layout style={{ height: '100vh', overflow: 'hidden' }}>
       {/* Masthead */}
       <div style={{ background: nswTokens.brand.dark, padding: '8px 16px', flexShrink: 0 }}>
@@ -78,20 +93,8 @@ export default function AppShell() {
       <Layout style={{ flex: 1, overflow: 'hidden' }}>
         <Sider collapsible collapsed={collapsed} onCollapse={setCollapsed} width={240} collapsedWidth={48} theme="light"
           trigger={
-            <div>
-              <div style={{ padding: collapsed ? '8px 0' : '8px 16px', borderTop: '1px solid #f0f0f0', display: 'flex', flexDirection: 'column', gap: 4 }}>
-                <Button size="small" block={!collapsed} icon={<SunOutlined />}
-                  type={morningMode ? 'primary' : 'default'}
-                  onClick={(e) => { e.stopPropagation(); const next = !morningMode; setMorningMode(next); sessionStorage.setItem('pi_morning', next ? '1' : '0'); window.dispatchEvent(new Event('pi_morning_toggle')); }}
-                >{collapsed ? '' : morningMode ? 'Morning ON' : 'Morning'}</Button>
-                <Button danger size="small" block={!collapsed} icon={<BugOutlined />}
-                  type={testMode ? 'primary' : 'default'}
-                  onClick={(e) => { e.stopPropagation(); const next = !testMode; setTestMode(next); sessionStorage.setItem('pi_test', next ? '1' : '0'); window.dispatchEvent(new Event('pi_test_toggle')); }}
-                >{collapsed ? '' : testMode ? 'Test ON' : 'Test'}</Button>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: collapsed ? 'center' : 'flex-start', padding: collapsed ? 0 : '0 16px', height: 40, cursor: 'pointer' }}>
-                {collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-              </div>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: collapsed ? 'center' : 'flex-start', padding: collapsed ? 0 : '0 16px', height: 40, borderTop: '1px solid #f0f0f0', cursor: 'pointer' }}>
+              {collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
             </div>
           }
           style={{ background: '#fff', borderRight: '1px solid #f0f0f0', overflow: 'hidden' }}>
@@ -113,5 +116,35 @@ export default function AppShell() {
         </Content>
       </Layout>
     </Layout>
+
+    <FloatButton
+      icon={<ControlOutlined />}
+      tooltip="Test controls"
+      type="primary"
+      onClick={() => setDrawerOpen(true)}
+    />
+
+    <Drawer title="Test controls" open={drawerOpen} onClose={() => setDrawerOpen(false)} width={320}>
+      <Text type="secondary" style={{ display: 'block', marginBottom: 16, fontSize: 13 }}>
+        Select a scenario to control the Status page state.
+      </Text>
+      <Radio.Group value={scenario} onChange={(e) => changeScenario(e.target.value)} style={{ width: '100%' }}>
+        <Space direction="vertical" style={{ width: '100%' }}>
+          {scenarios.map(s => (
+            <Radio key={s.key} value={s.key}>{s.label}</Radio>
+          ))}
+        </Space>
+      </Radio.Group>
+      <Divider />
+      <Space direction="vertical" style={{ width: '100%' }}>
+        <Button block onClick={() => { changeScenario('happy'); }}>
+          <ReloadOutlined /> Reset to default
+        </Button>
+        <Button block onClick={() => { setDrawerOpen(false); navigate('/system/data-fields'); }}>
+          Data fields reference
+        </Button>
+      </Space>
+    </Drawer>
+    </>
   );
 }
