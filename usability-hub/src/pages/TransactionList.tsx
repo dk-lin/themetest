@@ -46,15 +46,15 @@ export default function TransactionList() {
 
   const columns: ProColumns<Txn>[] = [
     { title: 'Channel', dataIndex: 'paymentMethod', width: 130, filters: uv('paymentMethod'), onFilter: (v, r) => r.paymentMethod === v,
-      render: (v: string) => <Tag style={{ margin: 0 }}>{v}</Tag> },
+      render: (_, r) => <Tag style={{ margin: 0 }}>{r.paymentMethod}</Tag> },
     { title: 'Transaction', dataIndex: 'sourceReceiptId', width: 130, sorter: true,
       render: (_, r) => <Link onClick={() => open(r)}>{r.sourceReceiptId}</Link> },
-    { title: 'Trace', dataIndex: 'id', width: 100, render: (v: number) => String(v).padStart(9, '0') },
+    { title: 'Trace', dataIndex: 'id', width: 100, render: (_, r) => String(r.id).padStart(9, '0') },
     { title: 'Date', dataIndex: 'receiptDate', sorter: true, width: 100, defaultSortOrder: 'descend' },
     { title: 'Client', dataIndex: 'remitter', width: 180, sorter: true, ellipsis: true,
       render: (_, r) => <Link onClick={() => open(r)}>{r.remitter}</Link> },
     { title: 'Type', dataIndex: 'transactionType', width: 100,
-      render: (v: string) => <Tag style={{ margin: 0 }}>{v}</Tag> },
+      render: (_, r) => <Tag style={{ margin: 0 }}>{r.transactionType}</Tag> },
     { title: 'Revenue Type', dataIndex: 'revenueType', width: 120, filters: revTypes.filter(Boolean).map(r => ({ text: r, value: r })), onFilter: (v, r) => r.revenueType === v },
     { title: 'Period', dataIndex: 'returnPeriod', width: 90 },
     { title: 'Status', dataIndex: 'status', width: 140, filters: statusOpts.map(s => ({ text: s, value: s })), onFilter: (v, r) => r.status === v,
