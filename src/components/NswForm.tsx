@@ -42,11 +42,16 @@ const FormFieldBridge = ({
   const error = errors[0] as string | undefined;
 
   if (React.isValidElement(children)) {
-    return React.cloneElement(children as React.ReactElement<any>, {
-      ...controlProps,
-      error: error || undefined,
-      helperText: error ? undefined : helperText,
-    });
+    // Only pass helperText/error to components that accept them (Nsw* wrappers).
+    // Native elements and antd components don't recognise these props.
+    const childType = (children as React.ReactElement<any>).type;
+    const isNswComponent = typeof childType === 'function' && (childType as any).displayName?.startsWith('Nsw');
+    const extraProps: Record<string, any> = { ...controlProps };
+    if (isNswComponent || (typeof childType === 'function' && childType.name?.startsWith('Nsw'))) {
+      extraProps.error = error || undefined;
+      extraProps.helperText = error ? undefined : helperText;
+    }
+    return React.cloneElement(children as React.ReactElement<any>, extraProps);
   }
 
   return <>{children}</>;
