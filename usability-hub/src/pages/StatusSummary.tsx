@@ -79,6 +79,8 @@ export default function StatusSummary({ defaultAlert }: { defaultAlert?: boolean
       if (scenario === 'file-missing') return { ...f, status: 'NOT RECEIVED' as const, count: 0, amount: '$0.00', fileName: '—' };
       if (scenario === 'late-file') return { ...f, isNew: true };
     }
+    // Late file scenario: other files are exported, BPAY stays imported with New badge
+    if (scenario === 'late-file' && f.fileType !== 'BPAY - Invoices') return { ...f, status: 'EXPORTED' as const };
     if (f.fileType === 'Service NSW' && scenario === 'late-files') {
       return {
         ...f, isNew: true, count: 479, amount: '$85,375.20', fileName: '',
@@ -99,6 +101,8 @@ export default function StatusSummary({ defaultAlert }: { defaultAlert?: boolean
   const receivedCount = allFiles.filter(f => f.status !== 'NOT RECEIVED').length;
   const fileCount = receivedCount;
   const importedCount = allFiles.filter(f => f.status === 'IMPORTED').length;
+  const exportedFileCount = allFiles.filter(f => f.status === 'EXPORTED').length;
+  const unprocessedCount = importedCount; // imported but not yet exported
   const errorCount = allFiles.filter(f => f.status === 'ERROR').length;
   const missingCount = allFiles.filter(f => f.status === 'NOT RECEIVED').length;
 
@@ -162,9 +166,9 @@ export default function StatusSummary({ defaultAlert }: { defaultAlert?: boolean
       <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
         <Col xs={24} lg={8}><SummaryStatCard title="Files" rows={[
           { label: 'Received', value: fileCount },
-          { label: 'Imported', value: importedCount },
-          ...(errorCount > 0 ? [{ label: 'Errors', value: errorCount, badge: true }] : []),
-          ...(missingCount > 0 ? [{ label: 'Not received', value: missingCount, badge: true }] : []),
+          { label: 'Imported', value: importedCount + exportedFileCount },
+          { label: 'Unprocessed', value: unprocessedCount, color: unprocessedCount > 0 ? nswTokens.status.warning : undefined },
+          { label: 'Errors', value: errorCount, color: errorCount > 0 ? nswTokens.status.error : undefined },
         ]} /></Col>
         <Col xs={24} lg={8}><SummaryStatCard title="Transactions" rows={[
           { label: 'Imported', value: allFiles.filter(f => f.status === 'IMPORTED' || f.status === 'EXPORTED').reduce((s, f) => s + f.count, 0).toLocaleString() },
