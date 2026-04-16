@@ -8,6 +8,7 @@ import FileManagement from './pages/FileManagement';
 import ImportReconciliation from './pages/ImportReconciliation';
 import ExportReconciliation from './pages/ExportReconciliation';
 import TestAdmin from './pages/TestAdmin';
+import DataFields from './pages/DataFields';
 import Search from './pages/Search';
 import PaymentChannels from './pages/PaymentChannels';
 import Reversals from './pages/Reversals';
@@ -39,6 +40,7 @@ export default function App() {
         <Route path="reconciliation/import/history" element={<ImportReconciliation defaultState="history" />} />
         <Route path="reconciliation/export" element={<ExportReconciliation />} />
         <Route path="system/test" element={<TestAdmin />} />
+        <Route path="system/data-fields" element={<DataFields />} />
       </Route>
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>

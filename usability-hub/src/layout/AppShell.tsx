@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
-import { Layout, Menu, ConfigProvider, Typography, Badge } from 'antd';
+import { Layout, Menu, ConfigProvider, Typography, Badge, FloatButton, Drawer, Radio, Space, Divider, Button } from 'antd';
 import {
   MenuFoldOutlined, MenuUnfoldOutlined, DashboardOutlined, ToolOutlined,
-  SearchOutlined, AuditOutlined, BarChartOutlined, SettingOutlined,
+  SearchOutlined, AuditOutlined, BarChartOutlined, SettingOutlined, ControlOutlined, ReloadOutlined,
 } from '@ant-design/icons';
 import { useAuth } from '../auth';
 import { nswTokens } from '../theme';
@@ -47,16 +47,32 @@ const siderTheme = { components: { Menu: {
 
 export default function AppShell() {
   const [collapsed, setCollapsed] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [scenario, setScenario] = useState(() => sessionStorage.getItem('pi_scenario') || 'happy');
   const navigate = useNavigate();
   const location = useLocation();
   const { logout, user } = useAuth();
 
   const selectedKey = location.pathname;
+  const changeScenario = (key: string) => {
+    setScenario(key);
+    sessionStorage.setItem('pi_scenario', key);
+    window.dispatchEvent(new Event('pi_scenario_change'));
+  };
+  const scenarios = [
+    { key: 'happy', label: 'Happy path' },
+    { key: 'file-error', label: 'File error (BPAY)' },
+    { key: 'file-missing', label: 'File missing (BPAY)' },
+    { key: 'late-file', label: 'Late file (BPAY)' },
+    { key: 'late-files', label: 'Late files (Service NSW)' },
+    { key: 'exported', label: 'All exported (with errors)' },
+  ];
   const openKeys = menuItems
     .filter((m) => m.children?.some((c) => selectedKey.startsWith(c.key)))
     .map((m) => m.key);
 
   return (
+    <>
     <Layout style={{ height: '100vh', overflow: 'hidden' }}>
       {/* Masthead */}
       <div style={{ background: nswTokens.brand.dark, padding: '8px 16px', flexShrink: 0 }}>
@@ -100,5 +116,35 @@ export default function AppShell() {
         </Content>
       </Layout>
     </Layout>
+
+    <FloatButton
+      icon={<ControlOutlined />}
+      tooltip="Test controls"
+      type="primary"
+      onClick={() => setDrawerOpen(true)}
+    />
+
+    <Drawer title="Test controls" open={drawerOpen} onClose={() => setDrawerOpen(false)} width={320}>
+      <Text type="secondary" style={{ display: 'block', marginBottom: 16, fontSize: 13 }}>
+        Select a scenario to control the Status page state.
+      </Text>
+      <Radio.Group value={scenario} onChange={(e) => changeScenario(e.target.value)} style={{ width: '100%' }}>
+        <Space direction="vertical" style={{ width: '100%' }}>
+          {scenarios.map(s => (
+            <Radio key={s.key} value={s.key}>{s.label}</Radio>
+          ))}
+        </Space>
+      </Radio.Group>
+      <Divider />
+      <Space direction="vertical" style={{ width: '100%' }}>
+        <Button block onClick={() => { changeScenario('happy'); }}>
+          <ReloadOutlined /> Reset to default
+        </Button>
+        <Button block onClick={() => { setDrawerOpen(false); navigate('/system/data-fields'); }}>
+          Data fields reference
+        </Button>
+      </Space>
+    </Drawer>
+    </>
   );
 }
