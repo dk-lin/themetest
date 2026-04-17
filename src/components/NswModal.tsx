@@ -14,7 +14,7 @@ export const NswModal: React.FC<NswModalProps> = ({ children, ...props }) => {
   return (
     <AntModal
       centered
-      destroyOnClose
+      destroyOnHidden
       {...props}
     >
       {children}
