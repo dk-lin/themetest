@@ -9,12 +9,27 @@ const config: Record<string, { color: string; bg: string }> = {
   'Bank DR': { color: '#C95000', bg: '#FBEEE5' },
   Suspense: { color: '#B81237', bg: '#F7E7EB' },
   Error: { color: '#B81237', bg: '#F7E7EB' },
+  PENDING: { color: '#495054', bg: '#EBEBEB' },
+  DUPLICATE: { color: '#495054', bg: '#EBEBEB' },
+  PROCESSING: { color: '#C95000', bg: '#FBEEE5' },
+  COMPLETED: { color: '#008A07', bg: '#E5F6E6' },
+  PARSE_ERROR: { color: '#B81237', bg: '#F7E7EB' },
+  VALIDATION_ERROR: { color: '#B81237', bg: '#F7E7EB' },
+  STORAGE_ERROR: { color: '#B81237', bg: '#F7E7EB' },
 };
 
 export default function StatusBadge({ status }: { status: string }) {
   const c = config[status] || config.Imported;
   return (
-    <Tag style={{ color: c.color, backgroundColor: c.bg, border: 'none', borderRadius: 4, padding: '2px 8px', margin: 0 }}>
+    <Tag style={{
+      color: c.color,
+      backgroundColor: c.bg,
+      border: 'none',
+      borderRadius: 4,
+      padding: '2px 8px',
+      margin: 0,
+      ...(status === 'DUPLICATE' ? { textDecoration: 'line-through' } : {}),
+    }}>
       {status}
     </Tag>
   );
