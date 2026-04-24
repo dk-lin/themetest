@@ -17,7 +17,7 @@ function StatRow({ label, value, badge, color }: { label: string; value: string 
 
 function SummaryStatCard({ title, rows }: { title: string; rows: { label: string; value: string | number; badge?: boolean; color?: string }[] }) {
   return (
-    <Card style={{ borderRadius: 4, height: '100%', display: 'flex', flexDirection: 'column' }} styles={{ body: { flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' } }}>
+    <Card hoverable style={{ borderRadius: 4, height: '100%', display: 'flex', flexDirection: 'column' }} styles={{ body: { flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' } }}>
       <Text strong style={{ fontSize: 16, display: 'block', marginBottom: 'auto', paddingBottom: 16 }}>{title}</Text>
       {rows.map((r) => <StatRow key={r.label} {...r} />)}
     </Card>
@@ -120,18 +120,17 @@ export default function StatusSummary({ defaultAlert }: { defaultAlert?: boolean
   const exportedTxnCount = isExported ? allFiles.reduce((s, f) => s + f.count, 0) - 200 : 0;
 
   const filesCols = [
-    { title: 'File type', dataIndex: 'fileType', width: '15%',
+    { title: 'Source', dataIndex: 'fileType', width: '25%',
       render: (v: string, r: ReceivedFile) => r.isNew
         ? <span style={{ display: 'inline-flex', alignItems: 'center' }}><Badge count="New" style={{ backgroundColor: nswTokens.status.success, fontSize: 11, marginRight: 8 }} />{v}</span>
         : v },
-    { title: 'File name', dataIndex: 'fileName', width: '30%', ellipsis: true, render: (v: string, r: ReceivedFile) => r.children ? <Text type="secondary">({r.children.length} files)</Text> : v },
-    { title: 'Status', dataIndex: 'status', width: '10%',
+    { title: 'Status', dataIndex: 'status', width: '15%',
       render: (v: string) => v === 'ERROR'
         ? <span style={{ cursor: 'pointer' }} onClick={() => navigate('/operations/file-management')}><FileStatusPill status={v} /></span>
         : <FileStatusPill status={v} /> },
-    { title: 'Date received', dataIndex: 'dateReceived', width: '18%' },
+    { title: 'Date received', dataIndex: 'dateReceived', width: '15%' },
     { title: 'Count', dataIndex: 'count', align: 'right' as const, width: '8%' },
-    { title: 'Amount', dataIndex: 'amount', align: 'right' as const, width: '15%' },
+    { title: 'Amount', dataIndex: 'amount', align: 'right' as const, width: '22%' },
     { title: '', width: 60, align: 'center' as const,
       render: (_: any, r: ReceivedFile) => <Button type="text" size="small" icon={<CopyOutlined style={{ color: nswTokens.grey['02'] }} />}
         onClick={(e) => { e.stopPropagation(); navigator.clipboard.writeText(r.amount); message.success('Amount copied'); }} /> },
@@ -164,23 +163,36 @@ export default function StatusSummary({ defaultAlert }: { defaultAlert?: boolean
       />}
 
       <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
-        <Col xs={24} lg={8}><SummaryStatCard title="Files" rows={[
-          { label: 'Received', value: fileCount },
-          { label: 'Imported', value: importedCount + exportedFileCount },
-          { label: 'Unprocessed', value: unprocessedCount, color: unprocessedCount > 0 ? nswTokens.status.warning : undefined },
-          { label: 'Errors', value: errorCount, color: errorCount > 0 ? nswTokens.status.error : undefined },
-        ]} /></Col>
-        <Col xs={24} lg={8}><SummaryStatCard title="Transactions" rows={[
+        <Col xs={24} lg={8}>
+          <div onClick={() => navigate('/operations/file-management')} style={{ cursor: 'pointer' }}>
+            <SummaryStatCard title="Files" rows={[
+              { label: 'Received', value: fileCount },
+              { label: 'Imported', value: importedCount + exportedFileCount },
+              { label: 'Exported', value: exportedFileCount },
+              { label: 'Errors', value: errorCount, color: errorCount > 0 ? nswTokens.status.error : undefined },
+            ]} />
+          </div>
+        </Col>
+        <Col xs={24} lg={8}>
+          <div onClick={() => navigate('/reports/transactions')} style={{ cursor: 'pointer' }}>
+            <SummaryStatCard title="Transactions" rows={[
           { label: 'Imported', value: allFiles.filter(f => f.status === 'IMPORTED' || f.status === 'EXPORTED').reduce((s, f) => s + f.count, 0).toLocaleString() },
           { label: 'Exported', value: exportedTxnCount.toLocaleString() },
           { label: 'Errors', value: String(totalErrors), color: totalErrors > 0 ? nswTokens.status.error : undefined },
-        ]} /></Col>
-        <Col xs={24} lg={8}><SummaryStatCard title="Totals" rows={[
+          { label: 'Bank DR', value: '12', color: nswTokens.status.warning },
+        ]} />
+          </div>
+        </Col>
+        <Col xs={24} lg={8}>
+          <div onClick={() => navigate('/reconciliation/import')} style={{ cursor: 'pointer' }}>
+            <SummaryStatCard title="Totals" rows={[
           { label: 'Imported', value: fmtVal(importedValue) },
           { label: 'Exported', value: exportedValue },
           { label: 'Errors', value: errorsValue, color: nswTokens.status.error },
-          { label: 'Diff', value: isExported ? errorsValue : fmtVal(importedValue), color: nswTokens.status.error },
-        ]} /></Col>
+          { label: 'Bank DR', value: '-$45,230.10', color: nswTokens.status.warning },
+        ]} />
+          </div>
+        </Col>
       </Row>
 
       <Card style={{ borderRadius: 4 }}
@@ -205,13 +217,10 @@ export default function StatusSummary({ defaultAlert }: { defaultAlert?: boolean
             return (
               <Table.Summary fixed>
                 <Table.Summary.Row style={{ background: '#F2F2F2' }}>
-                  <Table.Summary.Cell index={0}><Text strong>Total</Text></Table.Summary.Cell>
-                  <Table.Summary.Cell index={1} />
-                  <Table.Summary.Cell index={2} />
-                  <Table.Summary.Cell index={3} />
-                  <Table.Summary.Cell index={4} align="right"><Text strong>{totalCount.toLocaleString()}</Text></Table.Summary.Cell>
-                  <Table.Summary.Cell index={5} align="right"><Text strong>${totalAmount.toLocaleString('en-AU', { minimumFractionDigits: 2 })}</Text></Table.Summary.Cell>
-                  <Table.Summary.Cell index={6} />
+                  <Table.Summary.Cell index={0} colSpan={3}><Text strong>Total</Text></Table.Summary.Cell>
+                  <Table.Summary.Cell index={3} align="right"><Text strong>{totalCount.toLocaleString()}</Text></Table.Summary.Cell>
+                  <Table.Summary.Cell index={4} align="right"><Text strong>{'$' + totalAmount.toLocaleString('en-AU', { minimumFractionDigits: 2 })}</Text></Table.Summary.Cell>
+                  <Table.Summary.Cell index={5} />
                 </Table.Summary.Row>
               </Table.Summary>
             );
