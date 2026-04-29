@@ -1,7 +1,7 @@
 import { Row, Col, Card, Badge, Table, Typography, Alert, Button, Tag, message } from 'antd';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CopyOutlined } from '@ant-design/icons';
+import { CopyOutlined, CheckOutlined, CloseOutlined } from '@ant-design/icons';
 import { nswTokens } from '../theme';
 
 const { Text } = Typography;
@@ -21,6 +21,23 @@ function SummaryStatCard({ title, rows }: { title: string; rows: { label: string
       <Text strong style={{ fontSize: 16, display: 'block', marginBottom: 'auto', paddingBottom: 16 }}>{title}</Text>
       {rows.map((r) => <StatRow key={r.label} {...r} />)}
     </Card>
+  );
+}
+
+function ActionItemRow({ label, done }: { label: string; done: boolean }) {
+  return (
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '4px 0' }}>
+      <Text style={{ fontSize: 14 }}>{label}</Text>
+      <span style={{
+        display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+        width: 22, height: 22, borderRadius: '50%',
+        backgroundColor: done ? nswTokens.status.successBg : nswTokens.status.errorBg,
+      }}>
+        {done
+          ? <CheckOutlined style={{ fontSize: 12, color: nswTokens.status.success }} />
+          : <CloseOutlined style={{ fontSize: 12, color: nswTokens.status.error }} />}
+      </span>
+    </div>
   );
 }
 
@@ -192,6 +209,30 @@ export default function StatusSummary({ defaultAlert }: { defaultAlert?: boolean
           { label: 'Bank DR', value: '-$45,230.10', color: nswTokens.status.warning },
         ]} />
           </div>
+        </Col>
+      </Row>
+
+      <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
+        <Col xs={24} lg={8}>
+          <Card style={{ borderRadius: 4, height: '100%' }}>
+            <Text strong style={{ fontSize: 16, display: 'block', marginBottom: 16 }}>Error Resolution</Text>
+            <StatRow label="New errors" value={errorsTodayCount} color={errorsTodayCount > 0 ? nswTokens.status.error : undefined} />
+            <StatRow label="Existing errors" value={carriedOverErrors} color={carriedOverErrors > 0 ? nswTokens.status.error : undefined} />
+          </Card>
+        </Col>
+        <Col xs={24} lg={8}>
+          <Card style={{ borderRadius: 4, height: '100%' }}>
+            <Text strong style={{ fontSize: 16, display: 'block', marginBottom: 16 }}>Action Items</Text>
+            <ActionItemRow label="Import" done={importedCount + exportedFileCount > 0} />
+            <ActionItemRow label="Reconciliation" done={false} />
+            <ActionItemRow label="Primary export" done={isExported} />
+            <ActionItemRow label="Secondary export" done={false} />
+          </Card>
+        </Col>
+        <Col xs={24} lg={8}>
+          <Card style={{ borderRadius: 4, height: '100%' }}>
+            <Text strong style={{ fontSize: 16, display: 'block', marginBottom: 16 }}>Misc</Text>
+          </Card>
         </Col>
       </Row>
 
