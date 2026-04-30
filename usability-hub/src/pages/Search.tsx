@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import { Typography, Card, Input, Button, DatePicker, Table, Tag, Form, message, Breadcrumb, Descriptions, Timeline } from 'antd';
-import { SearchOutlined, DownloadOutlined, ArrowLeftOutlined } from '@ant-design/icons';
+import { useState, useRef } from 'react';
+import { Typography, Card, Input, Button, DatePicker, Table, Tag, Form, message, Breadcrumb, Descriptions, Timeline, List } from 'antd';
+import { SearchOutlined, DownloadOutlined, ArrowLeftOutlined, ClockCircleOutlined } from '@ant-design/icons';
 import StatusBadge from '../components/StatusBadge';
 import { nswTokens } from '../theme';
 import rawData from './transactions.json';
@@ -67,10 +67,21 @@ function isEntityFrame(f: NavFrame): boolean {
   return f.type === 'client' || f.type === 'remitter';
 }
 
+type RecentItem = { label: string; type: string; onClick: () => void };
+
 export default function Search() {
   const [results, setResults] = useState<Txn[] | null>(null);
   const [loading, setLoading] = useState(false);
   const [navStack, setNavStack] = useState<NavFrame[]>([]);
+  const [recentlyViewed, setRecentlyViewed] = useState<RecentItem[]>([]);
+  const recentRef = useRef<RecentItem[]>([]);
+
+  const addRecent = (label: string, type: string, onClick: () => void) => {
+    const filtered = recentRef.current.filter(r => r.label !== label);
+    const updated = [{ label, type, onClick }, ...filtered].slice(0, 8);
+    recentRef.current = updated;
+    setRecentlyViewed(updated);
+  };
 
   const onSearch = (values: any) => {
     setLoading(true);
@@ -94,38 +105,42 @@ export default function Search() {
 
   const handleExport = () => message.success('Exported to Excel');
 
-  // Push a Transaction — always as child of an entity (Client or Remitter)
+  // Push a Transaction — child of entity, or direct from root. Max depth 3.
   const openTransaction = (txn: Txn) => {
+    addRecent(`Transaction: ${txn.sourceReceiptId}`, 'Transaction', () => openTransaction(txn));
     const currentFrame = navStack[navStack.length - 1];
-    if (currentFrame && isEntityFrame(currentFrame)) {
-      // Already in an entity view — push transaction as child
+    if (currentFrame && isEntityFrame(currentFrame) && navStack.length < 3) {
       setNavStack([...navStack, { type: 'transaction', txn }]);
     } else {
-      // From results or non-entity view — push Client as parent, then Transaction
-      const clientFrame: NavFrame = { type: 'client', clientId: txn.clientId, clientName: txn.remitter, txns: allTxns.filter(t => t.clientId === txn.clientId) };
-      setNavStack([clientFrame, { type: 'transaction', txn }]);
+      setNavStack([{ type: 'transaction', txn }]);
     }
   };
 
-  // Open Client — replaces any existing entity frame at the same level
+  // Open Client — replaces entity at same level, pushes from transaction (up to depth 3)
   const openClient = (clientId: string, clientName: string) => {
+    addRecent(`Client: ${clientId}`, 'Client', () => openClient(clientId, clientName));
+    const clientFrame: NavFrame = { type: 'client', clientId, clientName, txns: allTxns.filter(t => t.clientId === clientId) };
     const currentFrame = navStack[navStack.length - 1];
     if (currentFrame && isEntityFrame(currentFrame)) {
-      // Replace current entity with this client
-      setNavStack([...navStack.slice(0, -1), { type: 'client', clientId, clientName, txns: allTxns.filter(t => t.clientId === clientId) }]);
+      setNavStack([...navStack.slice(0, -1), clientFrame]);
+    } else if (currentFrame?.type === 'transaction' && navStack.length < 3) {
+      setNavStack([...navStack, clientFrame]);
     } else {
-      setNavStack([{ type: 'client', clientId, clientName, txns: allTxns.filter(t => t.clientId === clientId) }]);
+      setNavStack([clientFrame]);
     }
   };
 
-  // Open Remitter — replaces any existing entity frame at the same level
+  // Open Remitter — replaces entity at same level, pushes from transaction (up to depth 3)
   const openRemitter = (remitterName: string) => {
+    addRecent(`Remitter: ${remitterName}`, 'Remitter', () => openRemitter(remitterName));
+    const remitterFrame: NavFrame = { type: 'remitter', remitterName, txns: allTxns.filter(t => t.remitter === remitterName) };
     const currentFrame = navStack[navStack.length - 1];
     if (currentFrame && isEntityFrame(currentFrame)) {
-      // Replace current entity with this remitter
-      setNavStack([...navStack.slice(0, -1), { type: 'remitter', remitterName, txns: allTxns.filter(t => t.remitter === remitterName) }]);
+      setNavStack([...navStack.slice(0, -1), remitterFrame]);
+    } else if (currentFrame?.type === 'transaction' && navStack.length < 3) {
+      setNavStack([...navStack, remitterFrame]);
     } else {
-      setNavStack([{ type: 'remitter', remitterName, txns: allTxns.filter(t => t.remitter === remitterName) }]);
+      setNavStack([remitterFrame]);
     }
   };
 
@@ -174,13 +189,37 @@ export default function Search() {
     { title: 'Amount', dataIndex: 'amount', align: 'right' as const, width: 130, render: (v: number) => fmtAud(v) },
   ];
 
-  /* ── Render active nav frame ── */
-  if (navStack.length > 0) {
-    const currentFrame = navStack[navStack.length - 1];
+  /* ── Search form (always visible) ── */
+  const searchCard = (
+    <Card style={{ borderRadius: 4, marginBottom: 24 }}>
+      <Form layout="inline" onFinish={onSearch} style={{ flexWrap: 'wrap', gap: 8 }}>
+        <Form.Item name="client" style={{ marginBottom: 8 }}>
+          <Input placeholder="Client" allowClear style={{ width: 200 }} />
+        </Form.Item>
+        <Form.Item name="transactionId" style={{ marginBottom: 8 }}>
+          <Input placeholder="Transaction ID" allowClear style={{ width: 180 }} />
+        </Form.Item>
+        <Form.Item name="amount" style={{ marginBottom: 8 }}>
+          <Input placeholder="Amount" allowClear style={{ width: 140 }} prefix="$" />
+        </Form.Item>
+        <Form.Item name="fromDate" style={{ marginBottom: 8 }}>
+          <DatePicker placeholder="From date" format="DD/MM/YYYY" style={{ width: 160 }} />
+        </Form.Item>
+        <Form.Item style={{ marginBottom: 8 }}>
+          <Button type="primary" htmlType="submit" icon={<SearchOutlined />} loading={loading}>Search</Button>
+        </Form.Item>
+      </Form>
+    </Card>
+  );
 
-    const breadcrumbItems: { title: React.ReactNode }[] = [
-      { title: <Link onClick={goToResults}>Search Results</Link> },
-    ];
+  /* ── Build breadcrumb for drill-down ── */
+  const inDrillDown = navStack.length > 0;
+  const currentFrame = inDrillDown ? navStack[navStack.length - 1] : null;
+
+  let breadcrumbItems: { title: React.ReactNode }[] = [];
+  let pageTitle = '';
+  if (inDrillDown && currentFrame) {
+    breadcrumbItems = [{ title: <Link onClick={goToResults}>Search Results</Link> }];
     navStack.forEach((frame, i) => {
       const isLast = i === navStack.length - 1;
       const label = frame.type === 'client' ? `Client: ${frame.clientId}`
@@ -190,24 +229,38 @@ export default function Search() {
         : `Amount: ${fmtAud(frame.amount)}`;
       breadcrumbItems.push({ title: isLast ? label : <Link onClick={() => goToStackLevel(i)}>{label}</Link> });
     });
-
-    const pageTitle = currentFrame.type === 'transaction' ? `Transaction ${currentFrame.txn.sourceReceiptId}`
+    pageTitle = currentFrame.type === 'transaction' ? `Transaction ${currentFrame.txn.sourceReceiptId}`
       : currentFrame.type === 'client' ? `Client: ${currentFrame.clientId} — ${currentFrame.clientName}`
       : currentFrame.type === 'remitter' ? `Remitter: ${currentFrame.remitterName}`
       : currentFrame.type === 'account' ? `Account: ${currentFrame.account}`
       : `Amount: ${fmtAud(currentFrame.amount)}`;
+  }
 
-    return (
-      <>
-        <div style={{ background: '#fff', padding: '16px 24px', borderBottom: '1px solid #f0f0f0' }}>
-          <Breadcrumb items={breadcrumbItems} />
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 12 }}>
-            <Button type="text" icon={<ArrowLeftOutlined />} onClick={goBack} />
-            <Text strong style={{ fontSize: 20 }}>{pageTitle}</Text>
-          </div>
-        </div>
-        <div style={{ padding: 24 }}>
-          {currentFrame.type === 'transaction' ? (
+  /* ── Single render path ── */
+  return (
+    <>
+      <div style={{ background: '#fff', padding: '16px 24px', borderBottom: '1px solid #f0f0f0', minHeight: 85 }}>
+        {inDrillDown ? (
+          <>
+            <Breadcrumb items={breadcrumbItems} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 12 }}>
+              <Button type="text" icon={<ArrowLeftOutlined />} onClick={goBack} />
+              <Text strong style={{ fontSize: 20 }}>{pageTitle}</Text>
+            </div>
+          </>
+        ) : (
+          <>
+            <Text type="secondary" style={{ fontSize: 14 }}>Payment integrator / </Text>
+            <Text style={{ fontSize: 14 }}>Search</Text>
+            <div style={{ marginTop: 12 }}><Text strong style={{ fontSize: 20 }}>Search</Text></div>
+          </>
+        )}
+      </div>
+      <div style={{ padding: 24 }}>
+        {searchCard}
+
+        {inDrillDown && currentFrame ? (
+          currentFrame.type === 'transaction' ? (
             <TransactionDetail txn={currentFrame.txn} onRemitterClick={openRemitter} onAccountClick={openAccount} onAmountClick={openAmount} onClientClick={openClient} />
           ) : (
             <Card style={{ borderRadius: 4 }}
@@ -222,42 +275,8 @@ export default function Search() {
             >
               <Table dataSource={'txns' in currentFrame ? currentFrame.txns : []} columns={childListColumns} rowKey="key" size="small" pagination={{ defaultPageSize: 20, showSizeChanger: true }} scroll={{ x: 1100 }} />
             </Card>
-          )}
-        </div>
-      </>
-    );
-  }
-
-  /* ── Main search view ── */
-  return (
-    <>
-      <div style={{ background: '#fff', padding: '16px 24px', borderBottom: '1px solid #f0f0f0' }}>
-        <Text type="secondary" style={{ fontSize: 14 }}>Payment integrator / </Text>
-        <Text style={{ fontSize: 14 }}>Search</Text>
-        <div style={{ marginTop: 8 }}><Text strong style={{ fontSize: 20 }}>Search</Text></div>
-      </div>
-      <div style={{ padding: 24 }}>
-        <Card style={{ borderRadius: 4, marginBottom: 24 }}>
-          <Form layout="inline" onFinish={onSearch} style={{ flexWrap: 'wrap', gap: 8 }}>
-            <Form.Item name="client" style={{ marginBottom: 8 }}>
-              <Input placeholder="Client" allowClear style={{ width: 200 }} />
-            </Form.Item>
-            <Form.Item name="transactionId" style={{ marginBottom: 8 }}>
-              <Input placeholder="Transaction ID" allowClear style={{ width: 180 }} />
-            </Form.Item>
-            <Form.Item name="amount" style={{ marginBottom: 8 }}>
-              <Input placeholder="Amount" allowClear style={{ width: 140 }} prefix="$" />
-            </Form.Item>
-            <Form.Item name="fromDate" style={{ marginBottom: 8 }}>
-              <DatePicker placeholder="From date" format="DD/MM/YYYY" style={{ width: 160 }} />
-            </Form.Item>
-            <Form.Item style={{ marginBottom: 8 }}>
-              <Button type="primary" htmlType="submit" icon={<SearchOutlined />} loading={loading}>Search</Button>
-            </Form.Item>
-          </Form>
-        </Card>
-
-        {results !== null && (
+          )
+        ) : results !== null ? (
           <Card style={{ borderRadius: 4 }}
             variant="borderless"
             styles={{ header: { borderBottom: 'none', paddingBottom: 0 } }}
@@ -274,7 +293,25 @@ export default function Search() {
               locale={{ emptyText: 'No transactions match your search criteria.' }}
             />
           </Card>
-        )}
+        ) : recentlyViewed.length > 0 ? (
+          <Card style={{ borderRadius: 4 }}
+            variant="borderless"
+            styles={{ header: { borderBottom: 'none', paddingBottom: 0 } }}
+            title={<Text strong style={{ fontSize: 14 }}>Recently viewed</Text>}
+          >
+            <List
+              size="small"
+              dataSource={recentlyViewed}
+              renderItem={(item) => (
+                <List.Item style={{ cursor: 'pointer', padding: '8px 0' }} onClick={item.onClick}>
+                  <ClockCircleOutlined style={{ color: '#8C8C8C', marginRight: 8 }} />
+                  <Text type="secondary" style={{ marginRight: 8, fontSize: 12 }}>{item.type}</Text>
+                  <Link>{item.label}</Link>
+                </List.Item>
+              )}
+            />
+          </Card>
+        ) : null}
       </div>
     </>
   );

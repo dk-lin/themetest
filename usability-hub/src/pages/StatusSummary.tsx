@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { CopyOutlined, CheckOutlined, CloseOutlined } from '@ant-design/icons';
 import { nswTokens } from '../theme';
 
-const { Text } = Typography;
+const { Text, Link } = Typography;
 
 function StatRow({ label, value, badge, color }: { label: string; value: string | number; badge?: boolean; color?: string }) {
   return (
@@ -15,9 +15,10 @@ function StatRow({ label, value, badge, color }: { label: string; value: string 
   );
 }
 
-function SummaryStatCard({ title, rows }: { title: string; rows: { label: string; value: string | number; badge?: boolean; color?: string }[] }) {
+function SummaryStatCard({ title, rows, to, navigate }: { title: string; rows: { label: string; value: string | number; badge?: boolean; color?: string }[]; to?: string; navigate?: (path: string) => void }) {
+  const isClickable = !!(to && navigate);
   return (
-    <Card hoverable style={{ borderRadius: 4, height: '100%', display: 'flex', flexDirection: 'column' }} styles={{ body: { flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' } }}>
+    <Card hoverable={isClickable} onClick={isClickable ? () => navigate(to) : undefined} style={{ borderRadius: 4, height: '100%', display: 'flex', flexDirection: 'column', cursor: isClickable ? 'pointer' : 'default' }} styles={{ body: { flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' } }}>
       <Text strong style={{ fontSize: 16, display: 'block', marginBottom: 'auto', paddingBottom: 16 }}>{title}</Text>
       {rows.map((r) => <StatRow key={r.label} {...r} />)}
     </Card>
@@ -30,12 +31,10 @@ function ActionItemRow({ label, done }: { label: string; done: boolean }) {
       <Text style={{ fontSize: 14 }}>{label}</Text>
       <span style={{
         display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-        width: 22, height: 22, borderRadius: '50%',
-        backgroundColor: done ? nswTokens.status.successBg : nswTokens.status.errorBg,
+        width: 18, height: 18, borderRadius: '50%',
+        backgroundColor: done ? nswTokens.status.success : nswTokens.grey['04'],
       }}>
-        {done
-          ? <CheckOutlined style={{ fontSize: 12, color: nswTokens.status.success }} />
-          : <CloseOutlined style={{ fontSize: 12, color: nswTokens.status.error }} />}
+        <CheckOutlined style={{ fontSize: 10, color: done ? '#fff' : nswTokens.grey['03'] }} />
       </span>
     </div>
   );
@@ -179,157 +178,64 @@ export default function StatusSummary({ defaultAlert }: { defaultAlert?: boolean
         description={<div>BPAY_INV_20250320_064300.txt failed import — ERROR 5001: Line length &gt; 200 at line 1,847. 495 records rejected.<br /><a onClick={() => navigate('/operations/file-management')} style={{ marginTop: 4, display: 'inline-block' }}>View in File Management</a></div>}
       />}
 
-      <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
-        <Col xs={24} lg={8}>
-          <div onClick={() => navigate('/operations/file-management')} style={{ cursor: 'pointer' }}>
-            <SummaryStatCard title="Files" rows={[
-              { label: 'Received', value: fileCount },
-              { label: 'Imported', value: importedCount + exportedFileCount },
-              { label: 'Exported', value: exportedFileCount },
-              { label: 'Errors', value: errorCount, color: errorCount > 0 ? nswTokens.status.error : undefined },
-            ]} />
-          </div>
-        </Col>
-        <Col xs={24} lg={8}>
-          <div onClick={() => navigate('/reports/transactions')} style={{ cursor: 'pointer' }}>
-            <SummaryStatCard title="Transactions" rows={[
-          { label: 'Imported', value: allFiles.filter(f => f.status === 'IMPORTED' || f.status === 'EXPORTED').reduce((s, f) => s + f.count, 0).toLocaleString() },
-          { label: 'Exported', value: exportedTxnCount.toLocaleString() },
-          { label: 'Errors', value: String(totalErrors), color: totalErrors > 0 ? nswTokens.status.error : undefined },
-          { label: 'Bank DR', value: '12', color: nswTokens.status.warning },
-        ]} />
-          </div>
-        </Col>
-        <Col xs={24} lg={8}>
-          <div onClick={() => navigate('/reconciliation/import')} style={{ cursor: 'pointer' }}>
-            <SummaryStatCard title="Totals" rows={[
-          { label: 'Imported', value: fmtVal(importedValue) },
-          { label: 'Exported', value: exportedValue },
-          { label: 'Errors', value: errorsValue, color: nswTokens.status.error },
-          { label: 'Bank DR', value: '-$45,230.10', color: nswTokens.status.warning },
-        ]} />
-          </div>
-        </Col>
-      </Row>
-
-      <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
-        <Col xs={24} lg={8}>
-          <Card style={{ borderRadius: 4, height: '100%' }}>
-            <Text strong style={{ fontSize: 16, display: 'block', marginBottom: 16 }}>Error Resolution</Text>
-            <StatRow label="New errors" value={errorsTodayCount} color={errorsTodayCount > 0 ? nswTokens.status.error : undefined} />
-            <StatRow label="Existing errors" value={carriedOverErrors} color={carriedOverErrors > 0 ? nswTokens.status.error : undefined} />
-          </Card>
-        </Col>
-        <Col xs={24} lg={8}>
-          <Card style={{ borderRadius: 4, height: '100%' }}>
-            <Text strong style={{ fontSize: 16, display: 'block', marginBottom: 16 }}>Action Items</Text>
+      <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
+        <Col xs={24} md={12} xl={6}>
+          <Card style={{ borderRadius: 4, height: '100%', display: 'flex', flexDirection: 'column' }} styles={{ body: { flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' } }}>
+            <Text strong style={{ fontSize: 16, display: 'block', marginBottom: 'auto', paddingBottom: 16 }}>Action Items</Text>
             <ActionItemRow label="Import" done={importedCount + exportedFileCount > 0} />
             <ActionItemRow label="Reconciliation" done={false} />
             <ActionItemRow label="Primary export" done={isExported} />
             <ActionItemRow label="Secondary export" done={false} />
           </Card>
         </Col>
-        <Col xs={24} lg={8}>
-          <Card style={{ borderRadius: 4, height: '100%' }}>
-            <Text strong style={{ fontSize: 16, display: 'block', marginBottom: 16 }}>Misc</Text>
-          </Card>
+        <Col xs={24} md={12} xl={6}>
+          <SummaryStatCard title="Files" to="/operations/file-management" navigate={navigate} rows={[
+            { label: 'Received', value: fileCount },
+            { label: 'Imported', value: importedCount + exportedFileCount },
+            { label: 'Exported', value: exportedFileCount },
+            { label: 'Errors', value: errorCount, color: errorCount > 0 ? nswTokens.status.error : undefined },
+          ]} />
+        </Col>
+        <Col xs={24} md={12} xl={6}>
+          <SummaryStatCard title="Transactions" to="/reports/transactions" navigate={navigate} rows={[
+            { label: 'Imported', value: allFiles.filter(f => f.status === 'IMPORTED' || f.status === 'EXPORTED').reduce((s, f) => s + f.count, 0).toLocaleString() },
+            { label: 'Exported', value: exportedTxnCount.toLocaleString() },
+            { label: 'Errors', value: String(totalErrors), color: totalErrors > 0 ? nswTokens.status.error : undefined },
+            { label: 'Bank DR', value: '12', color: nswTokens.status.warning },
+          ]} />
+        </Col>
+        <Col xs={24} md={12} xl={6}>
+          <SummaryStatCard title="Totals" to="/reconciliation/import" navigate={navigate} rows={[
+            { label: 'Imported', value: fmtVal(importedValue) },
+            { label: 'Exported', value: exportedValue },
+            { label: 'Errors', value: errorsValue, color: nswTokens.status.error },
+            { label: 'Bank DR', value: '-$45,230.10', color: nswTokens.status.warning },
+          ]} />
         </Col>
       </Row>
 
-      <Card style={{ borderRadius: 4 }}
-        variant="borderless"
-        styles={{ header: { borderBottom: 'none', paddingBottom: 0, paddingTop: 24 } }}
-        title={<div><Text strong style={{ fontSize: 14 }}>Files received</Text><br /><Text type="secondary" style={{ fontSize: 13, fontWeight: 'normal' }}>Payment files received are displayed below. Multiple files are shown as a total.</Text></div>}
-      >
-        <Table
-          className="files-table"
-          bordered
-          dataSource={[...filesReceived].sort((a, b) => {
-            const priority = (f: ReceivedFile) => f.isNew ? 0 : f.status === 'ERROR' ? 1 : f.status === 'NOT RECEIVED' ? 2 : 3;
-            return priority(a) - priority(b);
-          })}
-          pagination={false}
-          size="small"
-          rowKey="key"
-          columns={filesCols}
-          summary={() => {
-            const totalCount = filesReceived.reduce((s, f) => s + f.count, 0);
-            const totalAmount = filesReceived.reduce((s, f) => s + parseFloat(f.amount.replace(/[$,]/g, '')), 0);
-            return (
-              <Table.Summary fixed>
-                <Table.Summary.Row style={{ background: '#F2F2F2' }}>
-                  <Table.Summary.Cell index={0} colSpan={3}><Text strong>Total</Text></Table.Summary.Cell>
-                  <Table.Summary.Cell index={3} align="right"><Text strong>{totalCount.toLocaleString()}</Text></Table.Summary.Cell>
-                  <Table.Summary.Cell index={4} align="right"><Text strong>{'$' + totalAmount.toLocaleString('en-AU', { minimumFractionDigits: 2 })}</Text></Table.Summary.Cell>
-                  <Table.Summary.Cell index={5} />
-                </Table.Summary.Row>
-              </Table.Summary>
-            );
-          }}
-        />
-      </Card>
+      <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
+        <Col xs={24} md={12} xl={6}>
+          <Card hoverable onClick={() => navigate('/operations/error-resolution')} style={{ borderRadius: 4, height: '100%', display: 'flex', flexDirection: 'column', cursor: 'pointer' }} styles={{ body: { flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' } }}>
+            <Text strong style={{ fontSize: 16, display: 'block', marginBottom: 'auto', paddingBottom: 16 }}>Error Resolution</Text>
+            <StatRow label="New errors" value={errorsTodayCount} color={errorsTodayCount > 0 ? nswTokens.status.error : undefined} />
+            <StatRow label="Existing errors" value={carriedOverErrors} color={carriedOverErrors > 0 ? nswTokens.status.error : undefined} />
+            <StatRow label="Past 60 days" value={Math.floor(carriedOverErrors * 0.4)} color={nswTokens.status.warning} />
+          </Card>
+        </Col>
+        <Col xs={24} md={12} xl={6}>
+          <Card style={{ borderRadius: 4, height: '100%', display: 'flex', flexDirection: 'column' }} styles={{ body: { flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' } }}>
+            <Text strong style={{ fontSize: 16, display: 'block', marginBottom: 'auto', paddingBottom: 16 }}>Misc</Text>
+          </Card>
+        </Col>
+        <Col xs={24} md={12} xl={6}>
+          <Card style={{ borderRadius: 4, height: '100%', display: 'flex', flexDirection: 'column' }} styles={{ body: { flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' } }} />
+        </Col>
+        <Col xs={24} md={12} xl={6}>
+          <Card style={{ borderRadius: 4, height: '100%', display: 'flex', flexDirection: 'column' }} styles={{ body: { flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' } }} />
+        </Col>
+      </Row>
 
-      <Card style={{ borderRadius: 4, marginTop: 24 }}>
-        <div style={{ marginBottom: 32 }}>
-          <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8, color: '#22272B' }}>Unallocated transactions</Text>
-          <Table bordered dataSource={[
-            { key: '1', errorType: 'Carried Over Errors', count: carriedOverErrors, amount: errorsValue },
-            { key: '2', errorType: 'Errors Today', count: errorsTodayCount, amount: '$0.00' },
-          ]} pagination={false} size="small" rowKey="key"
-            columns={[
-              { title: 'Error type', dataIndex: 'errorType' },
-              { title: 'Count', dataIndex: 'count', align: 'right' as const },
-              { title: 'Amount', dataIndex: 'amount', align: 'right' as const },
-            ]}
-            summary={() => (
-              <Table.Summary fixed><Table.Summary.Row style={{ background: '#F2F2F2' }}>
-                <Table.Summary.Cell index={0}><Text strong>Total</Text></Table.Summary.Cell>
-                <Table.Summary.Cell index={1} align="right"><Text strong>157</Text></Table.Summary.Cell>
-                <Table.Summary.Cell index={2} align="right"><Text strong>$3,116,000.00</Text></Table.Summary.Cell>
-              </Table.Summary.Row></Table.Summary>
-            )}
-          />
-        </div>
-        <div style={{ marginBottom: 32 }}>
-          <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8, color: '#22272B' }}>Completed exports</Text>
-          <Table bordered dataSource={[
-            { key: '1', destination: 'RECOUPS Client', count: 7200, amount: '$38,456,789.12' },
-            { key: '2', destination: 'RECOUPS Suspense', count: 1200, amount: '$3,427,336.38' },
-          ]} pagination={false} size="small" rowKey="key"
-            columns={[
-              { title: 'Destination', dataIndex: 'destination' },
-              { title: 'Count', dataIndex: 'count', align: 'right' as const },
-              { title: 'Amount', dataIndex: 'amount', align: 'right' as const },
-            ]}
-            summary={() => (
-              <Table.Summary fixed><Table.Summary.Row style={{ background: '#F2F2F2' }}>
-                <Table.Summary.Cell index={0}><Text strong>Total</Text></Table.Summary.Cell>
-                <Table.Summary.Cell index={1} align="right"><Text strong>8,400</Text></Table.Summary.Cell>
-                <Table.Summary.Cell index={2} align="right"><Text strong>$41,884,125.50</Text></Table.Summary.Cell>
-              </Table.Summary.Row></Table.Summary>
-            )}
-          />
-        </div>
-        <div>
-          <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8, color: '#22272B' }}>Awaiting export</Text>
-          <Table bordered dataSource={[
-            { key: '1', destination: 'RECOUPS Client', count: 450, amount: '$4,312,890.45' },
-          ]} pagination={false} size="small" rowKey="key"
-            columns={[
-              { title: 'Destination', dataIndex: 'destination' },
-              { title: 'Count', dataIndex: 'count', align: 'right' as const },
-              { title: 'Amount', dataIndex: 'amount', align: 'right' as const },
-            ]}
-            summary={() => (
-              <Table.Summary fixed><Table.Summary.Row style={{ background: '#F2F2F2' }}>
-                <Table.Summary.Cell index={0}><Text strong>Total</Text></Table.Summary.Cell>
-                <Table.Summary.Cell index={1} align="right"><Text strong>450</Text></Table.Summary.Cell>
-                <Table.Summary.Cell index={2} align="right"><Text strong>$4,312,890.45</Text></Table.Summary.Cell>
-              </Table.Summary.Row></Table.Summary>
-            )}
-          />
-        </div>
-      </Card>
       </div>
     </>
   );
