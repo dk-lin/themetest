@@ -62,6 +62,6 @@
     "vite-plugin-dts": "^3.7.0"
   },
   "publishConfig": {
-    "@revenue-digital:registry": "https://gitlab.com/api/v4/projects/${CI_PROJECT_ID}/packages/npm/"
+    "access": "restricted"
   }
 }
