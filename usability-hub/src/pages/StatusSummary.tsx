@@ -1,10 +1,10 @@
-import { Card, Badge, Typography, Alert, Button, Tag, message } from 'antd';
+import { Card, Badge, Table, Typography, Alert, Button, Tag } from 'antd';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CopyOutlined, CheckOutlined, CloseOutlined } from '@ant-design/icons';
+import { CheckOutlined, RightOutlined, ExclamationOutlined } from '@ant-design/icons';
 import { nswTokens } from '../theme';
 
-const { Text, Link } = Typography;
+const { Text } = Typography;
 
 function StatRow({ label, value, badge, color }: { label: string; value: string | number; badge?: boolean; color?: string }) {
   return (
@@ -25,27 +25,31 @@ function SummaryStatCard({ title, rows, to, navigate }: { title: string; rows: {
   );
 }
 
-function ActionItemRow({ label, done }: { label: string; done: boolean }) {
+function ActionItemRow({ label, done, warning }: { label: string; done: boolean; warning?: boolean }) {
+  const bg = warning ? nswTokens.status.warning : done ? nswTokens.status.success : nswTokens.grey['04'];
+  const iconColor = warning ? '#fff' : done ? '#fff' : nswTokens.grey['03'];
   return (
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '4px 0' }}>
       <Text style={{ fontSize: 14 }}>{label}</Text>
       <span style={{
         display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
         width: 18, height: 18, borderRadius: '50%',
-        backgroundColor: done ? nswTokens.status.success : nswTokens.grey['04'],
+        backgroundColor: bg,
       }}>
-        <CheckOutlined style={{ fontSize: 10, color: done ? '#fff' : nswTokens.grey['03'] }} />
+        {warning
+          ? <ExclamationOutlined style={{ fontSize: 10, color: iconColor }} />
+          : <CheckOutlined style={{ fontSize: 10, color: iconColor }} />}
       </span>
     </div>
   );
 }
 
-/* ── Status pill config ── */
+/* ── Status pill ── */
 const statusPillStyle: Record<string, { color: string; bg: string }> = {
-  IMPORTED: { color: nswTokens.grey['01'], bg: nswTokens.grey['04'] },
-  EXPORTED: { color: nswTokens.status.success, bg: nswTokens.status.successBg },
+  IMPORTED: { color: nswTokens.status.success, bg: nswTokens.status.successBg },
+  EXPORTED: { color: nswTokens.status.info, bg: nswTokens.status.infoBg },
+  MISSING: { color: nswTokens.status.warning, bg: nswTokens.status.warningBg },
   ERROR: { color: nswTokens.status.error, bg: nswTokens.status.errorBg },
-  'NOT RECEIVED': { color: nswTokens.status.warning, bg: nswTokens.status.warningBg },
 };
 
 function FileStatusPill({ status }: { status: string }) {
@@ -53,18 +57,27 @@ function FileStatusPill({ status }: { status: string }) {
   return <Tag style={{ color: s.color, backgroundColor: s.bg, border: 'none', borderRadius: 4, padding: '2px 8px', fontWeight: 600, fontSize: 11, margin: 0 }}>{status}</Tag>;
 }
 
-/* ── Files received data — single file per channel (no duplicates) ── */
-type ReceivedFile = { key: string; fileType: string; fileName: string; status: 'IMPORTED' | 'EXPORTED' | 'ERROR' | 'NOT RECEIVED'; dateReceived: string; count: number; amount: string; isNew?: boolean; children?: ReceivedFile[] };
+/* ── Files received data ── */
+type SourceRow = { key: string; source: string; status: 'IMPORTED' | 'EXPORTED' | 'MISSING' | 'ERROR'; count: number; amount: number; children?: SourceRow[] };
 
-const baseFiles: ReceivedFile[] = [
-  { key: '1', fileType: 'Direct Credit', fileName: 'WESTPAC_DC_20250320.csv', status: 'IMPORTED', dateReceived: '20MAR25 0645 AEST', count: 789, amount: '$12,450,230.10' },
-  { key: '2', fileType: 'Australia Post', fileName: 'AUSPOST_AP_INV_20250320.dat', status: 'IMPORTED', dateReceived: '20MAR25 0645 AEST', count: 4426, amount: '$1,077,623.30' },
-  { key: '3', fileType: 'BPAY - Returns', fileName: 'BPAY_RET_20250320_064215.txt', status: 'IMPORTED', dateReceived: '20MAR25 0645 AEST', count: 2, amount: '$892,371.29' },
-  { key: '4', fileType: 'BPAY - Invoices', fileName: 'BPAY_INV_20250320_064300.txt', status: 'IMPORTED', dateReceived: '20MAR25 0645 AEST', count: 1846, amount: '$8,561,694.06' },
-  { key: '5', fileType: 'Direct Debit', fileName: 'DD_20250320.csv', status: 'IMPORTED', dateReceived: '20MAR25 0645 AEST', count: 1234, amount: '$3,171,037.52' },
-  { key: '6', fileType: 'Web Credit Card', fileName: 'WESTPAC_WCC_INV_20250320.csv', status: 'IMPORTED', dateReceived: '20MAR25 0645 AEST', count: 54, amount: '$2,076,689.83' },
-  { key: '7', fileType: 'IVR Credit Card', fileName: 'WESTPAC_IVR_INV_20250320.csv', status: 'IMPORTED', dateReceived: '20MAR25 0645 AEST', count: 38, amount: '$218,899.00' },
-  { key: '8', fileType: 'Service NSW', fileName: 'SNSW_INV_20250320.csv', status: 'IMPORTED', dateReceived: '20MAR25 0645 AEST', count: 156, amount: '$37,358.35' },
+const fmtAud = (v: number) => '$' + v.toLocaleString('en-AU', { minimumFractionDigits: 2 });
+
+const baseSourceFiles: SourceRow[] = [
+  { key: '1', source: 'Direct Credit', status: 'IMPORTED', count: 789, amount: 12450230.10 },
+  { key: '2', source: 'Australia Post - Invoices', status: 'IMPORTED', count: 4426, amount: 1077623.30 },
+  { key: '3', source: 'Australia Post - Returns', status: 'IMPORTED', count: 12, amount: 45230.10 },
+  { key: '4', source: 'BPAY - Invoices', status: 'IMPORTED', count: 1846, amount: 8561694.06 },
+  { key: '5', source: 'BPAY - Returns', status: 'IMPORTED', count: 2, amount: 892371.29 },
+  { key: '6', source: 'Direct Debit', status: 'IMPORTED', count: 1234, amount: 3171037.52 },
+  { key: '7', source: 'Web Credit Card - Invoices', status: 'IMPORTED', count: 54, amount: 2076689.83 },
+  { key: '8', source: 'Web Credit Card - Returns', status: 'IMPORTED', count: 3, amount: 12450.00 },
+  { key: '9', source: 'IVR Credit Card - Invoices', status: 'IMPORTED', count: 38, amount: 218899.00 },
+  { key: '10', source: 'IVR Credit Card - Returns', status: 'IMPORTED', count: 1, amount: 3200.00 },
+  { key: '11', source: 'Service NSW - Invoices', status: 'IMPORTED', count: 156, amount: 37358.35 },
+  { key: '12', source: 'Other', status: 'IMPORTED', count: 28, amount: 95400.00, children: [
+    { key: '12-1', source: 'Gaming Sweep', status: 'IMPORTED', count: 15, amount: 72000.00 },
+    { key: '12-2', source: 'Misc', status: 'IMPORTED', count: 13, amount: 23400.00 },
+  ]},
 ];
 
 export default function StatusSummary({ defaultAlert }: { defaultAlert?: boolean } = {}) {
@@ -73,94 +86,67 @@ export default function StatusSummary({ defaultAlert }: { defaultAlert?: boolean
     const s = sessionStorage.getItem('pi_scenario') || 'happy';
     return defaultAlert || s === 'file-error';
   });
-  const [selectedKeys, setSelectedKeys] = useState<React.Key[]>([]);
   const [scenario, setScenario] = useState(() => sessionStorage.getItem('pi_scenario') || 'happy');
 
   useEffect(() => {
-    const handler = () => setShowAlert(sessionStorage.getItem('pi_scenario') === 'file-error');
     const scenarioHandler = () => {
       const s = sessionStorage.getItem('pi_scenario') || 'happy';
       setScenario(s);
       setShowAlert(s === 'file-error');
     };
-    window.addEventListener('pi_test_toggle', handler);
     window.addEventListener('pi_scenario_change', scenarioHandler);
-    return () => { window.removeEventListener('pi_test_toggle', handler); window.removeEventListener('pi_scenario_change', scenarioHandler); };
+    return () => window.removeEventListener('pi_scenario_change', scenarioHandler);
   }, []);
 
-  // Derive files based on scenario
-  const filesReceived: ReceivedFile[] = baseFiles.map(f => {
-    if (f.fileType === 'BPAY - Invoices') {
+  // Derive source files based on scenario
+  const sourceFiles: SourceRow[] = baseSourceFiles.map(f => {
+    if (f.source === 'BPAY - Invoices') {
       if (scenario === 'file-error') return { ...f, status: 'ERROR' as const };
-      if (scenario === 'file-missing') return { ...f, status: 'NOT RECEIVED' as const, count: 0, amount: '$0.00', fileName: '—' };
-      if (scenario === 'late-file') return { ...f, isNew: true };
+      if (scenario === 'file-missing') return { ...f, status: 'MISSING' as const, count: 0, amount: 0 };
     }
-    // Late file scenario: other files are exported, BPAY stays imported with New badge
-    if (scenario === 'late-file' && f.fileType !== 'BPAY - Invoices') return { ...f, status: 'EXPORTED' as const };
-    if (f.fileType === 'Service NSW' && scenario === 'late-files') {
-      return {
-        ...f, isNew: true, count: 479, amount: '$85,375.20', fileName: '',
-        children: [
-          { key: '8-1', fileType: 'Service NSW', fileName: 'SNSW_INV_20250320.csv', status: 'IMPORTED' as const, dateReceived: '20MAR25 0645 AEST', count: 156, amount: '$37,358.35' },
-          { key: '8-2', fileType: 'Service NSW', fileName: 'SNSW_INV_20250319.csv', status: 'IMPORTED' as const, dateReceived: '20MAR25 0930 AEST', count: 189, amount: '$28,456.10', isNew: true },
-          { key: '8-3', fileType: 'Service NSW', fileName: 'SNSW_INV_20250318.csv', status: 'IMPORTED' as const, dateReceived: '20MAR25 0930 AEST', count: 134, amount: '$19,560.75', isNew: true },
-        ],
-      };
+    if (f.source === 'Service NSW - Invoices' && scenario === 'late-files') {
+      return { ...f, status: 'MISSING' as const, count: 0, amount: 0 };
     }
-    // Exported scenario — all files show EXPORTED
-    if (scenario === 'exported') return { ...f, status: 'EXPORTED' as const };
+    if (scenario === 'exported') return f.children
+      ? { ...f, status: 'EXPORTED' as const, children: f.children.map(c => ({ ...c, status: 'EXPORTED' as const })) }
+      : { ...f, status: 'EXPORTED' as const };
     return f;
   });
 
-  // Flatten all files (including children) for accurate counts
-  const allFiles = filesReceived.flatMap(f => f.children ? f.children : [f]);
-  const receivedCount = allFiles.filter(f => f.status !== 'NOT RECEIVED').length;
-  const fileCount = receivedCount;
-  const importedCount = allFiles.filter(f => f.status === 'IMPORTED').length;
-  const exportedFileCount = allFiles.filter(f => f.status === 'EXPORTED').length;
-  const unprocessedCount = importedCount; // imported but not yet exported
-  const errorCount = allFiles.filter(f => f.status === 'ERROR').length;
-  const missingCount = allFiles.filter(f => f.status === 'NOT RECEIVED').length;
-
-  // Totals — imported value is sum of all IMPORTED files
-  const importedValue = allFiles.filter(f => f.status === 'IMPORTED').reduce((s, f) => s + parseFloat(f.amount.replace(/[$,]/g, '')), 0);
+  // Flatten for counts
+  const allFlat = sourceFiles.flatMap(f => f.children ? f.children : [f]);
+  const fileCount = allFlat.filter(f => f.status !== 'MISSING').length;
+  const importedCount = allFlat.filter(f => f.status === 'IMPORTED').length;
+  const exportedFileCount = allFlat.filter(f => f.status === 'EXPORTED').length;
+  const errorCount = allFlat.filter(f => f.status === 'ERROR').length;
+  const missingCount = allFlat.filter(f => f.status === 'MISSING').length;
+  const hasErrors = errorCount > 0 || missingCount > 0;
+  const importedValue = allFlat.filter(f => f.status === 'IMPORTED').reduce((s, f) => s + f.amount, 0);
   const fmtVal = (v: number) => '$' + v.toLocaleString('en-AU', { minimumFractionDigits: 2 });
 
-  // Errors and export values depend on scenario
   const isExported = scenario === 'exported';
   const carriedOverErrors = isExported ? 0 : 157;
   const errorsTodayCount = isExported ? 200 : 0;
   const totalErrors = carriedOverErrors + errorsTodayCount;
   const errorsValue = isExported ? '$254,444.35' : '$3,116,000.00';
   const exportedValue = isExported ? fmtVal(importedValue - 254444.35) : '$0.00';
-  const exportedTxnCount = isExported ? allFiles.reduce((s, f) => s + f.count, 0) - 200 : 0;
+  const exportedTxnCount = isExported ? allFlat.reduce((s, f) => s + f.count, 0) - 200 : 0;
 
-  const filesCols = [
-    { title: 'Source', dataIndex: 'fileType', width: '25%',
-      render: (v: string, r: ReceivedFile) => r.isNew
-        ? <span style={{ display: 'inline-flex', alignItems: 'center' }}><Badge count="New" style={{ backgroundColor: nswTokens.status.success, fontSize: 11, marginRight: 8 }} />{v}</span>
-        : v },
-    { title: 'Status', dataIndex: 'status', width: '15%',
-      render: (v: string) => v === 'ERROR'
-        ? <span style={{ cursor: 'pointer' }} onClick={() => navigate('/operations/file-management')}><FileStatusPill status={v} /></span>
-        : <FileStatusPill status={v} /> },
-    { title: 'Date received', dataIndex: 'dateReceived', width: '15%' },
-    { title: 'Count', dataIndex: 'count', align: 'right' as const, width: '8%' },
-    { title: 'Amount', dataIndex: 'amount', align: 'right' as const, width: '22%' },
-    { title: '', width: 60, align: 'center' as const,
-      render: (_: any, r: ReceivedFile) => <Button type="text" size="small" icon={<CopyOutlined style={{ color: nswTokens.grey['02'] }} />}
-        onClick={(e) => { e.stopPropagation(); navigator.clipboard.writeText(r.amount); message.success('Amount copied'); }} /> },
+  const sourceColumns = [
+    { title: 'Source', dataIndex: 'source', key: 'source', width: '35%' },
+    { title: 'Status', dataIndex: 'status', key: 'status', width: '15%', align: 'center' as const,
+      render: (v: string) => <FileStatusPill status={v} /> },
+    { title: 'Tx Count', dataIndex: 'count', key: 'count', align: 'right' as const, width: '20%',
+      render: (v: number) => v.toLocaleString() },
+    { title: 'Amount', dataIndex: 'amount', key: 'amount', align: 'right' as const, width: '30%',
+      render: (v: number) => fmtAud(v) },
   ];
+
+  const totalCount = sourceFiles.reduce((s, f) => s + f.count, 0);
+  const totalAmount = sourceFiles.reduce((s, f) => s + f.amount, 0);
 
   return (
     <>
-      <style>{`
-        .files-table .ant-table-selection-column { padding: 8px !important; max-width: 40px !important; min-width: 40px !important; width: 40px !important; }
-        .files-table td.ant-table-cell.ant-table-selection-column,
-        .files-table th.ant-table-cell.ant-table-selection-column { padding: 8px !important; max-width: 40px !important; min-width: 40px !important; width: 40px !important; }
-        .files-table .ant-table-row-selected > td { background: #CBEDFD !important; }
-        .files-table .ant-table-row-selected:hover > td { background: #b8e4fc !important; }
-      `}</style>
       <div style={{ background: '#fff', padding: '16px 24px', borderBottom: '1px solid #f0f0f0' }}>
         <Text type="secondary" style={{ fontSize: 14 }}>Payment integrator / </Text>
         <Text style={{ fontSize: 14 }}>Status</Text>
@@ -186,7 +172,7 @@ export default function StatusSummary({ defaultAlert }: { defaultAlert?: boolean
       <div className="status-cards">
         <Card style={{ borderRadius: 4, display: 'flex', flexDirection: 'column' }} styles={{ body: { flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' } }}>
           <Text strong style={{ fontSize: 16, display: 'block', marginBottom: 'auto', paddingBottom: 16 }}>Action Items</Text>
-          <ActionItemRow label="Import" done={importedCount + exportedFileCount > 0} />
+          <ActionItemRow label="Import" done={importedCount + exportedFileCount > 0} warning={hasErrors} />
           <ActionItemRow label="Reconciliation" done={false} />
           <ActionItemRow label="Primary export" done={isExported} />
           <ActionItemRow label="Secondary export" done={false} />
@@ -198,7 +184,7 @@ export default function StatusSummary({ defaultAlert }: { defaultAlert?: boolean
           { label: 'Errors', value: errorCount, color: errorCount > 0 ? nswTokens.status.error : undefined },
         ]} />
         <SummaryStatCard title="Transactions" to="/reports/transactions" navigate={navigate} rows={[
-          { label: 'Imported', value: allFiles.filter(f => f.status === 'IMPORTED' || f.status === 'EXPORTED').reduce((s, f) => s + f.count, 0).toLocaleString() },
+          { label: 'Imported', value: allFlat.filter(f => f.status === 'IMPORTED' || f.status === 'EXPORTED').reduce((s, f) => s + f.count, 0).toLocaleString() },
           { label: 'Exported', value: exportedTxnCount.toLocaleString() },
           { label: 'Errors', value: String(totalErrors), color: totalErrors > 0 ? nswTokens.status.error : undefined },
           { label: 'Bank DR', value: '12', color: nswTokens.status.warning },
@@ -221,6 +207,33 @@ export default function StatusSummary({ defaultAlert }: { defaultAlert?: boolean
         <Card style={{ borderRadius: 4, display: 'flex', flexDirection: 'column' }} styles={{ body: { flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' } }} />
         <Card style={{ borderRadius: 4, display: 'flex', flexDirection: 'column' }} styles={{ body: { flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' } }} />
       </div>
+
+      <Card style={{ borderRadius: 4 }}
+        variant="borderless"
+        styles={{ header: { borderBottom: 'none', paddingBottom: 0, paddingTop: 24 } }}
+        title={<div><Text strong style={{ fontSize: 14 }}>Files received</Text><br /><Text type="secondary" style={{ fontSize: 13, fontWeight: 'normal' }}>Payment files received today by source.</Text></div>}
+      >
+        <style>{`.files-zebra .ant-table-row:nth-child(even) > td { background: #FAFAFA; }`}</style>
+        <Table
+          className="files-zebra"
+          bordered
+          dataSource={sourceFiles}
+          columns={sourceColumns}
+          pagination={false}
+          size="small"
+          rowKey="key"
+          defaultExpandAllRows
+          summary={() => (
+            <Table.Summary fixed>
+              <Table.Summary.Row style={{ background: '#F2F2F2' }}>
+                <Table.Summary.Cell index={0} colSpan={2}><Text strong>Total</Text></Table.Summary.Cell>
+                <Table.Summary.Cell index={2} align="right"><Text strong>{totalCount.toLocaleString()}</Text></Table.Summary.Cell>
+                <Table.Summary.Cell index={3} align="right"><Text strong>{fmtAud(totalAmount)}</Text></Table.Summary.Cell>
+              </Table.Summary.Row>
+            </Table.Summary>
+          )}
+        />
+      </Card>
 
       </div>
     </>
