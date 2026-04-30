@@ -135,16 +135,111 @@ npm run typecheck   # full type check (including stories)
 npm run build       # tsc + vite library build → dist/
 ```
 
-## Release
+## Publishing a New Version
 
-Tagging triggers the CI publish pipeline:
+The library is published to the [GitLab Package Registry](https://gitlab.com/nsw-department-of-customer-service/nsw-dcs/nswrevenue/revenuedigital/payments-and-finance/internal-component-library/-/packages) automatically by CI when a version tag (`v*`) is pushed. No manual `npm publish` is needed.
+
+### How It Works
+
+1. The `publish` job in `.gitlab-ci.yml` only runs on tags matching `^v\d+` (e.g. `v0.3.0`).
+2. It writes a `.npmrc` with the `CI_JOB_TOKEN` for authentication, builds the library, and runs `npm publish`.
+3. The package appears in the GitLab Package Registry and consumers can install it.
+
+### Step-by-Step: Release a New Version
+
+#### 1. Ensure your changes are merged to `main`
+
+All feature/fix branches should be merged via MR before releasing. The tag must be created on `main`.
 
 ```bash
-npm version patch   # bumps package.json, creates git tag
-git push && git push --tags
+git checkout main
+git pull origin main
 ```
 
-The `publish` stage in `.gitlab-ci.yml` runs on tags matching `v*` and publishes to the GitLab npm package registry.
+#### 2. Bump the version
+
+This project uses [standard-version](https://github.com/conventional-changelog/standard-version) which reads your [Conventional Commits](https://www.conventionalcommits.org/) to determine the version bump and generate the changelog.
+
+```bash
+# Automatic bump based on commit types (feat → minor, fix → patch):
+npm run release
+
+# Or force a specific bump:
+npm run release:minor    # e.g. 0.2.1 → 0.3.0
+npm run release:major    # e.g. 0.2.1 → 1.0.0
+```
+
+This does three things automatically:
+- Bumps `version` in `package.json`
+- Updates `CHANGELOG.md` with entries from conventional commits
+- Creates a git commit (`chore(release): X.Y.Z`) and a git tag (`vX.Y.Z`)
+
+#### 3. Push the commit and tag
+
+```bash
+git push origin main --follow-tags
+```
+
+> `--follow-tags` pushes the annotated tag along with the commit in a single command.
+
+#### 4. Monitor the pipeline
+
+Go to **Build → Pipelines** in GitLab. You should see a pipeline triggered by the `vX.Y.Z` tag. Wait for the `publish` stage to complete with a green checkmark.
+
+#### 5. Verify the package
+
+Go to **Deploy → Package Registry** and confirm the new version appears.
+
+### Consuming the New Version
+
+In the consuming project, update the version:
+
+```bash
+npm install @revenue-digital/internal-component-library@X.Y.Z
+```
+
+Or update `package.json` manually and run `npm install`.
+
+### Commit Message Conventions
+
+The version bump and changelog are driven by commit prefixes:
+
+| Prefix | Effect | Changelog Section |
+|---|---|---|
+| `feat:` | Minor bump (0.2.0 → 0.3.0) | Features |
+| `fix:` | Patch bump (0.2.0 → 0.2.1) | Bug Fixes |
+| `perf:` | Patch bump | Performance |
+| `feat!:` or `BREAKING CHANGE:` | Major bump (0.2.0 → 1.0.0) | Breaking Changes |
+| `refactor:`, `chore:`, `docs:`, `style:`, `test:`, `ci:` | No bump, hidden from changelog | — |
+
+### Troubleshooting Publish Failures
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| `ENEEDAUTH` in publish job | `.npmrc` auth token not set correctly | Ensure the `publish` job writes `.npmrc` **before** `npm ci`. Check that `CI_JOB_TOKEN` is available (it's automatic for GitLab CI). |
+| Tag pipeline doesn't appear | Tag not pushed | Run `git push origin vX.Y.Z` explicitly. Verify with `git ls-remote --tags origin`. |
+| `403 Forbidden` on publish | Package with same version already exists | You cannot overwrite a published version. Bump to a new version instead. |
+| Pipeline runs but no publish job | Tag doesn't match `^v\d+` | Ensure the tag starts with `v` followed by a digit, e.g. `v0.3.0`. Tags like `release-0.3.0` won't trigger it. |
+| Publish succeeds but consumers get 404 | Consumers using wrong registry URL | Consumers must use the **project-level** endpoint. See [Install](#install). |
+
+### Quick Reference
+
+```bash
+# Full release flow (from main):
+git checkout main
+git pull origin main
+npm run release            # or release:minor / release:major
+git push origin main --follow-tags
+
+# Check current version:
+node -p "require('./package.json').version"
+
+# List all tags:
+git tag --sort=version:refname
+
+# Check latest tag:
+git describe --tags --abbrev=0
+```
 
 ## Troubleshooting
 
@@ -161,5 +256,7 @@ The `publish` stage in `.gitlab-ci.yml` runs on tags matching `v*` and publishes
 1. Create a feature branch from `main`
 2. Add/modify components in `src/components/` with a matching `.stories.tsx`
 3. Export new components from `src/components/index.ts`
-4. Ensure `npm run typecheck && npm run build` pass
-5. MR → review → merge → tag release
+4. Use [conventional commit messages](#commit-message-conventions) (e.g. `feat: add NswTimePicker`, `fix: correct NswButton hover colour`)
+5. Ensure `npm run typecheck && npm run build` pass
+6. MR → review → merge
+7. Follow [Publishing a New Version](#publishing-a-new-version) to release
