@@ -1,4 +1,4 @@
-import { Row, Col, Card, Badge, Table, Typography, Alert, Button, Tag, message } from 'antd';
+import { Card, Badge, Typography, Alert, Button, Tag, message } from 'antd';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CopyOutlined, CheckOutlined, CloseOutlined } from '@ant-design/icons';
@@ -178,63 +178,49 @@ export default function StatusSummary({ defaultAlert }: { defaultAlert?: boolean
         description={<div>BPAY_INV_20250320_064300.txt failed import — ERROR 5001: Line length &gt; 200 at line 1,847. 495 records rejected.<br /><a onClick={() => navigate('/operations/file-management')} style={{ marginTop: 4, display: 'inline-block' }}>View in File Management</a></div>}
       />}
 
-      <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
-        <Col xs={24} md={12} xl={6}>
-          <Card style={{ borderRadius: 4, height: '100%', display: 'flex', flexDirection: 'column' }} styles={{ body: { flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' } }}>
-            <Text strong style={{ fontSize: 16, display: 'block', marginBottom: 'auto', paddingBottom: 16 }}>Action Items</Text>
-            <ActionItemRow label="Import" done={importedCount + exportedFileCount > 0} />
-            <ActionItemRow label="Reconciliation" done={false} />
-            <ActionItemRow label="Primary export" done={isExported} />
-            <ActionItemRow label="Secondary export" done={false} />
-          </Card>
-        </Col>
-        <Col xs={24} md={12} xl={6}>
-          <SummaryStatCard title="Files" to="/operations/file-management" navigate={navigate} rows={[
-            { label: 'Received', value: fileCount },
-            { label: 'Imported', value: importedCount + exportedFileCount },
-            { label: 'Exported', value: exportedFileCount },
-            { label: 'Errors', value: errorCount, color: errorCount > 0 ? nswTokens.status.error : undefined },
-          ]} />
-        </Col>
-        <Col xs={24} md={12} xl={6}>
-          <SummaryStatCard title="Transactions" to="/reports/transactions" navigate={navigate} rows={[
-            { label: 'Imported', value: allFiles.filter(f => f.status === 'IMPORTED' || f.status === 'EXPORTED').reduce((s, f) => s + f.count, 0).toLocaleString() },
-            { label: 'Exported', value: exportedTxnCount.toLocaleString() },
-            { label: 'Errors', value: String(totalErrors), color: totalErrors > 0 ? nswTokens.status.error : undefined },
-            { label: 'Bank DR', value: '12', color: nswTokens.status.warning },
-          ]} />
-        </Col>
-        <Col xs={24} md={12} xl={6}>
-          <SummaryStatCard title="Totals" to="/reconciliation/import" navigate={navigate} rows={[
-            { label: 'Imported', value: fmtVal(importedValue) },
-            { label: 'Exported', value: exportedValue },
-            { label: 'Errors', value: errorsValue, color: nswTokens.status.error },
-            { label: 'Bank DR', value: '-$45,230.10', color: nswTokens.status.warning },
-          ]} />
-        </Col>
-      </Row>
-
-      <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
-        <Col xs={24} md={12} xl={6}>
-          <Card hoverable onClick={() => navigate('/operations/error-resolution')} style={{ borderRadius: 4, height: '100%', display: 'flex', flexDirection: 'column', cursor: 'pointer' }} styles={{ body: { flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' } }}>
-            <Text strong style={{ fontSize: 16, display: 'block', marginBottom: 'auto', paddingBottom: 16 }}>Error Resolution</Text>
-            <StatRow label="New errors" value={errorsTodayCount} color={errorsTodayCount > 0 ? nswTokens.status.error : undefined} />
-            <StatRow label="Existing errors" value={carriedOverErrors} color={carriedOverErrors > 0 ? nswTokens.status.error : undefined} />
-            <StatRow label="Past 60 days" value={Math.floor(carriedOverErrors * 0.4)} color={nswTokens.status.warning} />
-          </Card>
-        </Col>
-        <Col xs={24} md={12} xl={6}>
-          <Card style={{ borderRadius: 4, height: '100%', display: 'flex', flexDirection: 'column' }} styles={{ body: { flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' } }}>
-            <Text strong style={{ fontSize: 16, display: 'block', marginBottom: 'auto', paddingBottom: 16 }}>Misc</Text>
-          </Card>
-        </Col>
-        <Col xs={24} md={12} xl={6}>
-          <Card style={{ borderRadius: 4, height: '100%', display: 'flex', flexDirection: 'column' }} styles={{ body: { flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' } }} />
-        </Col>
-        <Col xs={24} md={12} xl={6}>
-          <Card style={{ borderRadius: 4, height: '100%', display: 'flex', flexDirection: 'column' }} styles={{ body: { flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' } }} />
-        </Col>
-      </Row>
+      <style>{`
+        .status-cards { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 1fr; gap: 16px; margin-bottom: 24px; }
+        @media (max-width: 1199px) { .status-cards { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 767px) { .status-cards { grid-template-columns: 1fr; grid-auto-rows: auto; } }
+      `}</style>
+      <div className="status-cards">
+        <Card style={{ borderRadius: 4, display: 'flex', flexDirection: 'column' }} styles={{ body: { flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' } }}>
+          <Text strong style={{ fontSize: 16, display: 'block', marginBottom: 'auto', paddingBottom: 16 }}>Action Items</Text>
+          <ActionItemRow label="Import" done={importedCount + exportedFileCount > 0} />
+          <ActionItemRow label="Reconciliation" done={false} />
+          <ActionItemRow label="Primary export" done={isExported} />
+          <ActionItemRow label="Secondary export" done={false} />
+        </Card>
+        <SummaryStatCard title="Files" to="/operations/file-management" navigate={navigate} rows={[
+          { label: 'Received', value: fileCount },
+          { label: 'Imported', value: importedCount + exportedFileCount },
+          { label: 'Exported', value: exportedFileCount },
+          { label: 'Errors', value: errorCount, color: errorCount > 0 ? nswTokens.status.error : undefined },
+        ]} />
+        <SummaryStatCard title="Transactions" to="/reports/transactions" navigate={navigate} rows={[
+          { label: 'Imported', value: allFiles.filter(f => f.status === 'IMPORTED' || f.status === 'EXPORTED').reduce((s, f) => s + f.count, 0).toLocaleString() },
+          { label: 'Exported', value: exportedTxnCount.toLocaleString() },
+          { label: 'Errors', value: String(totalErrors), color: totalErrors > 0 ? nswTokens.status.error : undefined },
+          { label: 'Bank DR', value: '12', color: nswTokens.status.warning },
+        ]} />
+        <SummaryStatCard title="Totals" to="/reconciliation/import" navigate={navigate} rows={[
+          { label: 'Imported', value: fmtVal(importedValue) },
+          { label: 'Exported', value: exportedValue },
+          { label: 'Errors', value: errorsValue, color: nswTokens.status.error },
+          { label: 'Bank DR', value: '-$45,230.10', color: nswTokens.status.warning },
+        ]} />
+        <Card hoverable onClick={() => navigate('/operations/error-resolution')} style={{ borderRadius: 4, display: 'flex', flexDirection: 'column', cursor: 'pointer' }} styles={{ body: { flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' } }}>
+          <Text strong style={{ fontSize: 16, display: 'block', marginBottom: 'auto', paddingBottom: 16 }}>Error Resolution</Text>
+          <StatRow label="New errors" value={errorsTodayCount} color={errorsTodayCount > 0 ? nswTokens.status.error : undefined} />
+          <StatRow label="Existing errors" value={carriedOverErrors} color={carriedOverErrors > 0 ? nswTokens.status.error : undefined} />
+          <StatRow label="Past 60 days" value={Math.floor(carriedOverErrors * 0.4)} color={nswTokens.status.warning} />
+        </Card>
+        <Card style={{ borderRadius: 4, display: 'flex', flexDirection: 'column' }} styles={{ body: { flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' } }}>
+          <Text strong style={{ fontSize: 16, display: 'block', marginBottom: 'auto', paddingBottom: 16 }}>Misc</Text>
+        </Card>
+        <Card style={{ borderRadius: 4, display: 'flex', flexDirection: 'column' }} styles={{ body: { flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' } }} />
+        <Card style={{ borderRadius: 4, display: 'flex', flexDirection: 'column' }} styles={{ body: { flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' } }} />
+      </div>
 
       </div>
     </>
