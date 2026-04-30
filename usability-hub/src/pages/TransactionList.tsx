@@ -60,32 +60,37 @@ export default function TransactionList() {
 
   const filtered = searchText ? transactions.filter((t) => Object.values(t).some((v) => String(v).toLowerCase().includes(searchText.toLowerCase()))) : transactions;
 
-  // Navigation actions
+  // Navigation actions — max depth 3 (Entity > Transaction > Entity)
   const openTransaction = (txn: Txn) => {
     const currentFrame = navStack[navStack.length - 1];
-    if (currentFrame && isEntityFrame(currentFrame)) {
+    if (currentFrame && isEntityFrame(currentFrame) && navStack.length < 3) {
       setNavStack([...navStack, { type: 'transaction', txn }]);
     } else {
-      const clientFrame: NavFrame = { type: 'client', clientId: txn.clientId, clientName: txn.remitter, txns: transactions.filter(t => t.clientId === txn.clientId) };
-      setNavStack([clientFrame, { type: 'transaction', txn }]);
+      setNavStack([{ type: 'transaction', txn }]);
     }
   };
 
   const openClient = (clientId: string, clientName: string) => {
+    const clientFrame: NavFrame = { type: 'client', clientId, clientName, txns: transactions.filter(t => t.clientId === clientId) };
     const currentFrame = navStack[navStack.length - 1];
     if (currentFrame && isEntityFrame(currentFrame)) {
-      setNavStack([...navStack.slice(0, -1), { type: 'client', clientId, clientName, txns: transactions.filter(t => t.clientId === clientId) }]);
+      setNavStack([...navStack.slice(0, -1), clientFrame]);
+    } else if (currentFrame?.type === 'transaction' && navStack.length < 3) {
+      setNavStack([...navStack, clientFrame]);
     } else {
-      setNavStack([{ type: 'client', clientId, clientName, txns: transactions.filter(t => t.clientId === clientId) }]);
+      setNavStack([clientFrame]);
     }
   };
 
   const openRemitter = (remitterName: string) => {
+    const remitterFrame: NavFrame = { type: 'remitter', remitterName, txns: transactions.filter(t => t.remitter === remitterName) };
     const currentFrame = navStack[navStack.length - 1];
     if (currentFrame && isEntityFrame(currentFrame)) {
-      setNavStack([...navStack.slice(0, -1), { type: 'remitter', remitterName, txns: transactions.filter(t => t.remitter === remitterName) }]);
+      setNavStack([...navStack.slice(0, -1), remitterFrame]);
+    } else if (currentFrame?.type === 'transaction' && navStack.length < 3) {
+      setNavStack([...navStack, remitterFrame]);
     } else {
-      setNavStack([{ type: 'remitter', remitterName, txns: transactions.filter(t => t.remitter === remitterName) }]);
+      setNavStack([remitterFrame]);
     }
   };
 
