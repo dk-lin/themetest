@@ -46,7 +46,7 @@ const siderTheme = { components: { Menu: {
 }}};
 
 export default function AppShell() {
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(true);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [scenario, setScenario] = useState(() => sessionStorage.getItem('pi_scenario') || 'happy');
   const navigate = useNavigate();
@@ -63,8 +63,7 @@ export default function AppShell() {
     { key: 'happy', label: 'Happy path' },
     { key: 'file-error', label: 'File error (BPAY)' },
     { key: 'file-missing', label: 'File missing (BPAY)' },
-    { key: 'late-file', label: 'Late file (BPAY)' },
-    { key: 'late-files', label: 'Late files (Service NSW)' },
+    { key: 'late-files', label: 'Late file (Service NSW)' },
     { key: 'exported', label: 'All exported (with errors)' },
   ];
   const openKeys = menuItems
