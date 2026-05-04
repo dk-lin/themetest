@@ -107,6 +107,25 @@ export default function StatusSummary({ defaultAlert }: { defaultAlert?: boolean
     if (f.source === 'Service NSW - Invoices' && scenario === 'late-files') {
       return { ...f, status: 'MISSING' as const, count: 0, amount: 0 };
     }
+    // Empty file scenario — Direct Debit received with 0 transactions
+    if (f.source === 'Direct Debit' && scenario === 'empty-file') {
+      return { ...f, count: 0, amount: 0 };
+    }
+    // Multiple files scenario — IVR and Web Credit Card have multiple files
+    if (scenario === 'multi-files') {
+      if (f.source === 'IVR Credit Card - Invoices') {
+        return { ...f, count: 72, amount: 437798.00, children: [
+          { key: '9-1', source: 'IVR_INV_20250320.csv', status: 'IMPORTED' as const, count: 38, amount: 218899.00 },
+          { key: '9-2', source: 'IVR_INV_20250319.csv', status: 'IMPORTED' as const, count: 34, amount: 218899.00 },
+        ]};
+      }
+      if (f.source === 'Web Credit Card - Invoices') {
+        return { ...f, count: 112, amount: 4153379.66, children: [
+          { key: '7-1', source: 'WCC_INV_20250320.csv', status: 'IMPORTED' as const, count: 54, amount: 2076689.83 },
+          { key: '7-2', source: 'WCC_INV_20250319.csv', status: 'IMPORTED' as const, count: 58, amount: 2076689.83 },
+        ]};
+      }
+    }
     if (scenario === 'exported') return f.children
       ? { ...f, status: 'EXPORTED' as const, children: f.children.map(c => ({ ...c, status: 'EXPORTED' as const })) }
       : { ...f, status: 'EXPORTED' as const };
@@ -173,7 +192,6 @@ export default function StatusSummary({ defaultAlert }: { defaultAlert?: boolean
         <Card style={{ borderRadius: 4, display: 'flex', flexDirection: 'column' }} styles={{ body: { flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' } }}>
           <Text strong style={{ fontSize: 16, display: 'block', marginBottom: 'auto', paddingBottom: 16 }}>Action Items</Text>
           <ActionItemRow label="Import" done={importedCount + exportedFileCount > 0} warning={hasErrors} />
-          <ActionItemRow label="Reconciliation" done={false} />
           <ActionItemRow label="Primary export" done={isExported} />
           <ActionItemRow label="Secondary export" done={false} />
         </Card>
@@ -199,13 +217,13 @@ export default function StatusSummary({ defaultAlert }: { defaultAlert?: boolean
           <Text strong style={{ fontSize: 16, display: 'block', marginBottom: 'auto', paddingBottom: 16 }}>Error Resolution</Text>
           <StatRow label="New errors" value={errorsTodayCount} color={errorsTodayCount > 0 ? nswTokens.status.error : undefined} />
           <StatRow label="Existing errors" value={carriedOverErrors} color={carriedOverErrors > 0 ? nswTokens.status.error : undefined} />
-          <StatRow label="Past 60 days" value={Math.floor(carriedOverErrors * 0.4)} color={nswTokens.status.warning} />
+          <StatRow label="Over 60 days" value={Math.floor(carriedOverErrors * 0.4)} color={nswTokens.status.warning} />
         </Card>
         <Card style={{ borderRadius: 4, display: 'flex', flexDirection: 'column' }} styles={{ body: { flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' } }}>
-          <Text strong style={{ fontSize: 16, display: 'block', marginBottom: 'auto', paddingBottom: 16 }}>Misc</Text>
+          <Text strong style={{ fontSize: 16, display: 'block', marginBottom: 'auto', paddingBottom: 16 }}>Awaiting Export</Text>
+          <StatRow label="Count" value={allFlat.filter(f => f.status === 'IMPORTED').reduce((s, f) => s + f.count, 0).toLocaleString()} />
+          <StatRow label="Amount" value={fmtVal(importedValue)} />
         </Card>
-        <Card style={{ borderRadius: 4, display: 'flex', flexDirection: 'column' }} styles={{ body: { flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' } }} />
-        <Card style={{ borderRadius: 4, display: 'flex', flexDirection: 'column' }} styles={{ body: { flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' } }} />
       </div>
 
       <Card style={{ borderRadius: 4 }}
