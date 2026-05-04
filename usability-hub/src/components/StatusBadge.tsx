@@ -29,6 +29,7 @@ export default function StatusBadge({ status }: { status: string }) {
       padding: '2px 8px',
       fontWeight: 600,
       fontSize: 11,
+      textTransform: 'uppercase' as const,
       margin: 0,
       ...(status === 'DUPLICATE' ? { textDecoration: 'line-through' } : {}),
     }}>

@@ -64,6 +64,8 @@ export default function AppShell() {
     { key: 'file-error', label: 'File error (BPAY)' },
     { key: 'file-missing', label: 'File missing (BPAY)' },
     { key: 'late-files', label: 'Late file (Service NSW)' },
+    { key: 'empty-file', label: 'Empty file (Direct Debit)' },
+    { key: 'multi-files', label: 'Multiple files (IVR / Web CC)' },
     { key: 'exported', label: 'All exported (with errors)' },
   ];
   const openKeys = menuItems
