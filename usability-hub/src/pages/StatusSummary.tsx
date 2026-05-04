@@ -107,22 +107,17 @@ export default function StatusSummary({ defaultAlert }: { defaultAlert?: boolean
     if (f.source === 'Service NSW - Invoices' && scenario === 'late-files') {
       return { ...f, status: 'MISSING' as const, count: 0, amount: 0 };
     }
-    // Empty file scenario — Direct Debit received with 0 transactions
-    if (f.source === 'Direct Debit' && scenario === 'empty-file') {
-      return { ...f, count: 0, amount: 0 };
+    // Empty file scenario — IVR and Web Credit Card received with 0 transactions
+    if (scenario === 'empty-file') {
+      if (f.source === 'IVR Credit Card - Invoices') return { ...f, count: 0, amount: 0 };
+      if (f.source === 'Web Credit Card - Invoices') return { ...f, count: 0, amount: 0 };
     }
-    // Multiple files scenario — IVR and Web Credit Card have multiple files
+    // Multiple files scenario — Direct Debit has multiple files
     if (scenario === 'multi-files') {
-      if (f.source === 'IVR Credit Card - Invoices') {
-        return { ...f, count: 72, amount: 437798.00, children: [
-          { key: '9-1', source: 'IVR_INV_20250320.csv', status: 'IMPORTED' as const, count: 38, amount: 218899.00 },
-          { key: '9-2', source: 'IVR_INV_20250319.csv', status: 'IMPORTED' as const, count: 34, amount: 218899.00 },
-        ]};
-      }
-      if (f.source === 'Web Credit Card - Invoices') {
-        return { ...f, count: 112, amount: 4153379.66, children: [
-          { key: '7-1', source: 'WCC_INV_20250320.csv', status: 'IMPORTED' as const, count: 54, amount: 2076689.83 },
-          { key: '7-2', source: 'WCC_INV_20250319.csv', status: 'IMPORTED' as const, count: 58, amount: 2076689.83 },
+      if (f.source === 'Direct Debit') {
+        return { ...f, count: 2468, amount: 6342075.04, children: [
+          { key: '6-1', source: 'DD_20250320.csv', status: 'IMPORTED' as const, count: 1234, amount: 3171037.52 },
+          { key: '6-2', source: 'DD_20250319.csv', status: 'IMPORTED' as const, count: 1234, amount: 3171037.52 },
         ]};
       }
     }
