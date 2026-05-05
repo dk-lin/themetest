@@ -5,7 +5,7 @@ import StatusBadge from '../components/StatusBadge';
 import ProTable from '@ant-design/pro-table';
 import type { ProColumns } from '@ant-design/pro-table';
 import { ProConfigProvider, enUSIntl } from '@ant-design/pro-provider';
-import { nswTokens } from '../theme';
+import { nswTokens, pageHeader, splitBorder } from '../theme';
 import rawData from './transactions.json';
 
 const { Text, Link } = Typography;
@@ -135,10 +135,10 @@ export default function ErrorResolution({ defaultState }: { defaultState?: 'spli
   return (
     <ProConfigProvider intl={enUSIntl}>
       <>
-        <div style={{ background: '#fff', padding: '16px 24px', borderBottom: '1px solid #f0f0f0' }}>
-          <Text type="secondary" style={{ fontSize: 14 }}>Payment integrator / Operations / </Text>
-          <Text style={{ fontSize: 14 }}>Error resolution</Text>
-          <div style={{ marginTop: 8 }}><Text strong style={{ fontSize: 20 }}>Error resolution</Text></div>
+        <div style={{ ...pageHeader }}>
+          <Text type="secondary" style={{ fontSize: nswTokens.typography.size.md }}>Payment integrator / Operations / </Text>
+          <Text style={{ fontSize: nswTokens.typography.size.md }}>Error resolution</Text>
+          <div style={{ marginTop: 8 }}><Text strong style={{ fontSize: nswTokens.typography.size.xl }}>Error resolution</Text></div>
         </div>
         <div style={{ display: 'flex', height: '100%', overflow: 'hidden' }}>
           <div style={{ flex: selected ? '0 0 33%' : '1', overflow: 'auto', padding: 16 }}>
@@ -155,8 +155,8 @@ export default function ErrorResolution({ defaultState }: { defaultState?: 'spli
           </div>
 
           {selected && (
-            <div style={{ flex: '0 0 67%', overflow: 'hidden', background: '#fff', display: 'flex', flexDirection: 'column', height: '100%', borderLeft: '1px solid #f0f0f0' }}>
-              <div style={{ padding: '16px 24px', borderBottom: '1px solid #f0f0f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
+            <div style={{ flex: '0 0 67%', overflow: 'hidden', background: nswTokens.grey.white, display: 'flex', flexDirection: 'column', height: '100%', borderLeft: splitBorder }}>
+              <div style={{ padding: `${nswTokens.spacing.md}px ${nswTokens.spacing.lg}px`, borderBottom: splitBorder, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
                 <div>
                   <Breadcrumb items={
                     panelView === 'remitter-payments'
@@ -178,7 +178,7 @@ export default function ErrorResolution({ defaultState }: { defaultState?: 'spli
               </div>
               <div style={{ flex: 1, overflow: 'auto' }}>
                 {panelView === 'remitter-payments' && selected ? (
-                  <div style={{ padding: '16px 24px' }}>
+                  <div style={{ padding: `${nswTokens.spacing.md}px ${nswTokens.spacing.lg}px` }}>
                     <Table
                       dataSource={allTxns.filter(t => t.remitter === selected.remitter)}
                       rowKey="key" size="small" pagination={false} scroll={{ x: 800 }}
@@ -219,11 +219,11 @@ export default function ErrorResolution({ defaultState }: { defaultState?: 'spli
                             if (ch === 'Credit Card') return 'SUS-4001: Credit card payment pending gateway confirmation';
                             return 'SUS-1000: Transaction could not be automatically allocated — manual review required';
                           })()}
-                          style={{ marginBottom: 16 }} />
+                          style={{ marginBottom: nswTokens.spacing.md }} />
                       )}
                       {readOnlyFields.map((f) => (
-                        <div key={f.label} style={{ display: 'flex', borderBottom: '1px solid #f0f0f0', minHeight: 44 }}>
-                          <div style={{ width: 130, flexShrink: 0, padding: '10px 0' }}><Text strong style={{ fontSize: 13 }}>{f.label}</Text></div>
+                        <div key={f.label} style={{ display: 'flex', borderBottom: splitBorder, minHeight: 44 }}>
+                          <div style={{ width: 130, flexShrink: 0, padding: '10px 0' }}><Text strong style={{ fontSize: nswTokens.typography.size.sm }}>{f.label}</Text></div>
                           <div style={{ flex: 1, padding: '10px 0', textAlign: 'right' }}>
                             {f.isRemitterLink ? (
                               <Link onClick={() => setPanelView('remitter-payments')}
@@ -237,8 +237,8 @@ export default function ErrorResolution({ defaultState }: { defaultState?: 'spli
                         </div>
                       ))}
                       {editableFields.map((f) => (
-                        <div key={f.label} style={{ display: 'flex', borderBottom: '1px solid #f0f0f0', minHeight: 44, alignItems: 'center' }}>
-                          <div style={{ width: 130, flexShrink: 0, padding: '10px 0' }}><Text strong style={{ fontSize: 13 }}>{f.label}</Text></div>
+                        <div key={f.label} style={{ display: 'flex', borderBottom: splitBorder, minHeight: 44, alignItems: 'center' }}>
+                          <div style={{ width: 130, flexShrink: 0, padding: '10px 0' }}><Text strong style={{ fontSize: nswTokens.typography.size.sm }}>{f.label}</Text></div>
                           <div style={{ flex: 1, padding: '6px 0', textAlign: 'right' }}>
                             {f.type === 'select' ? (
                               <Select value={editValues[f.key]} onChange={(v) => { setEditValues(p => ({ ...p, [f.key]: v })); setDirty(true); setSavedState('updated'); }}
@@ -271,7 +271,7 @@ export default function ErrorResolution({ defaultState }: { defaultState?: 'spli
                     <div style={{ paddingTop: 16, paddingBottom: 24 }}>
                       <Timeline items={selected.audit.slice().reverse().map((a) => ({
                         color: a.user === 'System' ? 'blue' : 'green',
-                        children: (<div><Text style={{ fontSize: 13 }}>{a.action}</Text><br /><Text type="secondary" style={{ fontSize: 12 }}>{a.time} — {a.user}</Text></div>),
+                        children: (<div><Text style={{ fontSize: nswTokens.typography.size.sm }}>{a.action}</Text><br /><Text type="secondary" style={{ fontSize: nswTokens.typography.size.xs }}>{a.time} — {a.user}</Text></div>),
                       }))} />
                     </div>
                   )},

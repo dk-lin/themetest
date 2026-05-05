@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Typography, Table, Card, Button, Input, Space, Select, message, Timeline, Alert, Modal, Upload, Tabs, DatePicker } from 'antd';
 import { ReloadOutlined, UploadOutlined, DownloadOutlined } from '@ant-design/icons';
 import StatusBadge from '../components/StatusBadge';
-import { nswTokens } from '../theme';
+import { nswTokens, pageHeader, splitBorder, formLabelBg } from '../theme';
 import type { Dayjs } from 'dayjs';
 import dayjs from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
@@ -133,19 +133,19 @@ export default function FileManagement({ defaultState }: { defaultState?: 'split
 
   return (
     <>
-      <div style={{ background: '#fff', padding: '16px 24px', borderBottom: '1px solid #f0f0f0' }}>
-        <Text type="secondary" style={{ fontSize: 14 }}>Payment integrator / Operations / </Text>
-        <Text style={{ fontSize: 14 }}>File management</Text>
+      <div style={{ ...pageHeader }}>
+        <Text type="secondary" style={{ fontSize: nswTokens.typography.size.md }}>Payment integrator / Operations / </Text>
+        <Text style={{ fontSize: nswTokens.typography.size.md }}>File management</Text>
         <div style={{ marginTop: 8, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Text strong style={{ fontSize: 20 }}>File management</Text>
+          <Text strong style={{ fontSize: nswTokens.typography.size.xl }}>File management</Text>
           <Button icon={<UploadOutlined />} onClick={() => setUploadOpen(true)}>Manual upload</Button>
         </div>
       </div>
       <div style={{ display: 'flex', height: '100%', overflow: 'hidden' }}>
         {/* Left: Table */}
         <div style={{ flex: selected ? '0 0 65%' : '1', overflow: 'auto', padding: 16 }}>
-          <Card style={{ borderRadius: 4 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 8 }}>
+          <Card style={{ borderRadius: nswTokens.borders.radius }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: nswTokens.spacing.md, flexWrap: 'wrap', gap: 8 }}>
               <Space wrap>
                 <Search placeholder="Search logs..." allowClear style={{ width: 260 }} onSearch={setSearch} onChange={(e) => !e.target.value && setSearch('')} />
                 <Select placeholder="Status" allowClear style={{ width: 180 }} onChange={(v) => setStatusFilter(v || null)} options={statuses.map(s => ({ label: s, value: s }))} />
@@ -168,10 +168,10 @@ export default function FileManagement({ defaultState }: { defaultState?: 'split
 
         {/* Right: File timeline */}
         {selected && (
-          <div style={{ flex: '0 0 35%', overflow: 'hidden', background: '#fff', display: 'flex', flexDirection: 'column', height: '100%', borderLeft: '1px solid #f0f0f0' }}>
-            <div style={{ padding: '16px 24px', borderBottom: '1px solid #f0f0f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
+          <div style={{ flex: '0 0 35%', overflow: 'hidden', background: nswTokens.grey.white, display: 'flex', flexDirection: 'column', height: '100%', borderLeft: splitBorder }}>
+            <div style={{ padding: `${nswTokens.spacing.md}px ${nswTokens.spacing.lg}px`, borderBottom: splitBorder, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
               <div>
-                <Text strong style={{ fontSize: 14, display: 'block' }}>{selected.fileName}</Text>
+                <Text strong style={{ fontSize: nswTokens.typography.size.md, display: 'block' }}>{selected.fileName}</Text>
               </div>
               <Button onClick={() => setSelected(null)}>Close</Button>
             </div>
@@ -180,9 +180,9 @@ export default function FileManagement({ defaultState }: { defaultState?: 'split
                 { key: 'details', label: 'Details', children: (
                   <div>
                     {selected.errorLog && (
-                      <Alert type="error" banner message={selected.errorLog[0]} style={{ marginBottom: 16 }} />
+                      <Alert type="error" banner message={selected.errorLog[0]} style={{ marginBottom: nswTokens.spacing.md }} />
                     )}
-                    <div style={{ marginBottom: 24 }}>
+                    <div style={{ marginBottom: nswTokens.spacing.lg }}>
                       {[
                         { label: 'File type', value: selected.fileType },
                         { label: 'Type', value: `.${selected.fileExtension}` },
@@ -191,25 +191,25 @@ export default function FileManagement({ defaultState }: { defaultState?: 'split
                         { label: 'Size', value: selected.size },
                         { label: 'Status', value: selected.status, isStatus: true },
                       ].map(f => (
-                        <div key={f.label} style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid #f0f0f0' }}>
-                          <Text type="secondary" style={{ fontSize: 13 }}>{f.label}</Text>
-                          {f.isStatus ? <StatusBadge status={f.value} /> : <Text style={{ fontSize: 13 }}>{f.value}</Text>}
+                        <div key={f.label} style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: splitBorder }}>
+                          <Text type="secondary" style={{ fontSize: nswTokens.typography.size.sm }}>{f.label}</Text>
+                          {f.isStatus ? <StatusBadge status={f.value} /> : <Text style={{ fontSize: nswTokens.typography.size.sm }}>{f.value}</Text>}
                         </div>
                       ))}
                     </div>
-                    <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 12 }}>Processing history</Text>
+                    <Text strong style={{ fontSize: nswTokens.typography.size.md, display: 'block', marginBottom: 12 }}>Processing history</Text>
                     <Timeline items={selected.timeline.map((step) => ({
                       color: timelineColor[step.status],
-                      children: (<div><Text style={{ fontSize: 13 }}>{step.label}</Text><br /><Text type="secondary" style={{ fontSize: 12 }}>{step.time}</Text></div>),
+                      children: (<div><Text style={{ fontSize: nswTokens.typography.size.sm }}>{step.label}</Text><br /><Text type="secondary" style={{ fontSize: nswTokens.typography.size.xs }}>{step.time}</Text></div>),
                     }))} />
                   </div>
                 )},
                 ...(selected.errorLog ? [{ key: 'logs', label: 'Logs', children: (
                   <div>
-                    <Alert type="error" banner message={selected.message} style={{ marginBottom: 16 }} />
-                    <div style={{ background: '#1e1e1e', borderRadius: 4, padding: 16, fontFamily: 'monospace', fontSize: 12, lineHeight: '20px', color: '#d4d4d4', overflowX: 'auto' }}>
+                    <Alert type="error" banner message={selected.message} style={{ marginBottom: nswTokens.spacing.md }} />
+                    <div style={{ background: nswTokens.grey['01'], borderRadius: nswTokens.borders.radius, padding: nswTokens.spacing.md, fontFamily: 'monospace', fontSize: nswTokens.typography.size.xs, lineHeight: '20px', color: nswTokens.grey['03'], overflowX: 'auto' }}>
                       {selected.errorLog.map((line, i) => (
-                        <div key={i} style={{ color: line.startsWith('ERROR') || line.startsWith('Raw line') ? '#f48771' : line.startsWith('Resolution') ? '#89d185' : '#d4d4d4' }}>
+                        <div key={i} style={{ color: line.startsWith('ERROR') || line.startsWith('Raw line') ? nswTokens.status.error : line.startsWith('Resolution') ? nswTokens.status.success : '#d4d4d4' }}>
                           {line}
                         </div>
                       ))}

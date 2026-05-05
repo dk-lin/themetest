@@ -1,5 +1,5 @@
 import { Typography, Table, Card } from 'antd';
-import { nswTokens } from '../theme';
+import { nswTokens, pageHeader, splitBorder } from '../theme';
 
 const { Text } = Typography;
 const fmtAud = (v: number) => '$' + v.toLocaleString('en-AU', { minimumFractionDigits: 2 });
@@ -52,10 +52,10 @@ const columns = [
 export default function ExportReconciliation() {
   return (
     <>
-      <div style={{ background: '#fff', padding: '16px 24px', borderBottom: '1px solid #f0f0f0' }}>
-        <Text type="secondary" style={{ fontSize: 14 }}>Payment integrator / Reconciliation / </Text>
-        <Text style={{ fontSize: 14 }}>Export reconciliation</Text>
-        <div style={{ marginTop: 8 }}><Text strong style={{ fontSize: 20 }}>Export reconciliation</Text></div>
+      <div style={pageHeader}>
+        <Text type="secondary" style={{ fontSize: nswTokens.typography.size.sm }}>Payment integrator / Reconciliation / </Text>
+        <Text style={{ fontSize: nswTokens.typography.size.sm }}>Export reconciliation</Text>
+        <div style={{ marginTop: 8 }}><Text strong style={{ fontSize: nswTokens.typography.size.xl }}>Export reconciliation</Text></div>
       </div>
       <div style={{ padding: 24 }}>
         <Card style={{ borderRadius: 4 }}>
@@ -63,7 +63,7 @@ export default function ExportReconciliation() {
           <Table dataSource={payments} columns={columns} rowKey="key" pagination={false} size="small" bordered
             summary={() => (
               <Table.Summary fixed>
-                <Table.Summary.Row style={{ background: '#F2F2F2' }}>
+                <Table.Summary.Row style={{ background: nswTokens.grey.offWhite }}>
                   <Table.Summary.Cell index={0} align="right"><Text strong>Sub Total</Text></Table.Summary.Cell>
                   <Table.Summary.Cell index={1} align="right"><Text strong>{fmtAud(paymentSubTotal.eps)}</Text></Table.Summary.Cell>
                   <Table.Summary.Cell index={2} align="right"><Text strong>{fmtAud(paymentSubTotal.recoups)}</Text></Table.Summary.Cell>
@@ -74,19 +74,19 @@ export default function ExportReconciliation() {
           />
 
           {/* Voids section */}
-          <div style={{ background: '#F2F2F2', padding: '8px 16px', marginTop: 0, borderLeft: '1px solid #f0f0f0', borderRight: '1px solid #f0f0f0' }}>
+          <div style={{ background: nswTokens.grey.offWhite, padding: `${nswTokens.spacing.sm}px ${nswTokens.spacing.md}px`, marginTop: 0, borderLeft: splitBorder, borderRight: splitBorder }}>
             <Text strong>Voids</Text>
           </div>
           <Table dataSource={voids} columns={columns} rowKey="key" pagination={false} size="small" bordered showHeader={false}
             summary={() => (
               <Table.Summary fixed>
-                <Table.Summary.Row style={{ background: '#F2F2F2' }}>
+                <Table.Summary.Row style={{ background: nswTokens.grey.offWhite }}>
                   <Table.Summary.Cell index={0} align="right"><Text strong>Sub Total</Text></Table.Summary.Cell>
                   <Table.Summary.Cell index={1} align="right"><Text strong>{fmtAud(voidSubTotal.eps)}</Text></Table.Summary.Cell>
                   <Table.Summary.Cell index={2} align="right"><Text strong>{fmtAud(voidSubTotal.recoups)}</Text></Table.Summary.Cell>
                   <Table.Summary.Cell index={3} />
                 </Table.Summary.Row>
-                <Table.Summary.Row style={{ background: '#e8e8e8' }}>
+                <Table.Summary.Row style={{ background: nswTokens.grey['04'] }}>
                   <Table.Summary.Cell index={0} align="right"><Text strong>Total</Text></Table.Summary.Cell>
                   <Table.Summary.Cell index={1} align="right"><Text strong>{fmtAud(grandTotal.eps)}</Text></Table.Summary.Cell>
                   <Table.Summary.Cell index={2} align="right"><Text strong>{fmtAud(grandTotal.recoups)}</Text></Table.Summary.Cell>
