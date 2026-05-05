@@ -1,4 +1,5 @@
 import { Typography, Table, Card, Tag, Tabs } from 'antd';
+import { nswTokens, pageHeader } from '../theme';
 
 const { Text } = Typography;
 
@@ -71,10 +72,10 @@ const cardDefs: DefRow[] = [
 export default function DataFields() {
   return (
     <>
-      <div style={{ background: '#fff', padding: '16px 24px', borderBottom: '1px solid #f0f0f0' }}>
-        <Text type="secondary" style={{ fontSize: 14 }}>Payment integrator / System / </Text>
-        <Text style={{ fontSize: 14 }}>Data fields</Text>
-        <div style={{ marginTop: 8 }}><Text strong style={{ fontSize: 20 }}>Data fields reference</Text></div>
+      <div style={pageHeader}>
+        <Text type="secondary" style={{ fontSize: nswTokens.typography.size.sm }}>Payment integrator / System / </Text>
+        <Text style={{ fontSize: nswTokens.typography.size.sm }}>Data fields</Text>
+        <div style={{ marginTop: 8 }}><Text strong style={{ fontSize: nswTokens.typography.size.xl }}>Data fields reference</Text></div>
       </div>
       <div style={{ padding: 24 }}>
         <Card style={{ borderRadius: 4 }}>

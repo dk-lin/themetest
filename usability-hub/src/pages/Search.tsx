@@ -1,8 +1,11 @@
 import { useState, useRef } from 'react';
-import { Typography, Card, Input, Button, DatePicker, Table, Tag, Form, message, Breadcrumb, Descriptions, Timeline, List } from 'antd';
+import { Typography, Card, Input, Button, DatePicker, Table, Form, message, Breadcrumb, Descriptions, Timeline, List } from 'antd';
 import { SearchOutlined, DownloadOutlined, ArrowLeftOutlined, ClockCircleOutlined } from '@ant-design/icons';
 import StatusBadge from '../components/StatusBadge';
-import { nswTokens } from '../theme';
+import ProTable from '@ant-design/pro-table';
+import type { ProColumns } from '@ant-design/pro-table';
+import { ProConfigProvider, enUSIntl } from '@ant-design/pro-provider';
+import { nswTokens, pageHeader } from '../theme';
 import rawData from './transactions.json';
 
 const { Text, Link } = Typography;
@@ -156,27 +159,26 @@ export default function Search() {
   const goToResults = () => setNavStack([]);
   const goToStackLevel = (index: number) => setNavStack(navStack.slice(0, index + 1));
 
-  const resultColumns = [
-    { title: 'Channel', dataIndex: 'paymentMethod', width: 120, sorter: (a: Txn, b: Txn) => a.paymentMethod.localeCompare(b.paymentMethod),
-      render: (v: string) => <Tag style={{ margin: 0 }}>{v}</Tag> },
-    { title: 'Transaction', dataIndex: 'sourceReceiptId', width: 130, sorter: (a: Txn, b: Txn) => a.sourceReceiptId.localeCompare(b.sourceReceiptId),
-      render: (_: string, r: Txn) => <Link onClick={() => openTransaction(r)}>{r.sourceReceiptId}</Link> },
-    { title: 'Trace / Bank Ref', dataIndex: 'trace', width: 110 },
-    { title: 'Date', dataIndex: 'receiptDate', width: 100, sorter: (a: Txn, b: Txn) => a.receiptDate.localeCompare(b.receiptDate), defaultSortOrder: 'descend' as const },
-    { title: 'Client', dataIndex: 'clientId', width: 100,
-      render: (_: string, r: Txn) => <Link onClick={() => openClient(r.clientId, r.remitter)}>{r.clientId}</Link> },
+  const resultColumns: ProColumns<Txn>[] = [
+    { title: 'Channel', dataIndex: 'paymentMethod', width: 110, filters: [...new Set(allTxns.map(t => t.paymentMethod))].map(v => ({ text: v, value: v })), onFilter: (v, r) => r.paymentMethod === v },
+    { title: 'Transaction', dataIndex: 'sourceReceiptId', width: 120,
+      render: (_, r) => <Link onClick={() => openTransaction(r)}>{r.sourceReceiptId}</Link> },
+    { title: 'Trace / Bank Ref', dataIndex: 'trace', width: 105 },
+    { title: 'Date', dataIndex: 'receiptDate', width: 100, sorter: true, defaultSortOrder: 'descend' },
+    { title: 'Client', dataIndex: 'clientId', width: 70,
+      render: (_, r) => <Link onClick={() => openClient(r.clientId, r.remitter)}>{r.clientId}</Link> },
     { title: 'Remitter', dataIndex: 'remitter', width: 180, ellipsis: true,
-      render: (v: string) => <Link onClick={() => openRemitter(v)}>{v}</Link> },
-    { title: 'Revenue Type', dataIndex: 'revenueType', width: 120 },
-    { title: 'Period', dataIndex: 'returnPeriod', width: 90 },
-    { title: 'Status', dataIndex: 'status', width: 140, render: (v: string) => <StatusBadge status={v} /> },
-    { title: 'Amount', dataIndex: 'amount', align: 'right' as const, width: 130, fixed: 'right' as const,
-      sorter: (a: Txn, b: Txn) => a.amount - b.amount,
-      render: (v: number) => <Link onClick={() => openAmount(v)}>{fmtAud(v)}</Link> },
+      render: (_, r) => <Link onClick={() => openRemitter(r.remitter)}>{r.remitter}</Link> },
+    { title: 'Revenue Type', dataIndex: 'revenueType', width: 160, ellipsis: true, filters: revTypes.filter(Boolean).map(v => ({ text: v, value: v })), onFilter: (v, r) => r.revenueType === v },
+    { title: 'Period', dataIndex: 'returnPeriod', width: 80, filters: retPeriods.filter(Boolean).map(v => ({ text: v, value: v })), onFilter: (v, r) => r.returnPeriod === v },
+    { title: 'Status', dataIndex: 'status', width: 130, filters: statusOpts.map(s => ({ text: s, value: s })), onFilter: (v, r) => r.status === v,
+      render: (_, r) => <StatusBadge status={r.status} /> },
+    { title: 'Amount', dataIndex: 'amount', sorter: (a, b) => a.amount - b.amount, width: 140, align: 'right', fixed: 'right' as const,
+      render: (_, r) => <Link onClick={() => openAmount(r.amount)}>{fmtAud(r.amount)}</Link> },
   ];
 
   const childListColumns = [
-    { title: 'Channel', dataIndex: 'paymentMethod', width: 120, render: (v: string) => <Tag style={{ margin: 0 }}>{v}</Tag> },
+    { title: 'Channel', dataIndex: 'paymentMethod', width: 120, render: (v: string) => v },
     { title: 'Transaction', dataIndex: 'sourceReceiptId', width: 130,
       render: (_: string, r: Txn) => <Link onClick={() => openTransaction(r)}>{r.sourceReceiptId}</Link> },
     { title: 'Trace / Bank Ref', dataIndex: 'trace', width: 110 },
@@ -191,7 +193,7 @@ export default function Search() {
 
   /* ── Search form (always visible) ── */
   const searchCard = (
-    <Card style={{ borderRadius: 4, marginBottom: 24 }}>
+    <Card style={{ borderRadius: nswTokens.borders.radius, marginBottom: nswTokens.spacing.lg }}>
       <Form layout="inline" onFinish={onSearch} style={{ flexWrap: 'wrap', gap: 8 }}>
         <Form.Item name="client" style={{ marginBottom: 8 }}>
           <Input placeholder="Client" allowClear style={{ width: 200 }} />
@@ -239,20 +241,20 @@ export default function Search() {
   /* ── Single render path ── */
   return (
     <>
-      <div style={{ background: '#fff', padding: '16px 24px', borderBottom: '1px solid #f0f0f0', minHeight: 85 }}>
+      <div style={{ ...pageHeader }}>
         {inDrillDown ? (
           <>
             <Breadcrumb items={breadcrumbItems} />
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 8 }}>
               <Button type="text" icon={<ArrowLeftOutlined />} onClick={goBack} />
-              <Text strong style={{ fontSize: 20 }}>{pageTitle}</Text>
+              <Text strong style={{ fontSize: nswTokens.typography.size.xl }}>{pageTitle}</Text>
             </div>
           </>
         ) : (
           <>
-            <Text type="secondary" style={{ fontSize: 14 }}>Payment integrator / </Text>
-            <Text style={{ fontSize: 14 }}>Search</Text>
-            <div style={{ marginTop: 12 }}><Text strong style={{ fontSize: 20 }}>Search</Text></div>
+            <Text type="secondary" style={{ fontSize: nswTokens.typography.size.sm }}>Payment integrator / </Text>
+            <Text style={{ fontSize: nswTokens.typography.size.sm }}>Search</Text>
+            <div style={{ marginTop: 8 }}><Text strong style={{ fontSize: nswTokens.typography.size.xl }}>Search</Text></div>
           </>
         )}
       </div>
@@ -263,10 +265,10 @@ export default function Search() {
           currentFrame.type === 'transaction' ? (
             <TransactionDetail txn={currentFrame.txn} onRemitterClick={openRemitter} onAccountClick={openAccount} onAmountClick={openAmount} onClientClick={openClient} />
           ) : (
-            <Card style={{ borderRadius: 4 }}
+            <Card style={{ borderRadius: nswTokens.borders.radius }}
               variant="borderless"
               styles={{ header: { borderBottom: 'none', paddingBottom: 0 } }}
-              title={<Text strong style={{ fontSize: 14 }}>
+              title={<Text strong style={{ fontSize: nswTokens.typography.size.md }}>
                 {currentFrame.type === 'client' && `Transaction history for client ${currentFrame.clientId}`}
                 {currentFrame.type === 'remitter' && `All transactions from remitter: ${currentFrame.remitterName}`}
                 {currentFrame.type === 'account' && `Previous payments for account: ${currentFrame.account}`}
@@ -277,35 +279,37 @@ export default function Search() {
             </Card>
           )
         ) : results !== null ? (
-          <Card style={{ borderRadius: 4 }}
-            variant="borderless"
-            styles={{ header: { borderBottom: 'none', paddingBottom: 0 } }}
-            title={<Text strong style={{ fontSize: 14 }}>{results.length} result{results.length !== 1 ? 's' : ''} found</Text>}
-            extra={<Button icon={<DownloadOutlined />} size="small" onClick={handleExport}>Export</Button>}
-          >
-            <Table
+          <ProConfigProvider intl={enUSIntl}>
+            <ProTable<Txn>
               dataSource={results}
               columns={resultColumns}
               rowKey="key"
-              size="small"
-              pagination={{ defaultPageSize: 20, showSizeChanger: true }}
+              search={false}
+              dateFormatter="string"
+              headerTitle={`${results.length} result${results.length !== 1 ? 's' : ''} found`}
+              options={{ reload: false, density: true, setting: true, fullScreen: true }}
+              defaultSize="small"
               scroll={{ x: 1400 }}
+              pagination={{ defaultPageSize: 20, showSizeChanger: true, showQuickJumper: true }}
               locale={{ emptyText: 'No transactions match your search criteria.' }}
+              toolBarRender={() => [
+                <Button key="export" icon={<DownloadOutlined />} size="small" onClick={handleExport}>Export</Button>,
+              ]}
             />
-          </Card>
+          </ProConfigProvider>
         ) : recentlyViewed.length > 0 ? (
-          <Card style={{ borderRadius: 4 }}
+          <Card style={{ borderRadius: nswTokens.borders.radius }}
             variant="borderless"
             styles={{ header: { borderBottom: 'none', paddingBottom: 0 } }}
-            title={<Text strong style={{ fontSize: 14 }}>Recently viewed</Text>}
+            title={<Text strong style={{ fontSize: nswTokens.typography.size.md }}>Recently viewed</Text>}
           >
             <List
               size="small"
               dataSource={recentlyViewed}
               renderItem={(item) => (
                 <List.Item style={{ cursor: 'pointer', padding: '8px 0' }} onClick={item.onClick}>
-                  <ClockCircleOutlined style={{ color: '#8C8C8C', marginRight: 8 }} />
-                  <Text type="secondary" style={{ marginRight: 8, fontSize: 12 }}>{item.type}</Text>
+                  <ClockCircleOutlined style={{ color: nswTokens.grey['02'], marginRight: 8 }} />
+                  <Text type="secondary" style={{ marginRight: 8, fontSize: nswTokens.typography.size.xs }}>{item.type}</Text>
                   <Link>{item.label}</Link>
                 </List.Item>
               )}
@@ -327,8 +331,8 @@ function TransactionDetail({ txn, onRemitterClick, onAccountClick, onAmountClick
   onClientClick: (clientId: string, clientName: string) => void;
 }) {
   return (
-    <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap' }}>
-      <Card style={{ borderRadius: 4, flex: '1 1 500px' }} title={<Text strong>Transaction Details</Text>}>
+    <div style={{ display: 'flex', gap: nswTokens.spacing.lg, flexWrap: 'wrap' }}>
+      <Card style={{ borderRadius: nswTokens.borders.radius, flex: '1 1 500px' }} title={<Text strong>Transaction Details</Text>}>
         <Descriptions column={2} size="small" bordered>
           <Descriptions.Item label="Transaction ID">{txn.sourceReceiptId}</Descriptions.Item>
           <Descriptions.Item label="Trace / Bank Ref">{txn.trace}</Descriptions.Item>
@@ -356,11 +360,11 @@ function TransactionDetail({ txn, onRemitterClick, onAccountClick, onAmountClick
           <Descriptions.Item label="Details">{txn.sourceDetails}</Descriptions.Item>
         </Descriptions>
       </Card>
-      <Card style={{ borderRadius: 4, flex: '0 0 280px' }} title={<Text strong>Processing History</Text>}>
+      <Card style={{ borderRadius: nswTokens.borders.radius, flex: '0 0 280px' }} title={<Text strong>Processing History</Text>}>
         <Timeline items={[
-          { color: 'green', children: <><Text strong style={{ fontSize: 12 }}>Received</Text><br /><Text type="secondary" style={{ fontSize: 12 }}>{toDtg(new Date().toISOString())}</Text></> },
-          { color: 'green', children: <><Text strong style={{ fontSize: 12 }}>Imported</Text><br /><Text type="secondary" style={{ fontSize: 12 }}>{toDtg(new Date().toISOString())}</Text></> },
-          { color: txn.status === 'Exported' ? 'green' : 'gray', children: <><Text strong style={{ fontSize: 12 }}>Exported</Text><br /><Text type="secondary" style={{ fontSize: 12 }}>{txn.status === 'Exported' ? toDtg(new Date().toISOString()) : 'Pending'}</Text></> },
+          { color: 'green', children: <><Text strong style={{ fontSize: nswTokens.typography.size.xs }}>Received</Text><br /><Text type="secondary" style={{ fontSize: nswTokens.typography.size.xs }}>{toDtg(new Date().toISOString())}</Text></> },
+          { color: 'green', children: <><Text strong style={{ fontSize: nswTokens.typography.size.xs }}>Imported</Text><br /><Text type="secondary" style={{ fontSize: nswTokens.typography.size.xs }}>{toDtg(new Date().toISOString())}</Text></> },
+          { color: txn.status === 'Exported' ? 'green' : 'gray', children: <><Text strong style={{ fontSize: nswTokens.typography.size.xs }}>Exported</Text><br /><Text type="secondary" style={{ fontSize: nswTokens.typography.size.xs }}>{txn.status === 'Exported' ? toDtg(new Date().toISOString()) : 'Pending'}</Text></> },
         ]} />
       </Card>
     </div>

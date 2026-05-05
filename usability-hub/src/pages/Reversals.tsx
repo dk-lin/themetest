@@ -5,7 +5,7 @@ import StatusBadge from '../components/StatusBadge';
 import ProTable from '@ant-design/pro-table';
 import type { ProColumns } from '@ant-design/pro-table';
 import { ProConfigProvider, enUSIntl } from '@ant-design/pro-provider';
-import { nswTokens } from '../theme';
+import { nswTokens, pageHeader } from '../theme';
 import rawData from './transactions.json';
 
 const { Text, Link } = Typography;
@@ -58,11 +58,11 @@ export default function Reversals() {
   return (
     <ProConfigProvider intl={enUSIntl}>
       <>
-        <div style={{ background: '#fff', padding: '16px 24px', borderBottom: '1px solid #f0f0f0' }}>
-          <Text type="secondary" style={{ fontSize: 14 }}>Payment integrator / Reports / </Text>
-          <Text style={{ fontSize: 14 }}>Reversals</Text>
+        <div style={pageHeader}>
+          <Text type="secondary" style={{ fontSize: nswTokens.typography.size.sm }}>Payment integrator / Reports / </Text>
+          <Text style={{ fontSize: nswTokens.typography.size.sm }}>Reversals</Text>
           <div style={{ marginTop: 8 }}>
-            <Text strong style={{ fontSize: 20 }}>Reversals</Text>
+            <Text strong style={{ fontSize: nswTokens.typography.size.xl }}>Reversals</Text>
             <Badge count={reversals.length} style={{ backgroundColor: nswTokens.status.error, marginLeft: 12 }} overflowCount={9999} />
           </div>
         </div>

@@ -2,6 +2,7 @@ import { Typography, Card, DatePicker } from 'antd';
 import ProTable from '@ant-design/pro-table';
 import type { ProColumns } from '@ant-design/pro-table';
 import { ProConfigProvider, enUSIntl } from '@ant-design/pro-provider';
+import { nswTokens, pageHeader } from '../theme';
 
 const { Text } = Typography;
 
@@ -22,19 +23,19 @@ const fmtAud = (v: number) => '$' + v.toLocaleString('en-AU', { minimumFractionD
 const columns: ProColumns<ChannelRow>[] = [
   { title: 'Payment channel', dataIndex: 'channel', width: 200 },
   { title: 'Total count', dataIndex: 'totalCount', align: 'right', width: 130, render: (_, r) => r.totalCount.toLocaleString(), sorter: (a, b) => a.totalCount - b.totalCount },
-  { title: 'Total value ($)', dataIndex: 'totalValue', align: 'right', width: 180, render: (_, r) => fmtAud(r.totalValue), sorter: (a, b) => a.totalValue - b.totalValue },
+  { title: 'Total value', dataIndex: 'totalValue', align: 'right', width: 180, render: (_, r) => fmtAud(r.totalValue), sorter: (a, b) => a.totalValue - b.totalValue },
   { title: 'Error count', dataIndex: 'errorCount', align: 'right', width: 130, render: (_, r) => r.errorCount.toLocaleString(), sorter: (a, b) => a.errorCount - b.errorCount },
-  { title: 'Error value ($)', dataIndex: 'errorValue', align: 'right', width: 180, render: (_, r) => fmtAud(r.errorValue), sorter: (a, b) => a.errorValue - b.errorValue },
+  { title: 'Error value', dataIndex: 'errorValue', align: 'right', width: 180, render: (_, r) => fmtAud(r.errorValue), sorter: (a, b) => a.errorValue - b.errorValue },
 ];
 
 export default function PaymentChannels() {
   return (
     <ProConfigProvider intl={enUSIntl}>
       <>
-        <div style={{ background: '#fff', padding: '16px 24px', borderBottom: '1px solid #f0f0f0' }}>
-          <Text type="secondary" style={{ fontSize: 14 }}>Payment integrator / Reports / </Text>
-          <Text style={{ fontSize: 14 }}>Payment channels</Text>
-          <div style={{ marginTop: 8 }}><Text strong style={{ fontSize: 20 }}>Payment channels</Text></div>
+        <div style={pageHeader}>
+          <Text type="secondary" style={{ fontSize: nswTokens.typography.size.sm }}>Payment integrator / Reports / </Text>
+          <Text style={{ fontSize: nswTokens.typography.size.sm }}>Payment channels</Text>
+          <div style={{ marginTop: 8 }}><Text strong style={{ fontSize: nswTokens.typography.size.xl }}>Payment channels</Text></div>
         </div>
         <div style={{ padding: 16 }}>
           <ProTable<ChannelRow>

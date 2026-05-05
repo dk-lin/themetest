@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { Typography, Button, Tag, Card, Table, Breadcrumb, Descriptions, Timeline } from 'antd';
+import { Typography, Button, Card, Table, Breadcrumb, Descriptions, Timeline } from 'antd';
 import { ArrowLeftOutlined, DownloadOutlined } from '@ant-design/icons';
 import StatusBadge from '../components/StatusBadge';
 import ProTable from '@ant-design/pro-table';
 import type { ProColumns } from '@ant-design/pro-table';
 import { ProConfigProvider, enUSIntl } from '@ant-design/pro-provider';
-import { nswTokens } from '../theme';
+import { nswTokens, pageHeader, splitBorder } from '../theme';
 import rawData from './transactions.json';
 
 const { Text, Link } = Typography;
@@ -107,7 +107,7 @@ export default function TransactionList() {
   const goToStackLevel = (index: number) => setNavStack(navStack.slice(0, index + 1));
 
   const childListColumns = [
-    { title: 'Channel', dataIndex: 'paymentMethod', width: 120, render: (v: string) => <Tag style={{ margin: 0 }}>{v}</Tag> },
+    { title: 'Channel', dataIndex: 'paymentMethod', width: 120, render: (v: string) => v },
     { title: 'Transaction', dataIndex: 'sourceReceiptId', width: 130,
       render: (_: string, r: Txn) => <Link onClick={() => openTransaction(r)}>{r.sourceReceiptId}</Link> },
     { title: 'Trace', dataIndex: 'trace', width: 100 },
@@ -145,21 +145,21 @@ export default function TransactionList() {
 
     return (
       <>
-        <div style={{ background: '#fff', padding: '16px 24px', borderBottom: '1px solid #f0f0f0' }}>
+        <div style={{ ...pageHeader }}>
           <Breadcrumb items={breadcrumbItems} />
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 8 }}>
             <Button type="text" icon={<ArrowLeftOutlined />} onClick={goBack} />
-            <Text strong style={{ fontSize: 20 }}>{pageTitle}</Text>
+            <Text strong style={{ fontSize: nswTokens.typography.size.xl }}>{pageTitle}</Text>
           </div>
         </div>
         <div style={{ padding: 24 }}>
           {currentFrame.type === 'transaction' ? (
             <TransactionDetail txn={currentFrame.txn} onRemitterClick={openRemitter} onAccountClick={openAccount} onAmountClick={openAmount} onClientClick={openClient} />
           ) : (
-            <Card style={{ borderRadius: 4 }}
+            <Card style={{ borderRadius: nswTokens.borders.radius }}
               variant="borderless"
               styles={{ header: { borderBottom: 'none', paddingBottom: 0 } }}
-              title={<Text strong style={{ fontSize: 14 }}>
+              title={<Text strong style={{ fontSize: nswTokens.typography.size.md }}>
                 {currentFrame.type === 'client' && `Transaction history for client ${currentFrame.clientId}`}
                 {currentFrame.type === 'remitter' && `All transactions from remitter: ${currentFrame.remitterName}`}
                 {currentFrame.type === 'account' && `Previous payments for account: ${currentFrame.account}`}
@@ -176,23 +176,23 @@ export default function TransactionList() {
 
   /* ── Main table columns ── */
   const columns: ProColumns<Txn>[] = [
-    { title: 'Channel', dataIndex: 'paymentMethod', width: 130, filters: uv('paymentMethod'), onFilter: (v, r) => r.paymentMethod === v,
-      render: (_, r) => <Tag style={{ margin: 0 }}>{r.paymentMethod}</Tag> },
-    { title: 'Transaction', dataIndex: 'sourceReceiptId', width: 130, sorter: true,
+    { title: 'Channel', dataIndex: 'paymentMethod', width: 110, filters: uv('paymentMethod'), onFilter: (v, r) => r.paymentMethod === v,
+      render: (_, r) => r.paymentMethod },
+    { title: 'Transaction', dataIndex: 'sourceReceiptId', width: 120,
       render: (_, r) => <Link onClick={() => openTransaction(r)}>{r.sourceReceiptId}</Link> },
     { title: 'Trace', dataIndex: 'trace', width: 100 },
     { title: 'Date', dataIndex: 'receiptDate', sorter: true, width: 100, defaultSortOrder: 'descend' },
-    { title: 'Client', dataIndex: 'clientId', width: 100,
+    { title: 'Client', dataIndex: 'clientId', width: 70,
       render: (_, r) => <Link onClick={() => openClient(r.clientId, r.remitter)}>{r.clientId}</Link> },
-    { title: 'Remitter', dataIndex: 'remitter', width: 180, sorter: true, ellipsis: true,
+    { title: 'Remitter', dataIndex: 'remitter', width: 180, ellipsis: true,
       render: (_, r) => <Link onClick={() => openRemitter(r.remitter)}>{r.remitter}</Link> },
     { title: 'Type', dataIndex: 'transactionType', width: 100,
-      render: (_, r) => <Tag style={{ margin: 0 }}>{r.transactionType}</Tag> },
-    { title: 'Revenue Type', dataIndex: 'revenueType', width: 120, filters: revTypes.filter(Boolean).map(r => ({ text: r, value: r })), onFilter: (v, r) => r.revenueType === v },
-    { title: 'Period', dataIndex: 'returnPeriod', width: 90 },
-    { title: 'Status', dataIndex: 'status', width: 140, filters: statusOpts.map(s => ({ text: s, value: s })), onFilter: (v, r) => r.status === v,
+      render: (_, r) => r.transactionType },
+    { title: 'Revenue Type', dataIndex: 'revenueType', width: 160, ellipsis: true, filters: revTypes.filter(Boolean).map(r => ({ text: r, value: r })), onFilter: (v, r) => r.revenueType === v },
+    { title: 'Period', dataIndex: 'returnPeriod', width: 80, filters: retPeriods.filter(Boolean).map(r => ({ text: r, value: r })), onFilter: (v, r) => r.returnPeriod === v },
+    { title: 'Status', dataIndex: 'status', width: 130, filters: statusOpts.map(s => ({ text: s, value: s })), onFilter: (v, r) => r.status === v,
       render: (_, r) => <StatusBadge status={r.status} /> },
-    { title: 'Amount', dataIndex: 'amount', sorter: (a, b) => a.amount - b.amount, width: 130, align: 'right', fixed: 'right' as const,
+    { title: 'Amount', dataIndex: 'amount', sorter: (a, b) => a.amount - b.amount, width: 140, align: 'right', fixed: 'right' as const,
       render: (_, r) => fmtAud(r.amount) },
   ];
 
@@ -200,10 +200,10 @@ export default function TransactionList() {
   return (
     <ProConfigProvider intl={enUSIntl}>
       <>
-        <div style={{ background: '#fff', padding: '16px 24px', borderBottom: '1px solid #f0f0f0' }}>
-          <Text type="secondary" style={{ fontSize: 14 }}>Payment integrator / Reports / </Text>
-          <Text style={{ fontSize: 14 }}>Transactions</Text>
-          <div style={{ marginTop: 8 }}><Text strong style={{ fontSize: 20 }}>Transactions</Text></div>
+        <div style={{ ...pageHeader }}>
+          <Text type="secondary" style={{ fontSize: nswTokens.typography.size.sm }}>Payment integrator / Reports / </Text>
+          <Text style={{ fontSize: nswTokens.typography.size.sm }}>Transactions</Text>
+          <div style={{ marginTop: 8 }}><Text strong style={{ fontSize: nswTokens.typography.size.xl }}>Transactions</Text></div>
         </div>
         <div style={{ padding: 16 }}>
           <ProTable<Txn>
@@ -239,8 +239,8 @@ function TransactionDetail({ txn, onRemitterClick, onAccountClick, onAmountClick
   onClientClick: (clientId: string, clientName: string) => void;
 }) {
   return (
-    <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap' }}>
-      <Card style={{ borderRadius: 4, flex: '1 1 500px' }} title={<Text strong>Transaction Details</Text>}>
+    <div style={{ display: 'flex', gap: nswTokens.spacing.lg, flexWrap: 'wrap' }}>
+      <Card style={{ borderRadius: nswTokens.borders.radius, flex: '1 1 500px' }} title={<Text strong>Transaction Details</Text>}>
         <Descriptions column={2} size="small" bordered>
           <Descriptions.Item label="Transaction ID">{txn.sourceReceiptId}</Descriptions.Item>
           <Descriptions.Item label="Trace">{txn.trace}</Descriptions.Item>
@@ -270,11 +270,11 @@ function TransactionDetail({ txn, onRemitterClick, onAccountClick, onAmountClick
           <Descriptions.Item label="Details">{txn.sourceDetails}</Descriptions.Item>
         </Descriptions>
       </Card>
-      <Card style={{ borderRadius: 4, flex: '0 0 280px' }} title={<Text strong>Processing History</Text>}>
+      <Card style={{ borderRadius: nswTokens.borders.radius, flex: '0 0 280px' }} title={<Text strong>Processing History</Text>}>
         <Timeline items={[
-          { color: 'green', children: <><Text strong style={{ fontSize: 12 }}>Received</Text><br /><Text type="secondary" style={{ fontSize: 12 }}>{toDtg(txn.importDate)}</Text></> },
-          { color: 'green', children: <><Text strong style={{ fontSize: 12 }}>Imported</Text><br /><Text type="secondary" style={{ fontSize: 12 }}>{toDtg(txn.importDate)}</Text></> },
-          { color: txn.status === 'Exported' ? 'green' : 'gray', children: <><Text strong style={{ fontSize: 12 }}>Exported</Text><br /><Text type="secondary" style={{ fontSize: 12 }}>{txn.status === 'Exported' ? toDtg(txn.importDate) : 'Pending'}</Text></> },
+          { color: 'green', children: <><Text strong style={{ fontSize: nswTokens.typography.size.xs }}>Received</Text><br /><Text type="secondary" style={{ fontSize: nswTokens.typography.size.xs }}>{toDtg(txn.importDate)}</Text></> },
+          { color: 'green', children: <><Text strong style={{ fontSize: nswTokens.typography.size.xs }}>Imported</Text><br /><Text type="secondary" style={{ fontSize: nswTokens.typography.size.xs }}>{toDtg(txn.importDate)}</Text></> },
+          { color: txn.status === 'Exported' ? 'green' : 'gray', children: <><Text strong style={{ fontSize: nswTokens.typography.size.xs }}>Exported</Text><br /><Text type="secondary" style={{ fontSize: nswTokens.typography.size.xs }}>{txn.status === 'Exported' ? toDtg(txn.importDate) : 'Pending'}</Text></> },
         ]} />
       </Card>
     </div>
