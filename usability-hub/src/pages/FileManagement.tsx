@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Typography, Table, Card, Button, Input, Space, Select, message, Timeline, Alert, Modal, Upload, Tabs, DatePicker } from 'antd';
 import { ReloadOutlined, UploadOutlined, DownloadOutlined } from '@ant-design/icons';
 import StatusBadge from '../components/StatusBadge';
-import { nswTokens, pageHeader, splitBorder, formLabelBg } from '../theme';
+import PageHeader from '../components/PageHeader';
+import { nswTokens, splitBorder } from '../theme';
 import type { Dayjs } from 'dayjs';
 import dayjs from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
@@ -22,30 +23,30 @@ function buildTimeline(status: string, timestamp: string, msg: string): Timeline
     { time: timestamp, label: 'File received from source', status: 'success' },
     { time: timestamp, label: 'File validation passed', status: 'success' },
   ];
-  if (status === 'PARSE_ERROR' || status === 'VALIDATION_ERROR' || status === 'STORAGE_ERROR') {
+  if (status === 'Parse error' || status === 'Validation error' || status === 'Storage error') {
     steps[1] = { time: timestamp, label: 'File validation failed', status: 'error' };
     steps.push({ time: timestamp, label: msg, status: 'error' });
-  } else if (status === 'PROCESSING') {
+  } else if (status === 'Processing') {
     steps.push({ time: timestamp, label: 'Parsing records...', status: 'processing' });
-  } else if (status === 'COMPLETED') {
+  } else if (status === 'Completed') {
     steps.push({ time: timestamp, label: 'Records parsed and validated', status: 'success' });
     steps.push({ time: timestamp, label: msg, status: 'success' });
     steps.push({ time: timestamp, label: 'Transactions created in EPS', status: 'success' });
-  } else if (status === 'PENDING') {
+  } else if (status === 'Pending') {
     steps.push({ time: timestamp, label: 'Awaiting processing', status: 'default' });
-  } else if (status === 'DUPLICATE') {
+  } else if (status === 'Duplicate') {
     steps[1] = { time: timestamp, label: 'Duplicate file detected', status: 'error' };
   }
   return steps;
 }
 
 const logs: LogEntry[] = [
-  { key: '1', timestamp: '20/03/2025 06:45:00', fileName: 'WESTPAC_DC_20250320.csv', fileType: 'Direct Credit', fileExtension: 'csv', status: 'COMPLETED', records: 789, totalValue: 12450230.10, size: '2.4 MB', message: 'Successfully imported 789 records' },
-  { key: '2', timestamp: '20/03/2025 06:45:00', fileName: 'WESTPAC_WCC_INV_20250320.csv', fileType: 'Web Credit Card - Invoices', fileExtension: 'csv', status: 'COMPLETED', records: 54, totalValue: 2076689.83, size: '156 KB', message: 'Successfully imported 54 records' },
-  { key: '3', timestamp: '20/03/2025 06:45:00', fileName: 'WESTPAC_WCC_RET_20250320.csv', fileType: 'Web Credit Card - Returns', fileExtension: 'csv', status: 'COMPLETED', records: 12, totalValue: 45230.10, size: '34 KB', message: 'Successfully imported 12 records' },
-  { key: '4', timestamp: '20/03/2025 06:45:00', fileName: 'AUSPOST_AP_INV_20250320.dat', fileType: 'Australia Post AP Invoices', fileExtension: 'dat', status: 'COMPLETED', records: 4426, totalValue: 1077623.30, size: '12.8 MB', message: 'Successfully imported 4,426 records' },
-  { key: '5', timestamp: '20/03/2025 06:45:00', fileName: 'SNSW_INV_20250320.csv', fileType: 'Service NSW Invoices', fileExtension: 'csv', status: 'COMPLETED', records: 156, totalValue: 37358.35, size: '245 KB', message: 'Successfully imported 156 records' },
-  { key: '6', timestamp: '20/03/2025 06:45:00', fileName: 'BPAY_INV_20250320_064300.txt', fileType: 'BPAY - Invoices', fileExtension: 'txt', status: 'PARSE_ERROR', records: 1846, totalValue: 8561694.06, size: '980 KB', message: 'ERROR 5001: Line length > 200 at line 1,847 (247 chars) — 495 records rejected',
+  { key: '1', timestamp: '20/03/2025 06:45:00', fileName: 'WESTPAC_DC_20250320.csv', fileType: 'Direct Credit', fileExtension: 'csv', status: 'Completed', records: 789, totalValue: 12450230.10, size: '2.4 MB', message: 'Successfully imported 789 records' },
+  { key: '2', timestamp: '20/03/2025 06:45:00', fileName: 'WESTPAC_WCC_INV_20250320.csv', fileType: 'Web Credit Card - Invoices', fileExtension: 'csv', status: 'Completed', records: 54, totalValue: 2076689.83, size: '156 KB', message: 'Successfully imported 54 records' },
+  { key: '3', timestamp: '20/03/2025 06:45:00', fileName: 'WESTPAC_WCC_RET_20250320.csv', fileType: 'Web Credit Card - Returns', fileExtension: 'csv', status: 'Completed', records: 12, totalValue: 45230.10, size: '34 KB', message: 'Successfully imported 12 records' },
+  { key: '4', timestamp: '20/03/2025 06:45:00', fileName: 'AUSPOST_AP_INV_20250320.dat', fileType: 'Australia Post AP Invoices', fileExtension: 'dat', status: 'Completed', records: 4426, totalValue: 1077623.30, size: '12.8 MB', message: 'Successfully imported 4,426 records' },
+  { key: '5', timestamp: '20/03/2025 06:45:00', fileName: 'SNSW_INV_20250320.csv', fileType: 'Service NSW Invoices', fileExtension: 'csv', status: 'Completed', records: 156, totalValue: 37358.35, size: '245 KB', message: 'Successfully imported 156 records' },
+  { key: '6', timestamp: '20/03/2025 06:45:00', fileName: 'BPAY_INV_20250320_064300.txt', fileType: 'BPAY - Invoices', fileExtension: 'txt', status: 'Parse error', records: 1846, totalValue: 8561694.06, size: '980 KB', message: 'ERROR 5001: Line length > 200 at line 1,847 (247 chars) — 495 records rejected',
     errorLog: [
       'ERROR 5001: Invalid line format — line 1,847 is 247 characters (expected 200)',
       'Raw line 1847: 50   456RETURN_NUM_6789     000002000000045623456789012345678901220240220JOHNSON & JOHNSON PACIFIC PTY LTD...',
@@ -54,29 +55,29 @@ const logs: LogEntry[] = [
       'Partial import: 1,846 of 2,341 records imported. 495 records skipped.',
       'Resolution: Contact BPAY (CSL) to truncate Customer Reference field to 20 chars max per CAF spec',
     ]},
-  { key: '7', timestamp: '20/03/2025 06:45:00', fileName: 'BPAY_RET_20250320_064215.txt', fileType: 'BPAY - Returns', fileExtension: 'txt', status: 'COMPLETED', records: 2, totalValue: 892371.29, size: '1 KB', message: 'Successfully imported 2 records' },
-  { key: '8', timestamp: '20/03/2025 06:45:00', fileName: 'DD_20250320.csv', fileType: 'Direct Debit', fileExtension: 'csv', status: 'COMPLETED', records: 1234, totalValue: 3171037.52, size: '3.6 MB', message: 'Successfully imported 1,234 records' },
-  { key: '8b', timestamp: '20/03/2025 06:45:00', fileName: 'WESTPAC_IVR_INV_20250320.csv', fileType: 'IVR Credit Card - Invoices', fileExtension: 'csv', status: 'COMPLETED', records: 38, totalValue: 218899.00, size: '42 KB', message: 'Successfully imported 38 records' },
-  { key: '9', timestamp: '19/03/2025 18:30:00', fileName: 'EXPORT_RECOUPS_20250319.dat', fileType: 'Export - RECOUPS', fileExtension: 'dat', status: 'COMPLETED', records: 7200, totalValue: 38456789.12, size: '22.8 MB', message: 'Exported 7,200 records to RECOUPS Client' },
-  { key: '10', timestamp: '19/03/2025 18:25:00', fileName: 'EXPORT_SUSPENSE_20250319.dat', fileType: 'Export - Suspense', fileExtension: 'dat', status: 'COMPLETED', records: 1200, totalValue: 3427336.38, size: '680 KB', message: 'Exported 1,200 records to RECOUPS Suspense' },
-  { key: '11', timestamp: '19/03/2025 06:45:00', fileName: 'WESTPAC_DC_20250319.csv', fileType: 'Direct Credit', fileExtension: 'csv', status: 'COMPLETED', records: 631, totalValue: 10234100.00, size: '1.9 MB', message: 'Successfully imported 631 records' },
-  { key: '12', timestamp: '19/03/2025 06:45:00', fileName: 'AUSPOST_AP_INV_20250319.dat', fileType: 'Australia Post AP Invoices', fileExtension: 'dat', status: 'COMPLETED', records: 3998, totalValue: 1346445.51, size: '11.5 MB', message: 'Successfully imported 3,998 records' },
-  { key: '13', timestamp: '19/03/2025 06:45:00', fileName: 'WESTPAC_WCC_INV_20250319.csv', fileType: 'Web Credit Card - Invoices', fileExtension: 'csv', status: 'COMPLETED', records: 48, totalValue: 1534210.45, size: '98 KB', message: 'Successfully imported 48 records' },
-  { key: '14', timestamp: '19/03/2025 06:45:00', fileName: 'SNSW_INV_20250319.csv', fileType: 'Service NSW Invoices', fileExtension: 'csv', status: 'COMPLETED', records: 323, totalValue: 48016.85, size: '412 KB', message: 'Successfully imported 323 records' },
-  { key: '15', timestamp: '19/03/2025 06:45:00', fileName: 'BPAY_INV_20250319_064500.txt', fileType: 'BPAY - Invoices', fileExtension: 'txt', status: 'COMPLETED', records: 1000, totalValue: 3306219.14, size: '820 KB', message: 'Successfully imported 1,000 records' },
-  { key: '16', timestamp: '20/03/2025 07:10:00', fileName: 'WESTPAC_DC_20250320_RERUN.csv', fileType: 'Direct Credit', fileExtension: 'csv', status: 'DUPLICATE', records: 0, totalValue: 0, size: '2.4 MB', message: 'Duplicate file detected — CRC32 matches WESTPAC_DC_20250320.csv' },
-  { key: '17', timestamp: '20/03/2025 07:15:00', fileName: 'SNSW_INV_20250320_BATCH2.xml', fileType: 'Service NSW Invoices', fileExtension: 'xml', status: 'VALIDATION_ERROR', records: 0, totalValue: 0, size: '1.2 MB', message: 'Schema validation failed — missing required element <PaymentReference>',
+  { key: '7', timestamp: '20/03/2025 06:45:00', fileName: 'BPAY_RET_20250320_064215.txt', fileType: 'BPAY - Returns', fileExtension: 'txt', status: 'Completed', records: 2, totalValue: 892371.29, size: '1 KB', message: 'Successfully imported 2 records' },
+  { key: '8', timestamp: '20/03/2025 06:45:00', fileName: 'DD_20250320.csv', fileType: 'Direct Debit', fileExtension: 'csv', status: 'Completed', records: 1234, totalValue: 3171037.52, size: '3.6 MB', message: 'Successfully imported 1,234 records' },
+  { key: '8b', timestamp: '20/03/2025 06:45:00', fileName: 'WESTPAC_IVR_INV_20250320.csv', fileType: 'IVR Credit Card - Invoices', fileExtension: 'csv', status: 'Completed', records: 38, totalValue: 218899.00, size: '42 KB', message: 'Successfully imported 38 records' },
+  { key: '9', timestamp: '19/03/2025 18:30:00', fileName: 'EXPORT_RECOUPS_20250319.dat', fileType: 'Export - RECOUPS', fileExtension: 'dat', status: 'Completed', records: 7200, totalValue: 38456789.12, size: '22.8 MB', message: 'Exported 7,200 records to RECOUPS Client' },
+  { key: '10', timestamp: '19/03/2025 18:25:00', fileName: 'EXPORT_SUSPENSE_20250319.dat', fileType: 'Export - Suspense', fileExtension: 'dat', status: 'Completed', records: 1200, totalValue: 3427336.38, size: '680 KB', message: 'Exported 1,200 records to RECOUPS Suspense' },
+  { key: '11', timestamp: '19/03/2025 06:45:00', fileName: 'WESTPAC_DC_20250319.csv', fileType: 'Direct Credit', fileExtension: 'csv', status: 'Completed', records: 631, totalValue: 10234100.00, size: '1.9 MB', message: 'Successfully imported 631 records' },
+  { key: '12', timestamp: '19/03/2025 06:45:00', fileName: 'AUSPOST_AP_INV_20250319.dat', fileType: 'Australia Post AP Invoices', fileExtension: 'dat', status: 'Completed', records: 3998, totalValue: 1346445.51, size: '11.5 MB', message: 'Successfully imported 3,998 records' },
+  { key: '13', timestamp: '19/03/2025 06:45:00', fileName: 'WESTPAC_WCC_INV_20250319.csv', fileType: 'Web Credit Card - Invoices', fileExtension: 'csv', status: 'Completed', records: 48, totalValue: 1534210.45, size: '98 KB', message: 'Successfully imported 48 records' },
+  { key: '14', timestamp: '19/03/2025 06:45:00', fileName: 'SNSW_INV_20250319.csv', fileType: 'Service NSW Invoices', fileExtension: 'csv', status: 'Completed', records: 323, totalValue: 48016.85, size: '412 KB', message: 'Successfully imported 323 records' },
+  { key: '15', timestamp: '19/03/2025 06:45:00', fileName: 'BPAY_INV_20250319_064500.txt', fileType: 'BPAY - Invoices', fileExtension: 'txt', status: 'Completed', records: 1000, totalValue: 3306219.14, size: '820 KB', message: 'Successfully imported 1,000 records' },
+  { key: '16', timestamp: '20/03/2025 07:10:00', fileName: 'WESTPAC_DC_20250320_RERUN.csv', fileType: 'Direct Credit', fileExtension: 'csv', status: 'Duplicate', records: 0, totalValue: 0, size: '2.4 MB', message: 'Duplicate file detected — CRC32 matches WESTPAC_DC_20250320.csv' },
+  { key: '17', timestamp: '20/03/2025 07:15:00', fileName: 'SNSW_INV_20250320_BATCH2.xml', fileType: 'Service NSW Invoices', fileExtension: 'xml', status: 'Validation error', records: 0, totalValue: 0, size: '1.2 MB', message: 'Schema validation failed — missing required element <PaymentReference>',
     errorLog: [
-      'VALIDATION_ERROR: XML schema validation failed',
+      'Validation error: XML schema validation failed',
       'Element: <Transaction> at line 45 missing required child <PaymentReference>',
       'Schema: SNSW_Payment_v2.3.xsd',
       'Resolution: Contact Service NSW to resend file with correct schema version',
     ]},
-  { key: '18', timestamp: '20/03/2025 07:20:00', fileName: 'AUSPOST_AP_RET_20250320.caf', fileType: 'Australia Post AP Returns', fileExtension: 'caf', status: 'PENDING', records: 0, totalValue: 0, size: '456 KB', message: 'Awaiting processing' },
-  { key: '19', timestamp: '20/03/2025 07:22:00', fileName: 'DD_20250320_OVERNIGHT.csv', fileType: 'Direct Debit', fileExtension: 'csv', status: 'PROCESSING', records: 0, totalValue: 0, size: '5.1 MB', message: 'Processing records...' },
-  { key: '20', timestamp: '20/03/2025 07:25:00', fileName: 'WESTPAC_WCC_INV_20250320_LATE.csv', fileType: 'Web Credit Card - Invoices', fileExtension: 'csv', status: 'STORAGE_ERROR', records: 0, totalValue: 0, size: '890 KB', message: 'S3 write failed — bucket access denied',
+  { key: '18', timestamp: '20/03/2025 07:20:00', fileName: 'AUSPOST_AP_RET_20250320.caf', fileType: 'Australia Post AP Returns', fileExtension: 'caf', status: 'Pending', records: 0, totalValue: 0, size: '456 KB', message: 'Awaiting processing' },
+  { key: '19', timestamp: '20/03/2025 07:22:00', fileName: 'DD_20250320_OVERNIGHT.csv', fileType: 'Direct Debit', fileExtension: 'csv', status: 'Processing', records: 0, totalValue: 0, size: '5.1 MB', message: 'Processing records...' },
+  { key: '20', timestamp: '20/03/2025 07:25:00', fileName: 'WESTPAC_WCC_INV_20250320_LATE.csv', fileType: 'Web Credit Card - Invoices', fileExtension: 'csv', status: 'Storage error', records: 0, totalValue: 0, size: '890 KB', message: 'S3 write failed — bucket access denied',
     errorLog: [
-      'STORAGE_ERROR: Failed to persist file to S3',
+      'Storage error: Failed to persist file to S3',
       'Bucket: eps-payment-files-prod',
       'Error: AccessDenied — IAM role does not have s3:PutObject permission',
       'Resolution: Contact platform team to verify IAM role permissions for EPS service account',
@@ -85,7 +86,7 @@ const logs: LogEntry[] = [
 
 const fileTypes = [...new Set(logs.map(l => l.fileType))];
 const fileExtensions = [...new Set(logs.map(l => l.fileExtension))].sort();
-const statuses = ['COMPLETED', 'PROCESSING', 'PARSE_ERROR', 'VALIDATION_ERROR', 'STORAGE_ERROR', 'PENDING', 'DUPLICATE'];
+const statuses = ['Completed', 'Processing', 'Parse error', 'Validation error', 'Storage error', 'Pending', 'Duplicate'];
 
 const columns = [
   { title: 'Source', dataIndex: 'fileType', width: 200 },
@@ -133,14 +134,7 @@ export default function FileManagement({ defaultState }: { defaultState?: 'split
 
   return (
     <>
-      <div style={{ ...pageHeader }}>
-        <Text type="secondary" style={{ fontSize: nswTokens.typography.size.md }}>Payment integrator / Operations / </Text>
-        <Text style={{ fontSize: nswTokens.typography.size.md }}>File management</Text>
-        <div style={{ marginTop: 8, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Text strong style={{ fontSize: nswTokens.typography.size.xl }}>File management</Text>
-          <Button icon={<UploadOutlined />} onClick={() => setUploadOpen(true)}>Manual upload</Button>
-        </div>
-      </div>
+      <PageHeader breadcrumb="Payment integrator / Operations / File management" title="File management" extra={<Button icon={<UploadOutlined />} onClick={() => setUploadOpen(true)}>Manual upload</Button>} />
       <div style={{ display: 'flex', height: '100%', overflow: 'hidden' }}>
         {/* Left: Table */}
         <div style={{ flex: selected ? '0 0 65%' : '1', overflow: 'auto', padding: 16 }}>

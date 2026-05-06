@@ -1,5 +1,6 @@
 import { Typography, Table, Card } from 'antd';
-import { nswTokens, pageHeader, splitBorder } from '../theme';
+import PageHeader from '../components/PageHeader';
+import { nswTokens, splitBorder } from '../theme';
 
 const { Text } = Typography;
 const fmtAud = (v: number) => '$' + v.toLocaleString('en-AU', { minimumFractionDigits: 2 });
@@ -52,15 +53,11 @@ const columns = [
 export default function ExportReconciliation() {
   return (
     <>
-      <div style={pageHeader}>
-        <Text type="secondary" style={{ fontSize: nswTokens.typography.size.sm }}>Payment integrator / Reconciliation / </Text>
-        <Text style={{ fontSize: nswTokens.typography.size.sm }}>Export reconciliation</Text>
-        <div style={{ marginTop: 8 }}><Text strong style={{ fontSize: nswTokens.typography.size.xl }}>Export reconciliation</Text></div>
-      </div>
+      <PageHeader breadcrumb="Payment integrator / Reconciliation / Export reconciliation" title="Export reconciliation" />
       <div style={{ padding: 24 }}>
         <Card style={{ borderRadius: 4 }}>
           {/* Payments */}
-          <Table dataSource={payments} columns={columns} rowKey="key" pagination={false} size="small" bordered
+          <Table dataSource={payments} columns={columns} rowKey="key" pagination={false}
             summary={() => (
               <Table.Summary fixed>
                 <Table.Summary.Row style={{ background: nswTokens.grey.offWhite }}>
@@ -77,7 +74,7 @@ export default function ExportReconciliation() {
           <div style={{ background: nswTokens.grey.offWhite, padding: `${nswTokens.spacing.sm}px ${nswTokens.spacing.md}px`, marginTop: 0, borderLeft: splitBorder, borderRight: splitBorder }}>
             <Text strong>Voids</Text>
           </div>
-          <Table dataSource={voids} columns={columns} rowKey="key" pagination={false} size="small" bordered showHeader={false}
+          <Table dataSource={voids} columns={columns} rowKey="key" pagination={false} showHeader={false}
             summary={() => (
               <Table.Summary fixed>
                 <Table.Summary.Row style={{ background: nswTokens.grey.offWhite }}>

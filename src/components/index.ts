@@ -2,6 +2,10 @@
 export { NswButton } from './NswButton';
 export type { NswButtonProps } from './NswButton';
 
+// Page Header
+export { NswPageHeader } from './NswPageHeader';
+export type { NswPageHeaderProps } from './NswPageHeader';
+
 // Status & Feedback
 export { StatusBadge } from './StatusBadge';
 export type { StatusBadgeProps, StatusType } from './StatusBadge';
