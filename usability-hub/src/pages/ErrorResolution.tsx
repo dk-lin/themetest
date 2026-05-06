@@ -43,7 +43,7 @@ const allTxns: Txn[] = (rawData as any[]).map((t: any, i: number) => ({
 export default function ErrorResolution({ defaultState }: { defaultState?: 'split' | 'remitter' }) {
   const errorData = useMemo(() => allTxns.filter(t => t.status === 'Error' || t.status === 'Suspense'), []);
 
-  const initSelected = (defaultState === 'split' || defaultState === 'remitter') ? (errorData[0] || null) : null;
+  const initSelected = errorData[0] || null;
 
   const [data, setData] = useState<Txn[]>(errorData);
   const [selected, setSelected] = useState<Txn | null>(initSelected);
@@ -97,19 +97,17 @@ export default function ErrorResolution({ defaultState }: { defaultState?: 'spli
   const tableData = data;
 
   const columns: ProColumns<Txn>[] = [
-    { title: 'Status', dataIndex: 'status', width: 150, fixed: 'left',
+    { title: 'Receipt date', dataIndex: 'receiptDate', sorter: true, width: 100 },
+    { title: 'Transaction ID', dataIndex: 'sourceReceiptId', width: 120,
+      render: (_, r) => <Link onClick={(e) => { e.stopPropagation(); open(r); }}>{r.sourceReceiptId}</Link> },
+    { title: 'Source', dataIndex: 'paymentMethod', width: 100, ellipsis: true },
+    { title: 'Status', dataIndex: 'status', width: 100,
       filters: [{ text: 'Error', value: 'Error' }, { text: 'Suspense', value: 'Suspense' }],
       onFilter: (v, r) => r.status === v,
       render: (_, r) => <StatusBadge status={r.status} /> },
-    { title: 'Receipt date', dataIndex: 'receiptDate', sorter: true, width: 110 },
-    { title: 'Channel', dataIndex: 'paymentMethod', width: 120 },
-    { title: 'Transaction ID', dataIndex: 'sourceReceiptId', width: 140,
-      render: (_, r) => <Link onClick={(e) => { e.stopPropagation(); open(r); }}>{r.sourceReceiptId}</Link> },
-    { title: 'Remitter', dataIndex: 'remitter', width: 180, ellipsis: true },
-    { title: 'Details', dataIndex: 'sourceDetails', ellipsis: true, width: 200 },
-    { title: 'Amount', dataIndex: 'amount', sorter: (a, b) => a.amount - b.amount, width: 130, align: 'right',
+    { title: 'Error type', dataIndex: 'revenueType', width: 130, ellipsis: true },
+    { title: 'Amount', dataIndex: 'amount', sorter: (a, b) => a.amount - b.amount, width: 120, align: 'right', fixed: 'right' as const,
       render: (_, r) => fmtAud(r.amount) },
-    { title: 'Last updated', dataIndex: 'lastUpdated', width: 170, sorter: true, align: 'right' as const },
   ];
 
   const readOnlyFields = [
@@ -137,13 +135,13 @@ export default function ErrorResolution({ defaultState }: { defaultState?: 'spli
     <ProConfigProvider intl={enUSIntl}>
       <>
         <PageHeader breadcrumb="Payment integrator / Operations / Error resolution" title="Error resolution" />
-        <div style={{ display: 'flex', height: '100%', overflow: 'hidden' }}>
-          <div style={{ flex: selected ? '0 0 33%' : '1', overflow: 'auto', padding: 16 }}>
+        <div style={{ display: 'flex', flex: 1, overflow: 'hidden' }}>
+          <div style={{ flex: selected ? '0 0 60%' : '1', overflow: 'auto', padding: 16 }}>
             <ProTable<Txn>
               columns={columns.map(col => ({ ...col, title: typeof col.title === 'string' ? <span style={{ whiteSpace: 'nowrap' }}>{col.title}</span> : col.title }))}
               dataSource={tableData} rowKey="key" search={false} headerTitle={tableTitle}
               options={{ reload: true, density: true, setting: true }} defaultSize="small"
-              scroll={{ x: 900 }} pagination={{ defaultPageSize: 20, showSizeChanger: true }}
+              scroll={{ x: 900 }} sticky pagination={{ defaultPageSize: 20, showSizeChanger: true }}
               onRow={(record) => ({
                 onClick: () => { if (selected?.key === record.key) { setSelected(null); } else { open(record); } },
                 style: { cursor: 'pointer', background: selected?.key === record.key ? nswTokens.brand.light : undefined },
@@ -152,7 +150,7 @@ export default function ErrorResolution({ defaultState }: { defaultState?: 'spli
           </div>
 
           {selected && (
-            <div style={{ flex: '0 0 67%', overflow: 'hidden', background: nswTokens.grey.white, display: 'flex', flexDirection: 'column', height: '100%', borderLeft: splitBorder }}>
+            <div style={{ flex: '0 0 40%', overflow: 'auto', background: nswTokens.grey.white, display: 'flex', flexDirection: 'column', borderLeft: splitBorder }}>
               <div style={{ padding: `${nswTokens.spacing.md}px ${nswTokens.spacing.lg}px`, borderBottom: splitBorder, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
                 <div>
                   <Breadcrumb items={
