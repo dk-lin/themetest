@@ -1,4 +1,5 @@
 import React from 'react';
+import { Tag } from 'antd';
 import { nswTokens } from '../theme/nswTokens';
 
 /**
@@ -44,25 +45,22 @@ const variantStyles: Record<StatusType, { bg: string; color: string }> = {
 export const StatusBadge: React.FC<StatusBadgeProps> = ({ type, children, compact = false }) => {
   const { bg, color } = variantStyles[type];
   return (
-    <span
+    <Tag
       role="status"
       style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
         backgroundColor: bg,
         color,
+        border: 'none',
         borderRadius: 999,
         padding: compact ? `0 ${nswTokens.spacing.sm}px` : `0 ${nswTokens.spacing.md}px`,
-        fontFamily: nswTokens.typography.fontFamily,
         fontWeight: nswTokens.typography.weight.semibold,
         fontSize: compact ? nswTokens.typography.size.xs : nswTokens.typography.size.sm,
         lineHeight: compact ? '20px' : '24px',
-        whiteSpace: 'nowrap',
+        margin: 0,
       }}
     >
       {children}
-    </span>
+    </Tag>
   );
 };
 

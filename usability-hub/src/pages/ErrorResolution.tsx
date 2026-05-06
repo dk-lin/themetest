@@ -2,10 +2,11 @@ import { useState, useMemo } from 'react';
 import { Typography, Button, Input, Space, Timeline, Select, Tabs, Alert, Checkbox, Table, Breadcrumb } from 'antd';
 import { SaveOutlined, CheckCircleOutlined, ArrowLeftOutlined, RightOutlined } from '@ant-design/icons';
 import StatusBadge from '../components/StatusBadge';
+import PageHeader from '../components/PageHeader';
 import ProTable from '@ant-design/pro-table';
 import type { ProColumns } from '@ant-design/pro-table';
 import { ProConfigProvider, enUSIntl } from '@ant-design/pro-provider';
-import { nswTokens, pageHeader, splitBorder } from '../theme';
+import { nswTokens, splitBorder } from '../theme';
 import rawData from './transactions.json';
 
 const { Text, Link } = Typography;
@@ -135,11 +136,7 @@ export default function ErrorResolution({ defaultState }: { defaultState?: 'spli
   return (
     <ProConfigProvider intl={enUSIntl}>
       <>
-        <div style={{ ...pageHeader }}>
-          <Text type="secondary" style={{ fontSize: nswTokens.typography.size.md }}>Payment integrator / Operations / </Text>
-          <Text style={{ fontSize: nswTokens.typography.size.md }}>Error resolution</Text>
-          <div style={{ marginTop: 8 }}><Text strong style={{ fontSize: nswTokens.typography.size.xl }}>Error resolution</Text></div>
-        </div>
+        <PageHeader breadcrumb="Payment integrator / Operations / Error resolution" title="Error resolution" />
         <div style={{ display: 'flex', height: '100%', overflow: 'hidden' }}>
           <div style={{ flex: selected ? '0 0 33%' : '1', overflow: 'auto', padding: 16 }}>
             <ProTable<Txn>

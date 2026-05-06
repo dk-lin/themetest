@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { Typography, Button, Card, Table, Breadcrumb, Descriptions, Timeline } from 'antd';
 import { ArrowLeftOutlined, DownloadOutlined } from '@ant-design/icons';
 import StatusBadge from '../components/StatusBadge';
+import PageHeader from '../components/PageHeader';
 import ProTable from '@ant-design/pro-table';
 import type { ProColumns } from '@ant-design/pro-table';
 import { ProConfigProvider, enUSIntl } from '@ant-design/pro-provider';
-import { nswTokens, pageHeader, splitBorder } from '../theme';
+import { nswTokens, pageHeader } from '../theme';
 import rawData from './transactions.json';
 
 const { Text, Link } = Typography;
@@ -166,7 +167,7 @@ export default function TransactionList() {
                 {currentFrame.type === 'amount' && `All transactions matching ${fmtAud(currentFrame.amount)}`}
               </Text>}
             >
-              <Table dataSource={'txns' in currentFrame ? currentFrame.txns : []} columns={childListColumns} rowKey="key" size="small" pagination={{ defaultPageSize: 20, showSizeChanger: true }} scroll={{ x: 1100 }} />
+              <Table dataSource={'txns' in currentFrame ? currentFrame.txns : []} columns={childListColumns} rowKey="key" pagination={{ defaultPageSize: 20, showSizeChanger: true }} scroll={{ x: 1100 }} />
             </Card>
           )}
         </div>
@@ -200,11 +201,7 @@ export default function TransactionList() {
   return (
     <ProConfigProvider intl={enUSIntl}>
       <>
-        <div style={{ ...pageHeader }}>
-          <Text type="secondary" style={{ fontSize: nswTokens.typography.size.sm }}>Payment integrator / Reports / </Text>
-          <Text style={{ fontSize: nswTokens.typography.size.sm }}>Transactions</Text>
-          <div style={{ marginTop: 8 }}><Text strong style={{ fontSize: nswTokens.typography.size.xl }}>Transactions</Text></div>
-        </div>
+        <PageHeader breadcrumb="Payment integrator / Reports / Transactions" title="Transactions" />
         <div style={{ padding: 16 }}>
           <ProTable<Txn>
             columns={columns.map(col => ({ ...col, title: typeof col.title === 'string' ? <span style={{ whiteSpace: 'nowrap' }}>{col.title}</span> : col.title }))}
@@ -220,7 +217,7 @@ export default function TransactionList() {
             pagination={{ defaultPageSize: 50, showSizeChanger: true, showQuickJumper: true, pageSizeOptions: ['50','100','200','500'] }}
             toolbar={{ search: { placeholder: 'Search transactions...', allowClear: true, style: { width: 232 }, onSearch: (v: string) => setSearchText(v) } }}
             toolBarRender={() => [
-              <Button key="export" icon={<DownloadOutlined />} size="small" onClick={() => {}}>Export</Button>,
+              <Button key="export" icon={<DownloadOutlined />} onClick={() => {}}>Export</Button>,
             ]}
           />
         </div>
@@ -241,7 +238,7 @@ function TransactionDetail({ txn, onRemitterClick, onAccountClick, onAmountClick
   return (
     <div style={{ display: 'flex', gap: nswTokens.spacing.lg, flexWrap: 'wrap' }}>
       <Card style={{ borderRadius: nswTokens.borders.radius, flex: '1 1 500px' }} title={<Text strong>Transaction Details</Text>}>
-        <Descriptions column={2} size="small" bordered>
+        <Descriptions column={2} bordered>
           <Descriptions.Item label="Transaction ID">{txn.sourceReceiptId}</Descriptions.Item>
           <Descriptions.Item label="Trace">{txn.trace}</Descriptions.Item>
           <Descriptions.Item label="Channel">{txn.paymentMethod}</Descriptions.Item>

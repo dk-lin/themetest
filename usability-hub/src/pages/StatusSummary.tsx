@@ -2,8 +2,9 @@ import { Card, Badge, Table, Typography, Alert, Button } from 'antd';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CheckOutlined, ExclamationOutlined } from '@ant-design/icons';
-import { nswTokens, pageHeader, summaryRowBg } from '../theme';
+import { nswTokens, summaryRowBg } from '../theme';
 import StatusBadge from '../components/StatusBadge';
+import PageHeader from '../components/PageHeader';
 
 const { Text } = Typography;
 
@@ -145,14 +146,7 @@ export default function StatusSummary({ defaultAlert }: { defaultAlert?: boolean
 
   return (
     <>
-      <div style={{ ...pageHeader }}>
-        <Text type="secondary" style={{ fontSize: nswTokens.typography.size.sm }}>Payment integrator / </Text>
-        <Text style={{ fontSize: nswTokens.typography.size.sm }}>Status</Text>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 }}>
-          <Text strong style={{ fontSize: nswTokens.typography.size.xl }}>Status</Text>
-          <Badge status="success" text="Pipeline health" />
-        </div>
-      </div>
+      <PageHeader breadcrumb="Payment integrator / Status" title="Status" extra={<Badge status="success" text="Pipeline health" />} />
       <div style={{ padding: 24 }}>
 
       {showAlert && <Alert

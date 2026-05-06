@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { Typography, Badge, Drawer, Button, Input, Space } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
 import StatusBadge from '../components/StatusBadge';
+import PageHeader from '../components/PageHeader';
 import ProTable from '@ant-design/pro-table';
 import type { ProColumns } from '@ant-design/pro-table';
 import { ProConfigProvider, enUSIntl } from '@ant-design/pro-provider';
-import { nswTokens, pageHeader } from '../theme';
+import { nswTokens } from '../theme';
 import rawData from './transactions.json';
 
 const { Text, Link } = Typography;
@@ -58,14 +59,7 @@ export default function Reversals() {
   return (
     <ProConfigProvider intl={enUSIntl}>
       <>
-        <div style={pageHeader}>
-          <Text type="secondary" style={{ fontSize: nswTokens.typography.size.sm }}>Payment integrator / Reports / </Text>
-          <Text style={{ fontSize: nswTokens.typography.size.sm }}>Reversals</Text>
-          <div style={{ marginTop: 8 }}>
-            <Text strong style={{ fontSize: nswTokens.typography.size.xl }}>Reversals</Text>
-            <Badge count={reversals.length} style={{ backgroundColor: nswTokens.status.error, marginLeft: 12 }} overflowCount={9999} />
-          </div>
-        </div>
+        <PageHeader breadcrumb="Payment integrator / Reports / Reversals" title="Reversals" extra={<Badge count={reversals.length} style={{ backgroundColor: nswTokens.status.error }} overflowCount={9999} />} />
         <div style={{ padding: 16 }}>
           <ProTable<Txn>
             columns={columns.map(col => ({ ...col, title: typeof col.title === 'string' ? <span style={{ whiteSpace: 'nowrap' }}>{col.title}</span> : col.title }))}

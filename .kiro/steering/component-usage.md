@@ -58,7 +58,27 @@ Do not override component styles with inline CSS that contradicts the theme. If 
 - Borders: Use theme's `colorBorder` token (applied via ConfigProvider)
 - Brand: `nswTokens.brand.dark` for primary actions and links
 
-### 8. Anti-patterns to avoid
+### 8. Table usage
+
+Two table components are available. Use the right one for the context:
+
+**`NswProTable` (ProTable)** — for primary data views with toolbar capabilities:
+- Transaction reports, search results, file management lists
+- Provides: column settings, density toggle, fullscreen, toolbar search, export button
+- Use when: the table IS the page content and users need to customise their view
+
+**`NswTable` (Table)** — for simple data display:
+- Summary tables, reconciliation data, reference lists, drill-down child views
+- Default styling: no `bordered`, no `size` prop (uses theme defaults)
+- No vertical borders (row dividers only)
+- Use when: the table displays fixed data without user customisation needs
+
+**Never use:**
+- `bordered` prop on standard tables
+- `size="small"` or `size="middle"` — let the theme handle cell padding
+- Custom table styling that contradicts the theme
+
+### 9. Anti-patterns to avoid
 - ❌ Creating local wrapper components that duplicate library functionality
 - ❌ Using `style={{ color: '#B81237' }}` instead of `nswTokens.status.error`
 - ❌ Using `fontSize: 14` instead of `nswTokens.typography.size.md`
@@ -67,7 +87,7 @@ Do not override component styles with inline CSS that contradicts the theme. If 
 - ❌ Mixing Ant's default theme values with NSW DDS tokens
 - ❌ Adding `!important` overrides to component styles
 
-### 9. When to extend the library
+### 10. When to extend the library
 Add a new component to `src/components/` when:
 - A pattern is used in 2+ places across apps
 - The NSW DDS defines a component we don't have yet

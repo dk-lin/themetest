@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Typography, Card, Radio, Divider, Button, message, Space } from 'antd';
 import { ReloadOutlined } from '@ant-design/icons';
-import { nswTokens, pageHeader } from '../theme';
+import PageHeader from '../components/PageHeader';
+import { nswTokens } from '../theme';
 
 const { Text } = Typography;
 
@@ -33,11 +34,7 @@ export default function TestAdmin() {
 
   return (
     <>
-      <div style={pageHeader}>
-        <Text type="secondary" style={{ fontSize: nswTokens.typography.size.sm }}>Payment integrator / System / </Text>
-        <Text style={{ fontSize: nswTokens.typography.size.sm }}>Test</Text>
-        <div style={{ marginTop: 8 }}><Text strong style={{ fontSize: nswTokens.typography.size.xl }}>Test controls</Text></div>
-      </div>
+      <PageHeader breadcrumb="Payment integrator / System / Test" title="Test controls" />
       <div style={{ padding: 24 }}>
         <Card style={{ borderRadius: 4, maxWidth: 600 }}
           title={<Text strong style={{ fontSize: nswTokens.typography.size.sm }}>Status page scenario</Text>}

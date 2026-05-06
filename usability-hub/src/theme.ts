@@ -21,9 +21,11 @@ export const nswTokens = {
 /** Reusable style constants derived from tokens */
 export const pageHeader = {
   background: nswTokens.grey.white,
-  padding: `${nswTokens.spacing.md}px ${nswTokens.spacing.lg}px`,
+  paddingTop: nswTokens.spacing.md,
+  paddingBottom: nswTokens.spacing.sm,
+  paddingLeft: nswTokens.spacing.lg,
+  paddingRight: nswTokens.spacing.lg,
   borderBottom: '1px solid #f0f0f0',
-  minHeight: 80,
 } as const;
 
 export const splitBorder = '1px solid #f0f0f0';

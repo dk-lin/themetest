@@ -2,7 +2,8 @@ import { Typography, Card, DatePicker } from 'antd';
 import ProTable from '@ant-design/pro-table';
 import type { ProColumns } from '@ant-design/pro-table';
 import { ProConfigProvider, enUSIntl } from '@ant-design/pro-provider';
-import { nswTokens, pageHeader } from '../theme';
+import PageHeader from '../components/PageHeader';
+import { nswTokens } from '../theme';
 
 const { Text } = Typography;
 
@@ -32,11 +33,7 @@ export default function PaymentChannels() {
   return (
     <ProConfigProvider intl={enUSIntl}>
       <>
-        <div style={pageHeader}>
-          <Text type="secondary" style={{ fontSize: nswTokens.typography.size.sm }}>Payment integrator / Reports / </Text>
-          <Text style={{ fontSize: nswTokens.typography.size.sm }}>Payment channels</Text>
-          <div style={{ marginTop: 8 }}><Text strong style={{ fontSize: nswTokens.typography.size.xl }}>Payment channels</Text></div>
-        </div>
+        <PageHeader breadcrumb="Payment integrator / Reports / Payment channels" title="Payment channels" />
         <div style={{ padding: 16 }}>
           <ProTable<ChannelRow>
             columns={columns}

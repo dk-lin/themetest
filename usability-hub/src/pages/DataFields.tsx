@@ -1,5 +1,6 @@
 import { Typography, Table, Card, Tag, Tabs } from 'antd';
-import { nswTokens, pageHeader } from '../theme';
+import PageHeader from '../components/PageHeader';
+import { nswTokens } from '../theme';
 
 const { Text } = Typography;
 
@@ -72,11 +73,7 @@ const cardDefs: DefRow[] = [
 export default function DataFields() {
   return (
     <>
-      <div style={pageHeader}>
-        <Text type="secondary" style={{ fontSize: nswTokens.typography.size.sm }}>Payment integrator / System / </Text>
-        <Text style={{ fontSize: nswTokens.typography.size.sm }}>Data fields</Text>
-        <div style={{ marginTop: 8 }}><Text strong style={{ fontSize: nswTokens.typography.size.xl }}>Data fields reference</Text></div>
-      </div>
+      <PageHeader breadcrumb="Payment integrator / System / Data fields" title="Data fields reference" />
       <div style={{ padding: 24 }}>
         <Card style={{ borderRadius: 4 }}>
           <Tabs defaultActiveKey="fields" items={[
@@ -85,7 +82,7 @@ export default function DataFields() {
                 <Text type="secondary" style={{ display: 'block', marginBottom: 16 }}>
                   All data fields used across the application. Source indicates whether the value comes from JSON test data, is hardcoded, or derived.
                 </Text>
-                <Table dataSource={fields} rowKey="key" size="small" pagination={false}
+                <Table dataSource={fields} rowKey="key" pagination={false}
                   columns={[
                     { title: 'Page', dataIndex: 'page', width: 160, filters: [...new Set(fields.map(f => f.page))].map(p => ({ text: p, value: p })), onFilter: (v, r) => r.page === v },
                     { title: 'Field', dataIndex: 'field' },
@@ -100,7 +97,7 @@ export default function DataFields() {
                 <Text type="secondary" style={{ display: 'block', marginBottom: 16 }}>
                   Definitions for all status values used across the application.
                 </Text>
-                <Table dataSource={statusDefs} rowKey="key" size="small" pagination={false}
+                <Table dataSource={statusDefs} rowKey="key" pagination={false}
                   columns={[
                     { title: 'Status', dataIndex: 'term', width: 160 },
                     { title: 'Definition', dataIndex: 'definition' },
@@ -114,7 +111,7 @@ export default function DataFields() {
                 <Text type="secondary" style={{ display: 'block', marginBottom: 16 }}>
                   Definitions for all summary card values on the Status page.
                 </Text>
-                <Table dataSource={cardDefs} rowKey="key" size="small" pagination={false}
+                <Table dataSource={cardDefs} rowKey="key" pagination={false}
                   columns={[
                     { title: 'Card / Field', dataIndex: 'term', width: 200 },
                     { title: 'Definition', dataIndex: 'definition' },

@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Typography, Card, Button, message, Tag, Modal, Tabs, Table, InputNumber, Drawer } from 'antd';
 import { SaveOutlined, CheckCircleOutlined, HistoryOutlined, PlusOutlined, CheckOutlined, WarningOutlined, DeleteOutlined } from '@ant-design/icons';
 import StatusBadge from '../components/StatusBadge';
-import { nswTokens, pageHeader, splitBorder, summaryRowBg, formLabelBg } from '../theme';
+import PageHeader from '../components/PageHeader';
+import { nswTokens, splitBorder, summaryRowBg } from '../theme';
 
 /* ── Westpac Import Reconciliation summary data ── */
 type SummaryRow = { key: string; source: string; fileDate: string; transaction: number; bulkPayment: number | null; children?: SummaryRow[] };
@@ -137,17 +138,9 @@ export default function ImportReconciliation({ defaultState }: { defaultState?: 
       <style>{`
         .rec-input .ant-input-number-input { text-align: right; }
       `}</style>
-      <div style={{ background: nswTokens.grey.white, padding: `${nswTokens.spacing.md}px ${nswTokens.spacing.lg}px 0`, borderBottom: splitBorder }}>
-        <Text type="secondary" style={{ fontSize: nswTokens.typography.size.md }}>Payment integrator / Reconciliation / </Text>
-        <Text style={{ fontSize: nswTokens.typography.size.md }}>Import reconciliation</Text>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 }}>
-          <Text strong style={{ fontSize: nswTokens.typography.size.xl }}>Import reconciliation</Text>
-          <div style={{ display: 'flex', gap: 8 }}>
-            <Button icon={<SaveOutlined />} onClick={handleSaveDraft}>Save draft</Button>
-            <Button type="primary" icon={<CheckCircleOutlined />} onClick={handleComplete}>Complete reconciliation</Button>
-          </div>
-        </div>
-        <Tabs defaultActiveKey="current" style={{ marginTop: 8 }} items={[
+      <PageHeader breadcrumb="Payment integrator / Reconciliation / Import reconciliation" title="Import reconciliation" extra={<div style={{ display: 'flex', gap: 8 }}><Button icon={<SaveOutlined />} onClick={handleSaveDraft}>Save draft</Button><Button type="primary" icon={<CheckCircleOutlined />} onClick={handleComplete}>Complete reconciliation</Button></div>} />
+      <div style={{ background: nswTokens.grey.white, padding: `0 ${nswTokens.spacing.lg}px` }}>
+        <Tabs defaultActiveKey="current" style={{ marginTop: 0 }} items={[
           { key: 'current', label: 'Current' },
           { key: 'history', label: <span><HistoryOutlined /> Past reconciliations</span> },
         ]} onChange={setActiveTab} />
@@ -155,7 +148,7 @@ export default function ImportReconciliation({ defaultState }: { defaultState?: 
       <div style={{ padding: 24 }}>
         {activeTab === 'history' ? (
           <Card style={{ borderRadius: nswTokens.borders.radius }}>
-            <Table dataSource={savedHistory} rowKey="key" pagination={false} size="middle"
+            <Table dataSource={savedHistory} rowKey="key" pagination={false}
               onRow={(record) => ({ onClick: () => setHistoryDrawer(record), style: { cursor: 'pointer' } })}
               columns={[
                 { title: 'Date', dataIndex: 'date', width: 120 },
@@ -174,7 +167,7 @@ export default function ImportReconciliation({ defaultState }: { defaultState?: 
             title={<Text strong style={{ fontSize: nswTokens.typography.size.lg }}>Import Reconciliation</Text>}
             variant="borderless" styles={{ header: { borderBottom: 'none', paddingBottom: 0 }, body: { paddingTop: 8 } }}>
             <Table<SummaryRow>
-              dataSource={summaryData} rowKey="key" pagination={false} size="small" bordered
+              dataSource={summaryData} rowKey="key" pagination={false}
               defaultExpandAllRows
               columns={[
                 { title: 'Source', dataIndex: 'source', width: 280 },
@@ -247,7 +240,7 @@ export default function ImportReconciliation({ defaultState }: { defaultState?: 
                   <InputNumber className="rec-input" controls={false} value={r.bankAmount} precision={2} formatter={(v) => `$${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')} parser={(v) => Number(v?.replace(/\$\s?|(,)/g, '') || 0)} style={{ width: '100%', textAlign: 'right' }}
                     onChange={(val) => updateRow(r.id, 'bankAmount', val)} />
                   <Text style={{ textAlign: 'right', fontSize: nswTokens.typography.size.md, color: Math.abs(v) > 0.01 ? nswTokens.status.error : nswTokens.status.success }}>{fmtAud(v)}</Text>
-                  {isNewRow ? <Button type="text" danger size="small" icon={<DeleteOutlined />} onClick={() => deleteRow(r.id)} /> : <div />}
+                  {isNewRow ? <Button type="text" danger icon={<DeleteOutlined />} onClick={() => deleteRow(r.id)} /> : <div />}
                 </div>
               );
             })}

@@ -2,6 +2,7 @@ import { useState, useRef } from 'react';
 import { Typography, Card, Input, Button, DatePicker, Table, Form, message, Breadcrumb, Descriptions, Timeline, List } from 'antd';
 import { SearchOutlined, DownloadOutlined, ArrowLeftOutlined, ClockCircleOutlined } from '@ant-design/icons';
 import StatusBadge from '../components/StatusBadge';
+import PageHeader from '../components/PageHeader';
 import ProTable from '@ant-design/pro-table';
 import type { ProColumns } from '@ant-design/pro-table';
 import { ProConfigProvider, enUSIntl } from '@ant-design/pro-provider';
@@ -241,23 +242,17 @@ export default function Search() {
   /* ── Single render path ── */
   return (
     <>
-      <div style={{ ...pageHeader }}>
-        {inDrillDown ? (
-          <>
-            <Breadcrumb items={breadcrumbItems} />
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 8 }}>
-              <Button type="text" icon={<ArrowLeftOutlined />} onClick={goBack} />
-              <Text strong style={{ fontSize: nswTokens.typography.size.xl }}>{pageTitle}</Text>
-            </div>
-          </>
-        ) : (
-          <>
-            <Text type="secondary" style={{ fontSize: nswTokens.typography.size.sm }}>Payment integrator / </Text>
-            <Text style={{ fontSize: nswTokens.typography.size.sm }}>Search</Text>
-            <div style={{ marginTop: 8 }}><Text strong style={{ fontSize: nswTokens.typography.size.xl }}>Search</Text></div>
-          </>
-        )}
-      </div>
+      {inDrillDown ? (
+        <div style={{ ...pageHeader }}>
+          <Breadcrumb items={breadcrumbItems} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 8 }}>
+            <Button type="text" icon={<ArrowLeftOutlined />} onClick={goBack} />
+            <Text strong style={{ fontSize: nswTokens.typography.size.xl }}>{pageTitle}</Text>
+          </div>
+        </div>
+      ) : (
+        <PageHeader breadcrumb="Payment integrator / Search" title="Search" />
+      )}
       <div style={{ padding: 24 }}>
         {searchCard}
 
@@ -275,7 +270,7 @@ export default function Search() {
                 {currentFrame.type === 'amount' && `All transactions matching ${fmtAud(currentFrame.amount)}`}
               </Text>}
             >
-              <Table dataSource={'txns' in currentFrame ? currentFrame.txns : []} columns={childListColumns} rowKey="key" size="small" pagination={{ defaultPageSize: 20, showSizeChanger: true }} scroll={{ x: 1100 }} />
+              <Table dataSource={'txns' in currentFrame ? currentFrame.txns : []} columns={childListColumns} rowKey="key" pagination={{ defaultPageSize: 20, showSizeChanger: true }} scroll={{ x: 1100 }} />
             </Card>
           )
         ) : results !== null ? (
@@ -293,7 +288,7 @@ export default function Search() {
               pagination={{ defaultPageSize: 20, showSizeChanger: true, showQuickJumper: true }}
               locale={{ emptyText: 'No transactions match your search criteria.' }}
               toolBarRender={() => [
-                <Button key="export" icon={<DownloadOutlined />} size="small" onClick={handleExport}>Export</Button>,
+                <Button key="export" icon={<DownloadOutlined />} onClick={handleExport}>Export</Button>,
               ]}
             />
           </ProConfigProvider>
@@ -304,7 +299,7 @@ export default function Search() {
             title={<Text strong style={{ fontSize: nswTokens.typography.size.md }}>Recently viewed</Text>}
           >
             <List
-              size="small"
+             
               dataSource={recentlyViewed}
               renderItem={(item) => (
                 <List.Item style={{ cursor: 'pointer', padding: '8px 0' }} onClick={item.onClick}>
@@ -333,7 +328,7 @@ function TransactionDetail({ txn, onRemitterClick, onAccountClick, onAmountClick
   return (
     <div style={{ display: 'flex', gap: nswTokens.spacing.lg, flexWrap: 'wrap' }}>
       <Card style={{ borderRadius: nswTokens.borders.radius, flex: '1 1 500px' }} title={<Text strong>Transaction Details</Text>}>
-        <Descriptions column={2} size="small" bordered>
+        <Descriptions column={2} bordered>
           <Descriptions.Item label="Transaction ID">{txn.sourceReceiptId}</Descriptions.Item>
           <Descriptions.Item label="Trace / Bank Ref">{txn.trace}</Descriptions.Item>
           <Descriptions.Item label="Channel">{txn.paymentMethod}</Descriptions.Item>
