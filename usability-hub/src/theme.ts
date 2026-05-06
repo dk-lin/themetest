@@ -21,11 +21,12 @@ export const nswTokens = {
 /** Reusable style constants derived from tokens */
 export const pageHeader = {
   background: nswTokens.grey.white,
-  paddingTop: nswTokens.spacing.md,
-  paddingBottom: nswTokens.spacing.sm,
-  paddingLeft: nswTokens.spacing.lg,
-  paddingRight: nswTokens.spacing.lg,
+  padding: `0 ${nswTokens.spacing.lg}px`,
   borderBottom: '1px solid #f0f0f0',
+  height: 96,
+  display: 'flex',
+  flexDirection: 'column' as const,
+  justifyContent: 'center' as const,
 } as const;
 
 export const splitBorder = '1px solid #f0f0f0';
@@ -93,6 +94,7 @@ export const nswTheme: ThemeConfig = {
       cellPaddingBlock: 12,
       cellPaddingInlineSM: 12,
       cellPaddingBlockSM: 8,
+      colorText: nswTokens.grey['02'],
     },
     Typography: { linkDecoration: 'underline' },
     Layout: {
