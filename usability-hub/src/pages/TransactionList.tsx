@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { Typography, Button, Card, Table, Breadcrumb, Descriptions, Timeline } from 'antd';
-import { ArrowLeftOutlined, DownloadOutlined } from '@ant-design/icons';
+import { Typography, Button, Card, Table, Descriptions, Timeline } from 'antd';
+import { DownloadOutlined } from '@ant-design/icons';
 import StatusBadge from '../components/StatusBadge';
 import PageHeader from '../components/PageHeader';
 import ProTable from '@ant-design/pro-table';
 import type { ProColumns } from '@ant-design/pro-table';
 import { ProConfigProvider, enUSIntl } from '@ant-design/pro-provider';
-import { nswTokens, pageHeader } from '../theme';
+import { nswTokens } from '../theme';
 import rawData from './transactions.json';
 
 const { Text, Link } = Typography;
@@ -146,13 +146,7 @@ export default function TransactionList() {
 
     return (
       <>
-        <div style={{ ...pageHeader }}>
-          <Breadcrumb items={breadcrumbItems} />
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 8 }}>
-            <Button type="text" icon={<ArrowLeftOutlined />} onClick={goBack} />
-            <Text strong style={{ fontSize: nswTokens.typography.size.xl }}>{pageTitle}</Text>
-          </div>
-        </div>
+        <PageHeader breadcrumbItems={breadcrumbItems} title={pageTitle} onBack={goBack} />
         <div style={{ padding: 24 }}>
           {currentFrame.type === 'transaction' ? (
             <TransactionDetail txn={currentFrame.txn} onRemitterClick={openRemitter} onAccountClick={openAccount} onAmountClick={openAmount} onClientClick={openClient} />
@@ -238,7 +232,7 @@ function TransactionDetail({ txn, onRemitterClick, onAccountClick, onAmountClick
   return (
     <div style={{ display: 'flex', gap: nswTokens.spacing.lg, flexWrap: 'wrap' }}>
       <Card style={{ borderRadius: nswTokens.borders.radius, flex: '1 1 500px' }} title={<Text strong>Transaction Details</Text>}>
-        <Descriptions column={2} bordered>
+        <Descriptions column={2} bordered contentStyle={{ fontWeight: nswTokens.typography.weight.semibold }}>
           <Descriptions.Item label="Transaction ID">{txn.sourceReceiptId}</Descriptions.Item>
           <Descriptions.Item label="Trace">{txn.trace}</Descriptions.Item>
           <Descriptions.Item label="Channel">{txn.paymentMethod}</Descriptions.Item>
