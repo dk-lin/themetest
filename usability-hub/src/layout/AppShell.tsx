@@ -76,17 +76,18 @@ export default function AppShell() {
     <>
     <Layout style={{ height: '100vh', overflow: 'hidden' }}>
       {/* Masthead */}
-      <div style={{ background: nswTokens.brand.dark, padding: '8px 16px', flexShrink: 0 }}>
-        <Text style={{ color: '#fff', fontSize: 12, lineHeight: '18px' }}>A NSW Government website</Text>
+      <div style={{ background: nswTokens.brand.dark, padding: `${nswTokens.spacing.sm}px ${nswTokens.spacing.md}px`, flexShrink: 0 }}>
+        <Text style={{ color: nswTokens.grey.white, fontSize: nswTokens.typography.size.xs, lineHeight: '18px' }}>A NSW Government website</Text>
       </div>
 
       {/* Header */}
-      <Header style={{ background: '#fff', borderBottom: '1px solid #f0f0f0', display: 'flex', alignItems: 'center', height: 48, padding: '0 16px', lineHeight: '48px', flexShrink: 0 }}>
-        <img src="/nsw-government-logo.png" alt="NSW Government" style={{ height: 28, marginRight: nswTokens.spacing.sm }} />
-        <Text strong style={{ fontSize: 16, color: nswTokens.brand.dark, whiteSpace: 'nowrap', marginRight: nswTokens.spacing.lg }}>Payment Integrator</Text>
+      <Header style={{ background: nswTokens.grey.white, borderBottom: '1px solid #f0f0f0', display: 'flex', alignItems: 'center', height: 48, padding: `0 ${nswTokens.spacing.md}px`, lineHeight: '48px', flexShrink: 0 }}>
+        <img src="/nsw-government-logo.png" alt="NSW Government" style={{ height: 22, marginRight: nswTokens.spacing.sm }} />
+        <Text strong style={{ fontSize: nswTokens.typography.size.lg, color: nswTokens.brand.dark, whiteSpace: 'nowrap', marginRight: nswTokens.spacing.lg }}>Payment Integrator v1.0</Text>
         <div style={{ flex: 1 }} />
-        <Text type="secondary" style={{ marginRight: nswTokens.spacing.lg, fontSize: 14 }}>Status as 13:06 25/02/2026</Text>
-        <Text style={{ cursor: 'pointer', fontSize: 14 }} onClick={() => { logout(); navigate('/login'); }}>
+        <Text style={{ marginRight: nswTokens.spacing.md, fontSize: nswTokens.typography.size.sm, color: nswTokens.grey['02'] }}>Status as: 09SEP24 1324 AEST</Text>
+        <Text style={{ marginRight: nswTokens.spacing.md, fontSize: nswTokens.typography.size.sm, color: nswTokens.grey['02'] }}>Last login: 09SEP24 1324 AEST</Text>
+        <Text style={{ cursor: 'pointer', fontSize: nswTokens.typography.size.sm, fontWeight: nswTokens.typography.weight.bold, color: nswTokens.brand.dark, textDecoration: 'underline' }} onClick={() => { logout(); navigate('/login'); }}>
           Logout ({user})
         </Text>
       </Header>
