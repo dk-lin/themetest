@@ -81,8 +81,8 @@ export default function AppShell() {
       </div>
 
       {/* Header */}
-      <Header style={{ background: nswTokens.grey.white, borderBottom: '1px solid #f0f0f0', display: 'flex', alignItems: 'center', height: 48, padding: `0 ${nswTokens.spacing.md}px`, lineHeight: '48px', flexShrink: 0 }}>
-        <img src="/nsw-government-logo.png" alt="NSW Government" style={{ height: 22, marginRight: nswTokens.spacing.sm }} />
+      <Header style={{ background: nswTokens.grey.white, borderBottom: '1px solid #f0f0f0', display: 'flex', alignItems: 'center', height: 48, padding: `0 ${nswTokens.spacing.md}px`, lineHeight: '48px', flexShrink: 0, textAlign: 'left' }}>
+        <img src={`${import.meta.env.BASE_URL}nsw-government-logo.png`} alt="NSW Government" style={{ height: 22, marginRight: nswTokens.spacing.sm }} />
         <Text strong style={{ fontSize: nswTokens.typography.size.lg, color: nswTokens.brand.dark, whiteSpace: 'nowrap', marginRight: nswTokens.spacing.lg }}>Payment Integrator v1.0</Text>
         <div style={{ flex: 1 }} />
         <Text style={{ marginRight: nswTokens.spacing.md, fontSize: nswTokens.typography.size.sm, color: nswTokens.grey['02'] }}>Status as: 09SEP24 1324 AEST</Text>
