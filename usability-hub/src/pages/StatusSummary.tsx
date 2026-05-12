@@ -1,4 +1,4 @@
-import { Card, Badge, Table, Typography, Alert, Button } from 'antd';
+import { Card, Table, Typography, Alert, Button, Tooltip } from 'antd';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CheckOutlined, ExclamationOutlined } from '@ant-design/icons';
@@ -27,21 +27,24 @@ function SummaryStatCard({ title, rows, to, navigate }: { title: string; rows: {
   );
 }
 
-function ActionItemRow({ label, done, warning }: { label: string; done: boolean; warning?: boolean }) {
+function ActionItemRow({ label, done, warning, completedAt }: { label: string; done: boolean; warning?: boolean; completedAt?: string }) {
   const bg = warning ? nswTokens.status.warning : done ? nswTokens.status.success : nswTokens.grey['04'];
   const iconColor = warning ? nswTokens.grey.white : done ? nswTokens.grey.white : nswTokens.grey['03'];
+  const icon = (
+    <span style={{
+      display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+      width: nswTokens.spacing.md + 2, height: nswTokens.spacing.md + 2, borderRadius: '50%',
+      backgroundColor: bg,
+    }}>
+      {warning
+        ? <ExclamationOutlined style={{ fontSize: nswTokens.typography.size.xs - 2, color: iconColor }} />
+        : <CheckOutlined style={{ fontSize: nswTokens.typography.size.xs - 2, color: iconColor }} />}
+    </span>
+  );
   return (
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: `${nswTokens.spacing.xs}px 0` }}>
       <Text style={{ fontSize: nswTokens.typography.size.md, fontWeight: nswTokens.typography.weight.regular, color: nswTokens.grey['02'] }}>{label}</Text>
-      <span style={{
-        display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-        width: nswTokens.spacing.md + 2, height: nswTokens.spacing.md + 2, borderRadius: '50%',
-        backgroundColor: bg,
-      }}>
-        {warning
-          ? <ExclamationOutlined style={{ fontSize: nswTokens.typography.size.xs - 2, color: iconColor }} />
-          : <CheckOutlined style={{ fontSize: nswTokens.typography.size.xs - 2, color: iconColor }} />}
-      </span>
+      {done && completedAt ? <Tooltip title={`Completed: ${completedAt}`}>{icon}</Tooltip> : icon}
     </div>
   );
 }
@@ -83,8 +86,13 @@ export default function StatusSummary({ defaultAlert }: { defaultAlert?: boolean
     return () => window.removeEventListener('pi_scenario_change', scenarioHandler);
   }, []);
 
+  const isExported = scenario === 'exported';
+  const isPreImport = scenario === 'pre-import';
+
   // Derive source files based on scenario
-  const sourceFiles: SourceRow[] = baseSourceFiles.map(f => {
+  const sourceFiles: SourceRow[] = isPreImport
+    ? baseSourceFiles.map(f => ({ ...f, status: 'Missing' as const, count: 0, amount: 0 }))
+    : baseSourceFiles.map(f => {
     if (f.source === 'BPAY - Invoices') {
       if (scenario === 'file-error') return { ...f, status: 'Error' as const };
       if (scenario === 'file-missing') return { ...f, status: 'Missing' as const, count: 0, amount: 0 };
@@ -119,13 +127,12 @@ export default function StatusSummary({ defaultAlert }: { defaultAlert?: boolean
   const exportedFileCount = allFlat.filter(f => f.status === 'Exported').length;
   const errorCount = allFlat.filter(f => f.status === 'Error').length;
   const missingCount = allFlat.filter(f => f.status === 'Missing').length;
-  const hasErrors = errorCount > 0 || missingCount > 0;
+  const hasErrors = !isPreImport && (errorCount > 0 || missingCount > 0);
   const importedValue = allFlat.filter(f => f.status === 'Imported').reduce((s, f) => s + f.amount, 0);
   const fmtVal = (v: number) => '$' + v.toLocaleString('en-AU', { minimumFractionDigits: 2 });
 
-  const isExported = scenario === 'exported';
   const carriedOverErrors = isExported ? 0 : 157;
-  const errorsTodayCount = isExported ? 200 : 0;
+  const errorsTodayCount = isPreImport ? 0 : isExported ? 200 : 0;
   const totalErrors = carriedOverErrors + errorsTodayCount;
   const errorsValue = isExported ? '$254,444.35' : '$3,116,000.00';
   const exportedValue = isExported ? fmtVal(importedValue - 254444.35) : '$0.00';
@@ -134,7 +141,7 @@ export default function StatusSummary({ defaultAlert }: { defaultAlert?: boolean
   const sourceColumns = [
     { title: 'Source', dataIndex: 'source', key: 'source', width: '40%' },
     { title: 'Status', dataIndex: 'status', key: 'status', width: '20%',
-      render: (v: string) => <StatusBadge status={v} /> },
+      render: (v: string) => isPreImport ? <Text type="secondary">—</Text> : <StatusBadge status={v} /> },
     { title: 'Count', dataIndex: 'count', key: 'count', align: 'right' as const, width: '15%',
       render: (v: number) => v.toLocaleString() },
     { title: 'Total', dataIndex: 'amount', key: 'amount', align: 'right' as const, width: '25%',
@@ -146,7 +153,7 @@ export default function StatusSummary({ defaultAlert }: { defaultAlert?: boolean
 
   return (
     <>
-      <PageHeader breadcrumb="Payment integrator / Status" title="Status" extra={<Badge status="success" text="Pipeline health" />} />
+      <PageHeader breadcrumb="Payment integrator / Status" title="Status" />
       <div style={{ padding: 24 }}>
 
       {showAlert && <Alert
@@ -164,33 +171,33 @@ export default function StatusSummary({ defaultAlert }: { defaultAlert?: boolean
       <div className="status-cards">
           <Card style={{ borderRadius: nswTokens.borders.radius, display: 'flex', flexDirection: 'column' }} styles={{ body: { flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' } }}>
             <Text style={{ fontSize: nswTokens.typography.size.md, fontWeight: nswTokens.typography.weight.semibold, color: nswTokens.grey['01'], display: 'block', marginBottom: 'auto', paddingBottom: nswTokens.spacing.sm }}>Action Items</Text>
-            <ActionItemRow label="Import" done={importedCount + exportedFileCount > 0} warning={hasErrors} />
-            <ActionItemRow label="Primary export" done={isExported} />
+            <ActionItemRow label="Import" done={importedCount + exportedFileCount > 0} warning={hasErrors} completedAt={importedCount + exportedFileCount > 0 ? '20MAR25 0645 AEST' : undefined} />
+            <ActionItemRow label="Primary export" done={isExported} completedAt={isExported ? '20MAR25 1830 AEST' : undefined} />
             <ActionItemRow label="Secondary export" done={false} />
           </Card>
           <SummaryStatCard title="Files" to="/operations/file-management" navigate={navigate} rows={[
-            { label: 'Received', value: fileCount },
-            { label: 'Imported', value: importedCount + exportedFileCount },
-            { label: 'Exported', value: exportedFileCount },
-            { label: 'Errors', value: errorCount, color: errorCount > 0 ? nswTokens.status.error : undefined },
+            { label: 'Received', value: isPreImport ? '—' : fileCount },
+            { label: 'Imported', value: isPreImport ? '—' : importedCount + exportedFileCount },
+            { label: 'Exported', value: isPreImport ? '—' : exportedFileCount },
+            { label: 'Errors', value: isPreImport ? '—' : errorCount, color: errorCount > 0 && !isPreImport ? nswTokens.status.error : undefined },
           ]} />
           <SummaryStatCard title="Transactions" to="/reports/transactions" navigate={navigate} rows={[
-            { label: 'Imported', value: allFlat.filter(f => f.status === 'Imported' || f.status === 'Exported').reduce((s, f) => s + f.count, 0).toLocaleString() },
-            { label: 'Exported', value: exportedTxnCount.toLocaleString() },
-            { label: 'Errors', value: String(totalErrors), color: totalErrors > 0 ? nswTokens.status.error : undefined },
-            { label: 'Bank DR', value: '12', color: nswTokens.status.warning },
+            { label: 'Imported', value: isPreImport ? '—' : allFlat.filter(f => f.status === 'Imported' || f.status === 'Exported').reduce((s, f) => s + f.count, 0).toLocaleString() },
+            { label: 'Exported', value: isPreImport ? '—' : exportedTxnCount.toLocaleString() },
+            { label: "Today's errors", value: isPreImport ? '—' : String(totalErrors), color: totalErrors > 0 && !isPreImport ? nswTokens.status.error : undefined },
+            { label: 'Bank DR', value: isPreImport ? '—' : '12', color: !isPreImport ? nswTokens.status.warning : undefined },
           ]} />
           <SummaryStatCard title="Totals" to="/reconciliation/import" navigate={navigate} rows={[
-            { label: 'Imported', value: fmtVal(importedValue) },
-            { label: 'Exported', value: exportedValue },
-            { label: 'Errors', value: errorsValue, color: nswTokens.status.error },
-            { label: 'Bank DR', value: '-$45,230.10', color: nswTokens.status.warning },
+            { label: 'Imported', value: isPreImport ? '—' : fmtVal(importedValue) },
+            { label: 'Exported', value: isPreImport ? '—' : exportedValue },
+            { label: "Today's errors", value: isPreImport ? '—' : errorsValue, color: !isPreImport ? nswTokens.status.error : undefined },
+            { label: 'Bank DR', value: isPreImport ? '—' : '$45,230.10', color: !isPreImport ? nswTokens.status.warning : undefined },
           ]} />
           <Card hoverable onClick={() => navigate('/operations/error-resolution')} style={{ borderRadius: nswTokens.borders.radius, display: 'flex', flexDirection: 'column', cursor: 'pointer' }} styles={{ body: { flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' } }}>
             <Text style={{ fontSize: nswTokens.typography.size.md, fontWeight: nswTokens.typography.weight.semibold, color: nswTokens.grey['01'], display: 'block', marginBottom: 'auto', paddingBottom: nswTokens.spacing.sm }}>Error Resolution</Text>
-            <StatRow label="New errors" value={errorsTodayCount} color={errorsTodayCount > 0 ? nswTokens.status.error : undefined} />
-            <StatRow label="Existing errors" value={carriedOverErrors} color={carriedOverErrors > 0 ? nswTokens.status.error : undefined} />
-            <StatRow label="Over 60 days" value={Math.floor(carriedOverErrors * 0.4)} color={nswTokens.status.warning} />
+            <StatRow label="Today's errors" value={errorsTodayCount} color={errorsTodayCount > 0 ? nswTokens.status.error : undefined} />
+            <StatRow label="Carried over" value={carriedOverErrors} color={carriedOverErrors > 0 ? nswTokens.status.error : undefined} />
+            <StatRow label="Over 90 days" value={Math.floor(carriedOverErrors * 0.4)} color={nswTokens.status.warning} />
           </Card>
           <Card style={{ borderRadius: nswTokens.borders.radius, display: 'flex', flexDirection: 'column' }} styles={{ body: { flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' } }}>
             <Text style={{ fontSize: nswTokens.typography.size.md, fontWeight: nswTokens.typography.weight.semibold, color: nswTokens.grey['01'], display: 'block', marginBottom: 'auto', paddingBottom: nswTokens.spacing.sm }}>Awaiting Export</Text>
@@ -201,7 +208,7 @@ export default function StatusSummary({ defaultAlert }: { defaultAlert?: boolean
 
       <Card style={{ borderRadius: nswTokens.borders.radius }}
         variant="borderless"
-        title={<Text strong>Daily imports</Text>}
+        title="Daily imports"
         styles={{ header: { borderBottom: 'none', paddingBottom: 0 } }}
       >
             <Table
