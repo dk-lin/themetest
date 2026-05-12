@@ -25,7 +25,7 @@ const toDtg = (iso: string) => {
   const months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
   return String(d.getDate()).padStart(2,'0') + months[d.getMonth()] + String(d.getFullYear()).slice(2) + ' ' + String(d.getHours()).padStart(2,'0') + String(d.getMinutes()).padStart(2,'0') + ' AEST';
 };
-const statusOpts = ['Imported','Exported','Error','Suspense','Ready to export','Bank DR'];
+const statusOpts = ['Imported','Exported','Error','Suspense','Clean','Bank DR'];
 const revTypes = ['Payroll Tax','Land Tax','Stamp Duty','Mineral Royalty','Parking Space Levy',''];
 const retPeriods = ['Q1 2024','Q2 2024','Q3 2024','Q4 2024','FY2024',''];
 const fmtAud = (v: number) => '$' + v.toLocaleString('en-AU', { minimumFractionDigits: 2 });
@@ -108,17 +108,18 @@ export default function TransactionList() {
   const goToStackLevel = (index: number) => setNavStack(navStack.slice(0, index + 1));
 
   const childListColumns = [
-    { title: 'Channel', dataIndex: 'paymentMethod', width: 120, render: (v: string) => v },
-    { title: 'Transaction', dataIndex: 'sourceReceiptId', width: 130,
+    { title: 'Receipt date', dataIndex: 'receiptDate', width: 100, sorter: (a: Txn, b: Txn) => a.receiptDate.localeCompare(b.receiptDate), defaultSortOrder: 'descend' as const },
+    { title: 'Transaction ID', dataIndex: 'sourceReceiptId', width: 120,
       render: (_: string, r: Txn) => <Link onClick={() => openTransaction(r)}>{r.sourceReceiptId}</Link> },
-    { title: 'Trace', dataIndex: 'trace', width: 100 },
-    { title: 'Date', dataIndex: 'receiptDate', width: 100 },
-    { title: 'Client', dataIndex: 'clientId', width: 100,
+    { title: 'Trace ID', dataIndex: 'trace', width: 100 },
+    { title: 'Source', dataIndex: 'paymentMethod', width: 110 },
+    { title: 'Client', dataIndex: 'clientId', width: 70,
       render: (_: string, r: Txn) => <Link onClick={() => openClient(r.clientId, r.remitter)}>{r.clientId}</Link> },
     { title: 'Remitter', dataIndex: 'remitter', width: 180, ellipsis: true,
       render: (v: string) => <Link onClick={() => openRemitter(v)}>{v}</Link> },
-    { title: 'Status', dataIndex: 'status', width: 140, render: (v: string) => <StatusBadge status={v} /> },
-    { title: 'Amount', dataIndex: 'amount', align: 'right' as const, width: 130, render: (v: number) => fmtAud(v) },
+    { title: 'Revenue type', dataIndex: 'revenueType', width: 140, ellipsis: true },
+    { title: 'Status', dataIndex: 'status', width: 130, render: (v: string) => <StatusBadge status={v} /> },
+    { title: 'Amount', dataIndex: 'amount', align: 'right' as const, width: 140, render: (v: number) => fmtAud(v) },
   ];
 
   /* ── Child view rendering ── */
@@ -151,18 +152,16 @@ export default function TransactionList() {
           {currentFrame.type === 'transaction' ? (
             <TransactionDetail txn={currentFrame.txn} onRemitterClick={openRemitter} onAccountClick={openAccount} onAmountClick={openAmount} onClientClick={openClient} />
           ) : (
-            <Card style={{ borderRadius: nswTokens.borders.radius }}
-              variant="borderless"
-              styles={{ header: { borderBottom: 'none', paddingBottom: 0 } }}
-              title={<Text strong style={{ fontSize: nswTokens.typography.size.md }}>
-                {currentFrame.type === 'client' && `Transaction history for client ${currentFrame.clientId}`}
-                {currentFrame.type === 'remitter' && `All transactions from remitter: ${currentFrame.remitterName}`}
-                {currentFrame.type === 'account' && `Previous payments for account: ${currentFrame.account}`}
-                {currentFrame.type === 'amount' && `All transactions matching ${fmtAud(currentFrame.amount)}`}
-              </Text>}
-            >
-              <Table dataSource={'txns' in currentFrame ? currentFrame.txns : []} columns={childListColumns} rowKey="key" pagination={{ defaultPageSize: 20, showSizeChanger: true }} scroll={{ x: 1100 }} />
-            </Card>
+            <ProTable<Txn>
+              columns={childListColumns.map(col => ({ ...col, title: typeof col.title === 'string' ? <span style={{ whiteSpace: 'nowrap' }}>{col.title}</span> : col.title })) as ProColumns<Txn>[]}
+              dataSource={'txns' in currentFrame ? currentFrame.txns : []}
+              rowKey="key"
+              search={false}
+              headerTitle="Transactions"
+              options={false}
+              pagination={{ defaultPageSize: 50, showSizeChanger: true }}
+              scroll={{ x: 1200 }}
+            />
           )}
         </div>
       </>
@@ -171,20 +170,17 @@ export default function TransactionList() {
 
   /* ── Main table columns ── */
   const columns: ProColumns<Txn>[] = [
-    { title: 'Channel', dataIndex: 'paymentMethod', width: 110, filters: uv('paymentMethod'), onFilter: (v, r) => r.paymentMethod === v,
-      render: (_, r) => r.paymentMethod },
-    { title: 'Transaction', dataIndex: 'sourceReceiptId', width: 120,
+    { title: 'Receipt date', dataIndex: 'receiptDate', sorter: true, width: 100, defaultSortOrder: 'descend' },
+    { title: 'Transaction ID', dataIndex: 'sourceReceiptId', width: 120,
       render: (_, r) => <Link onClick={() => openTransaction(r)}>{r.sourceReceiptId}</Link> },
-    { title: 'Trace', dataIndex: 'trace', width: 100 },
-    { title: 'Date', dataIndex: 'receiptDate', sorter: true, width: 100, defaultSortOrder: 'descend' },
+    { title: 'Trace ID', dataIndex: 'trace', width: 100 },
+    { title: 'Source', dataIndex: 'paymentMethod', width: 110, filters: uv('paymentMethod'), onFilter: (v, r) => r.paymentMethod === v,
+      render: (_, r) => r.paymentMethod },
     { title: 'Client', dataIndex: 'clientId', width: 70,
       render: (_, r) => <Link onClick={() => openClient(r.clientId, r.remitter)}>{r.clientId}</Link> },
     { title: 'Remitter', dataIndex: 'remitter', width: 180, ellipsis: true,
       render: (_, r) => <Link onClick={() => openRemitter(r.remitter)}>{r.remitter}</Link> },
-    { title: 'Type', dataIndex: 'transactionType', width: 100,
-      render: (_, r) => r.transactionType },
-    { title: 'Revenue Type', dataIndex: 'revenueType', width: 160, ellipsis: true, filters: revTypes.filter(Boolean).map(r => ({ text: r, value: r })), onFilter: (v, r) => r.revenueType === v },
-    { title: 'Period', dataIndex: 'returnPeriod', width: 80, filters: retPeriods.filter(Boolean).map(r => ({ text: r, value: r })), onFilter: (v, r) => r.returnPeriod === v },
+    { title: 'Revenue type', dataIndex: 'revenueType', width: 160, ellipsis: true, filters: revTypes.filter(Boolean).map(r => ({ text: r, value: r })), onFilter: (v, r) => r.revenueType === v },
     { title: 'Status', dataIndex: 'status', width: 130, filters: statusOpts.map(s => ({ text: s, value: s })), onFilter: (v, r) => r.status === v,
       render: (_, r) => <StatusBadge status={r.status} /> },
     { title: 'Amount', dataIndex: 'amount', sorter: (a, b) => a.amount - b.amount, width: 140, align: 'right', fixed: 'right' as const,
@@ -205,7 +201,7 @@ export default function TransactionList() {
             dateFormatter="string"
             headerTitle="Transactions"
             options={{ reload: true, density: true, setting: true, fullScreen: true }}
-            defaultSize="small"
+           
             columnsState={{ persistenceType: 'localStorage', persistenceKey: 'pi-txn-cols-v3' }}
             scroll={{ x: 1400 }}
             pagination={{ defaultPageSize: 50, showSizeChanger: true, showQuickJumper: true, pageSizeOptions: ['50','100','200','500'] }}
@@ -231,37 +227,35 @@ function TransactionDetail({ txn, onRemitterClick, onAccountClick, onAmountClick
 }) {
   return (
     <div style={{ display: 'flex', gap: nswTokens.spacing.lg, flexWrap: 'wrap' }}>
-      <Card style={{ borderRadius: nswTokens.borders.radius, flex: '1 1 500px' }} title={<Text strong>Transaction Details</Text>}>
+      <Card style={{ borderRadius: nswTokens.borders.radius, flex: '1 1 500px' }} title="Transaction details">
         <Descriptions column={2} bordered contentStyle={{ fontWeight: nswTokens.typography.weight.semibold }}>
           <Descriptions.Item label="Transaction ID">{txn.sourceReceiptId}</Descriptions.Item>
-          <Descriptions.Item label="Trace">{txn.trace}</Descriptions.Item>
-          <Descriptions.Item label="Channel">{txn.paymentMethod}</Descriptions.Item>
+          <Descriptions.Item label="Trace ID">{txn.trace}</Descriptions.Item>
+          <Descriptions.Item label="Source">{txn.paymentMethod}</Descriptions.Item>
           <Descriptions.Item label="Type">{txn.transactionType}</Descriptions.Item>
-          <Descriptions.Item label="Receipt Date">{txn.receiptDate}</Descriptions.Item>
-          <Descriptions.Item label="Import Date">{txn.importDate}</Descriptions.Item>
+          <Descriptions.Item label="Receipt date">{txn.receiptDate}</Descriptions.Item>
+          <Descriptions.Item label="Import date">{txn.importDate}</Descriptions.Item>
           <Descriptions.Item label="Status"><StatusBadge status={txn.status} /></Descriptions.Item>
-          <Descriptions.Item label="Credit / Debit">{txn.creditDebit}</Descriptions.Item>
-          <Descriptions.Item label="Amount">
-            <Link onClick={() => onAmountClick(txn.amount)}>{fmtAud(txn.amount)}</Link>
-          </Descriptions.Item>
-          <Descriptions.Item label="Client ID">
+          <Descriptions.Item label="Credit / debit">{txn.creditDebit}</Descriptions.Item>
+          <Descriptions.Item label="Amount">{fmtAud(txn.amount)}</Descriptions.Item>
+          <Descriptions.Item label="Client">
             <Link onClick={() => onClientClick(txn.clientId, txn.remitter)}>{txn.clientId}</Link>
           </Descriptions.Item>
           <Descriptions.Item label="Remitter">
             <Link onClick={() => onRemitterClick(txn.remitter)}>{txn.remitter}</Link>
           </Descriptions.Item>
-          <Descriptions.Item label="Account Number">
+          <Descriptions.Item label="Account number">
             {txn.paymentMethod === 'Direct Debit'
               ? <Link onClick={() => onAccountClick(txn.customerAccount)}>{txn.customerAccount}</Link>
               : <Text type="secondary">—</Text>}
           </Descriptions.Item>
           <Descriptions.Item label="BSB">{txn.customerBsb || '—'}</Descriptions.Item>
-          <Descriptions.Item label="Revenue Type">{txn.revenueType || '—'}</Descriptions.Item>
+          <Descriptions.Item label="Revenue type">{txn.revenueType || '—'}</Descriptions.Item>
           <Descriptions.Item label="Period">{txn.returnPeriod || '—'}</Descriptions.Item>
           <Descriptions.Item label="Details">{txn.sourceDetails}</Descriptions.Item>
         </Descriptions>
       </Card>
-      <Card style={{ borderRadius: nswTokens.borders.radius, flex: '0 0 280px' }} title={<Text strong>Processing History</Text>}>
+      <Card style={{ borderRadius: nswTokens.borders.radius, flex: '0 0 280px' }} title="Processing history">
         <Timeline items={[
           { color: 'green', children: <><Text strong style={{ fontSize: nswTokens.typography.size.xs }}>Received</Text><br /><Text type="secondary" style={{ fontSize: nswTokens.typography.size.xs }}>{toDtg(txn.importDate)}</Text></> },
           { color: 'green', children: <><Text strong style={{ fontSize: nswTokens.typography.size.xs }}>Imported</Text><br /><Text type="secondary" style={{ fontSize: nswTokens.typography.size.xs }}>{toDtg(txn.importDate)}</Text></> },
