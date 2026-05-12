@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
-import { Layout, Menu, ConfigProvider, Typography, Badge, FloatButton, Drawer, Radio, Space, Divider, Button } from 'antd';
+import { Layout, Menu, ConfigProvider, Typography, Badge, FloatButton, Drawer, Radio, Space, Divider, Button, Dropdown } from 'antd';
+import type { MenuProps } from 'antd';
 import {
   MenuFoldOutlined, MenuUnfoldOutlined, DashboardOutlined, ToolOutlined,
   SearchOutlined, AuditOutlined, BarChartOutlined, SettingOutlined, ControlOutlined, ReloadOutlined,
+  UserOutlined, LogoutOutlined, DownOutlined,
 } from '@ant-design/icons';
 import { useAuth } from '../auth';
 import { nswTokens } from '../theme';
@@ -14,7 +16,7 @@ const { Text } = Typography;
 const menuItems = [
   { key: '/status', icon: <DashboardOutlined />, label: 'Status' },
   { key: '/operations', icon: <ToolOutlined />, label: 'Operations', children: [
-    { key: '/operations/error-resolution', label: <span>Error resolution <Badge count={157} size="small" style={{ marginLeft: 4, backgroundColor: '#B81237' }} /></span> },
+    { key: '/operations/error-resolution', label: <span>Error resolution <Badge count={157} size="small" style={{ marginLeft: 4, backgroundColor: nswTokens.status.error }} /></span> },
     { key: '/operations/file-management', label: 'File management' },
     { key: '/operations/suspense-management', label: 'Suspense management' },
   ]},
@@ -39,10 +41,10 @@ const menuItems = [
 ];
 
 const siderTheme = { components: { Menu: {
-  itemColor: 'rgba(0,0,0,0.85)', itemHoverColor: nswTokens.brand.dark, itemHoverBg: nswTokens.grey.offWhite,
+  itemColor: nswTokens.grey['01'], itemHoverColor: nswTokens.brand.dark, itemHoverBg: nswTokens.grey.offWhite,
   itemSelectedColor: nswTokens.brand.dark, itemSelectedBg: nswTokens.brand.light,
   itemBg: 'transparent', subMenuItemBg: 'transparent',
-  itemBorderRadius: 0, activeBarBorderWidth: 3, fontSize: 14, itemHeight: 40,
+  itemBorderRadius: 0, activeBarBorderWidth: 3, fontSize: nswTokens.typography.size.md, itemHeight: 40,
 }}};
 
 export default function AppShell() {
@@ -60,6 +62,7 @@ export default function AppShell() {
     window.dispatchEvent(new Event('pi_scenario_change'));
   };
   const scenarios = [
+    { key: 'pre-import', label: 'Pre-import (no data)' },
     { key: 'happy', label: 'Happy path' },
     { key: 'file-error', label: 'File error (BPAY)' },
     { key: 'file-missing', label: 'File missing (BPAY)' },
@@ -72,6 +75,13 @@ export default function AppShell() {
     .filter((m) => m.children?.some((c) => selectedKey.startsWith(c.key)))
     .map((m) => m.key);
 
+  const avatarMenuItems: MenuProps['items'] = [
+    { key: 'status', label: <Text style={{ fontSize: nswTokens.typography.size.sm, color: nswTokens.grey['02'] }}>Status as: 09SEP24 1324 AEST</Text>, disabled: true },
+    { key: 'login', label: <Text style={{ fontSize: nswTokens.typography.size.sm, color: nswTokens.grey['02'] }}>Last login: 09SEP24 1324 AEST</Text>, disabled: true },
+    { type: 'divider' },
+    { key: 'logout', label: 'Log out', icon: <LogoutOutlined />, danger: true },
+  ];
+
   return (
     <>
     <Layout style={{ height: '100vh', overflow: 'hidden' }}>
@@ -81,15 +91,17 @@ export default function AppShell() {
       </div>
 
       {/* Header */}
-      <Header style={{ background: nswTokens.grey.white, borderBottom: '1px solid #f0f0f0', display: 'flex', alignItems: 'center', height: 48, padding: `0 ${nswTokens.spacing.md}px`, lineHeight: '48px', flexShrink: 0, textAlign: 'left' }}>
-        <img src={`${import.meta.env.BASE_URL}nsw-government-logo.png`} alt="NSW Government" style={{ height: 22, marginRight: nswTokens.spacing.sm }} />
-        <Text strong style={{ fontSize: nswTokens.typography.size.lg, color: nswTokens.brand.dark, whiteSpace: 'nowrap', marginRight: nswTokens.spacing.lg }}>Payment Integrator v1.0</Text>
+      <Header style={{ background: nswTokens.grey.white, borderBottom: '1px solid #f0f0f0', display: 'flex', alignItems: 'center', height: 84, padding: `0 ${nswTokens.spacing.lg}px`, lineHeight: '84px', flexShrink: 0, textAlign: 'left', overflow: 'hidden' }}>
+        <img src={`${import.meta.env.BASE_URL}nsw-government-logo.png`} alt="NSW Government" style={{ height: 38, marginRight: nswTokens.spacing.md }} />
+        <Text strong style={{ fontSize: nswTokens.typography.size.xl, color: nswTokens.brand.dark, whiteSpace: 'nowrap', marginRight: nswTokens.spacing.lg, cursor: 'pointer' }} onClick={() => navigate('/status')}>Payment Integrator v1.0</Text>
         <div style={{ flex: 1 }} />
-        <Text style={{ marginRight: nswTokens.spacing.md, fontSize: nswTokens.typography.size.sm, color: nswTokens.grey['02'] }}>Status as: 09SEP24 1324 AEST</Text>
-        <Text style={{ marginRight: nswTokens.spacing.md, fontSize: nswTokens.typography.size.sm, color: nswTokens.grey['02'] }}>Last login: 09SEP24 1324 AEST</Text>
-        <Text style={{ cursor: 'pointer', fontSize: nswTokens.typography.size.sm, fontWeight: nswTokens.typography.weight.bold, color: nswTokens.brand.dark, textDecoration: 'underline' }} onClick={() => { logout(); navigate('/login'); }}>
-          Logout ({user})
-        </Text>
+        <Dropdown menu={{ items: avatarMenuItems, onClick: (info) => { if (info.key === 'logout') { logout(); navigate('/login'); } } }} trigger={['hover']}>
+          <Space style={{ cursor: 'pointer' }}>
+            <UserOutlined style={{ fontSize: nswTokens.typography.size.md, color: nswTokens.grey['02'] }} />
+            <Text style={{ fontSize: nswTokens.typography.size.sm, color: nswTokens.grey['02'] }}>{user}</Text>
+            <DownOutlined style={{ fontSize: 10, color: nswTokens.grey['02'] }} />
+          </Space>
+        </Dropdown>
       </Header>
 
       {/* Body */}
@@ -100,7 +112,7 @@ export default function AppShell() {
               {collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
             </div>
           }
-          style={{ background: '#fff', borderRight: '1px solid #f0f0f0', overflow: 'hidden' }}>
+          style={{ background: nswTokens.grey.white, borderRight: '1px solid #f0f0f0', overflow: 'hidden' }}>
           <ConfigProvider theme={siderTheme}>
             <Menu
               mode="inline"
@@ -114,7 +126,7 @@ export default function AppShell() {
           </ConfigProvider>
         </Sider>
 
-        <Content style={{ overflow: 'auto', background: '#F5F5F5' }}>
+        <Content style={{ overflow: 'auto', background: nswTokens.grey.offWhite }}>
           <Outlet />
         </Content>
       </Layout>
@@ -128,7 +140,7 @@ export default function AppShell() {
     />
 
     <Drawer title="Test controls" open={drawerOpen} onClose={() => setDrawerOpen(false)} width={320}>
-      <Text type="secondary" style={{ display: 'block', marginBottom: 16, fontSize: 13 }}>
+      <Text type="secondary" style={{ display: 'block', marginBottom: nswTokens.spacing.md, fontSize: nswTokens.typography.size.sm }}>
         Select a scenario to control the Status page state.
       </Text>
       <Radio.Group value={scenario} onChange={(e) => changeScenario(e.target.value)} style={{ width: '100%' }}>

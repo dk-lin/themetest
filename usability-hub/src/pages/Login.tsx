@@ -14,7 +14,7 @@ export default function Login() {
   const handleLogin = () => {
     setLoading(true);
     setTimeout(() => {
-      login(email || 'demo@revenue.nsw.gov.au');
+      login(email || 'John Smith');
       navigate('/status', { replace: true });
     }, 800);
   };

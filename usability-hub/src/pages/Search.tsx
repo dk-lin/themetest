@@ -1,12 +1,13 @@
-import { useState, useRef } from 'react';
-import { Typography, Card, Input, Button, DatePicker, Table, Form, message, Descriptions, Timeline, List } from 'antd';
-import { SearchOutlined, DownloadOutlined, ClockCircleOutlined } from '@ant-design/icons';
+import { useState } from 'react';
+import { Typography, Button, message, Descriptions, Timeline, Card, InputNumber } from 'antd';
+import { SearchOutlined, DownloadOutlined } from '@ant-design/icons';
 import StatusBadge from '../components/StatusBadge';
 import PageHeader from '../components/PageHeader';
 import ProTable from '@ant-design/pro-table';
 import type { ProColumns } from '@ant-design/pro-table';
 import { ProConfigProvider, enUSIntl } from '@ant-design/pro-provider';
 import { nswTokens } from '../theme';
+import dayjs from 'dayjs';
 import rawData from './transactions.json';
 
 const { Text, Link } = Typography;
@@ -25,7 +26,7 @@ const toDtg = (iso: string) => {
   const months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
   return String(d.getDate()).padStart(2,'0') + months[d.getMonth()] + String(d.getFullYear()).slice(2) + ' ' + String(d.getHours()).padStart(2,'0') + String(d.getMinutes()).padStart(2,'0') + ' AEST';
 };
-const statusOpts = ['Imported','Exported','Error','Suspense','Ready to export','Bank DR'];
+const statusOpts = ['Imported','Exported','Error','Suspense','Clean','Bank DR'];
 const revTypes = ['Payroll Tax','Land Tax','Stamp Duty','Mineral Royalty','Parking Space Levy','Gaming & Wagering','Health Insurance Levy','Emergency Services Levy','Fines & Penalties','Other'];
 const retPeriods = ['Q1 2024','Q2 2024','Q3 2024','Q4 2024','FY2024'];
 const fmtAud = (v: number) => '$' + v.toLocaleString('en-AU', { minimumFractionDigits: 2 });
@@ -71,47 +72,14 @@ function isEntityFrame(f: NavFrame): boolean {
   return f.type === 'client' || f.type === 'remitter';
 }
 
-type RecentItem = { label: string; type: string; onClick: () => void };
-
 export default function Search() {
   const [results, setResults] = useState<Txn[] | null>(null);
-  const [loading, setLoading] = useState(false);
   const [navStack, setNavStack] = useState<NavFrame[]>([]);
-  const [recentlyViewed, setRecentlyViewed] = useState<RecentItem[]>([]);
-  const recentRef = useRef<RecentItem[]>([]);
-
-  const addRecent = (label: string, type: string, onClick: () => void) => {
-    const filtered = recentRef.current.filter(r => r.label !== label);
-    const updated = [{ label, type, onClick }, ...filtered].slice(0, 8);
-    recentRef.current = updated;
-    setRecentlyViewed(updated);
-  };
-
-  const onSearch = (values: any) => {
-    setLoading(true);
-    setNavStack([]);
-    setTimeout(() => {
-      let filtered = allTxns;
-      if (values.client) filtered = filtered.filter(t => t.remitter.toLowerCase().includes(values.client.toLowerCase()) || t.clientId.toLowerCase().includes(values.client.toLowerCase()));
-      if (values.transactionId) filtered = filtered.filter(t => t.sourceReceiptId.toLowerCase().includes(values.transactionId.toLowerCase()));
-      if (values.amount) {
-        const cleanAmount = parseFloat(String(values.amount).replace(/[$,\s]/g, ''));
-        if (!isNaN(cleanAmount)) filtered = filtered.filter(t => Math.abs(t.amount - cleanAmount) < 0.01);
-      }
-      if (values.fromDate) {
-        const from = values.fromDate.format('DD/MM/YYYY');
-        filtered = filtered.filter(t => t.receiptDate >= from);
-      }
-      setResults(filtered);
-      setLoading(false);
-    }, 500);
-  };
 
   const handleExport = () => message.success('Exported to Excel');
 
   // Push a Transaction — child of entity, or direct from root. Max depth 3.
   const openTransaction = (txn: Txn) => {
-    addRecent(`Transaction: ${txn.sourceReceiptId}`, 'Transaction', () => openTransaction(txn));
     const currentFrame = navStack[navStack.length - 1];
     if (currentFrame && isEntityFrame(currentFrame) && navStack.length < 3) {
       setNavStack([...navStack, { type: 'transaction', txn }]);
@@ -122,7 +90,6 @@ export default function Search() {
 
   // Open Client — replaces entity at same level, pushes from transaction (up to depth 3)
   const openClient = (clientId: string, clientName: string) => {
-    addRecent(`Client: ${clientId}`, 'Client', () => openClient(clientId, clientName));
     const clientFrame: NavFrame = { type: 'client', clientId, clientName, txns: allTxns.filter(t => t.clientId === clientId) };
     const currentFrame = navStack[navStack.length - 1];
     if (currentFrame && isEntityFrame(currentFrame)) {
@@ -136,7 +103,6 @@ export default function Search() {
 
   // Open Remitter — replaces entity at same level, pushes from transaction (up to depth 3)
   const openRemitter = (remitterName: string) => {
-    addRecent(`Remitter: ${remitterName}`, 'Remitter', () => openRemitter(remitterName));
     const remitterFrame: NavFrame = { type: 'remitter', remitterName, txns: allTxns.filter(t => t.remitter === remitterName) };
     const currentFrame = navStack[navStack.length - 1];
     if (currentFrame && isEntityFrame(currentFrame)) {
@@ -161,59 +127,91 @@ export default function Search() {
   const goToStackLevel = (index: number) => setNavStack(navStack.slice(0, index + 1));
 
   const resultColumns: ProColumns<Txn>[] = [
-    { title: 'Channel', dataIndex: 'paymentMethod', width: 110, filters: [...new Set(allTxns.map(t => t.paymentMethod))].map(v => ({ text: v, value: v })), onFilter: (v, r) => r.paymentMethod === v },
-    { title: 'Transaction', dataIndex: 'sourceReceiptId', width: 120,
+    { title: 'Receipt date', dataIndex: 'receiptDate', width: 100, sorter: true, defaultSortOrder: 'descend', hideInSearch: true },
+    { title: 'Transaction ID', dataIndex: 'sourceReceiptId', width: 120, hideInSearch: true,
       render: (_, r) => <Link onClick={() => openTransaction(r)}>{r.sourceReceiptId}</Link> },
-    { title: 'Trace / Bank Ref', dataIndex: 'trace', width: 105 },
-    { title: 'Date', dataIndex: 'receiptDate', width: 100, sorter: true, defaultSortOrder: 'descend' },
+    { title: 'Trace ID', dataIndex: 'trace', width: 100, hideInSearch: true },
+    { title: 'Source', dataIndex: 'paymentMethod', width: 110, filters: [...new Set(allTxns.map(t => t.paymentMethod))].map(v => ({ text: v, value: v })), onFilter: (v, r) => r.paymentMethod === v, hideInSearch: true },
+    { title: 'Client', dataIndex: 'clientId', width: 70, filters: [...new Set(allTxns.map(t => t.clientId))].map(v => ({ text: v, value: v })), onFilter: (v, r) => r.clientId === v, hideInSearch: true,
+      render: (_, r) => <Link onClick={() => openClient(r.clientId, r.remitter)}>{r.clientId}</Link> },
+    { title: 'Remitter', dataIndex: 'remitter', width: 180, ellipsis: true, filters: [...new Set(allTxns.map(t => t.remitter))].slice(0, 20).map(v => ({ text: v, value: v })), onFilter: (v, r) => r.remitter === v, hideInSearch: true,
+      render: (_, r) => <Link onClick={() => openRemitter(r.remitter)}>{r.remitter}</Link> },
+    { title: 'Revenue type', dataIndex: 'revenueType', width: 160, ellipsis: true, filters: revTypes.filter(Boolean).map(v => ({ text: v, value: v })), onFilter: (v, r) => r.revenueType === v, hideInSearch: true },
+    { title: 'Status', dataIndex: 'status', width: 130, filters: statusOpts.map(s => ({ text: s, value: s })), onFilter: (v, r) => r.status === v, hideInSearch: true,
+      render: (_, r) => <StatusBadge status={r.status} /> },
+    { title: 'Amount', dataIndex: 'amount', sorter: (a, b) => a.amount - b.amount, width: 140, align: 'right', fixed: 'right' as const, hideInSearch: true,
+      render: (_, r) => fmtAud(r.amount) },
+    // Search-only fields
+    { title: 'Transaction ID', dataIndex: 'transactionId', hideInTable: true, fieldProps: { placeholder: 'SR-7892084' } },
+    { title: 'Client ID', dataIndex: 'clientId_search', hideInTable: true, fieldProps: { placeholder: 'CL-001' } },
+    { title: 'Remitter', dataIndex: 'remitter_search', hideInTable: true, fieldProps: { placeholder: 'Silver Linings Pty Ltd' } },
+    { title: 'From date', dataIndex: 'fromDate', valueType: 'date', hideInTable: true, initialValue: dayjs().subtract(24, 'month'), fieldProps: { format: 'DD/MM/YYYY' } },
+    { title: 'Amount from', dataIndex: 'amountFrom', hideInTable: true, fieldProps: { prefix: '$', placeholder: '1,000' }, renderFormItem: () => <InputNumber placeholder="1,000" prefix="$" style={{ width: '100%' }} /> },
+    { title: 'Amount to', dataIndex: 'amountTo', hideInTable: true, fieldProps: { prefix: '$', placeholder: '50,000' }, renderFormItem: () => <InputNumber placeholder="50,000" prefix="$" style={{ width: '100%' }} /> },
+  ];
+
+  const childListColumns: ProColumns<Txn>[] = [
+    { title: 'Receipt date', dataIndex: 'receiptDate', width: 100, sorter: (a, b) => a.receiptDate.localeCompare(b.receiptDate), defaultSortOrder: 'descend' },
+    { title: 'Transaction ID', dataIndex: 'sourceReceiptId', width: 120,
+      render: (_, r) => <Link onClick={() => openTransaction(r)}>{r.sourceReceiptId}</Link> },
+    { title: 'Trace ID', dataIndex: 'trace', width: 100 },
+    { title: 'Source', dataIndex: 'paymentMethod', width: 110 },
     { title: 'Client', dataIndex: 'clientId', width: 70,
       render: (_, r) => <Link onClick={() => openClient(r.clientId, r.remitter)}>{r.clientId}</Link> },
     { title: 'Remitter', dataIndex: 'remitter', width: 180, ellipsis: true,
       render: (_, r) => <Link onClick={() => openRemitter(r.remitter)}>{r.remitter}</Link> },
-    { title: 'Revenue Type', dataIndex: 'revenueType', width: 160, ellipsis: true, filters: revTypes.filter(Boolean).map(v => ({ text: v, value: v })), onFilter: (v, r) => r.revenueType === v },
-    { title: 'Period', dataIndex: 'returnPeriod', width: 80, filters: retPeriods.filter(Boolean).map(v => ({ text: v, value: v })), onFilter: (v, r) => r.returnPeriod === v },
-    { title: 'Status', dataIndex: 'status', width: 130, filters: statusOpts.map(s => ({ text: s, value: s })), onFilter: (v, r) => r.status === v,
-      render: (_, r) => <StatusBadge status={r.status} /> },
-    { title: 'Amount', dataIndex: 'amount', sorter: (a, b) => a.amount - b.amount, width: 140, align: 'right', fixed: 'right' as const,
-      render: (_, r) => <Link onClick={() => openAmount(r.amount)}>{fmtAud(r.amount)}</Link> },
+    { title: 'Revenue type', dataIndex: 'revenueType', width: 140, ellipsis: true },
+    { title: 'Status', dataIndex: 'status', width: 130, render: (_, r) => <StatusBadge status={r.status} /> },
+    { title: 'Amount', dataIndex: 'amount', align: 'right', width: 140, render: (_, r) => fmtAud(r.amount) },
   ];
 
-  const childListColumns = [
-    { title: 'Channel', dataIndex: 'paymentMethod', width: 120, render: (v: string) => v },
-    { title: 'Transaction', dataIndex: 'sourceReceiptId', width: 130,
-      render: (_: string, r: Txn) => <Link onClick={() => openTransaction(r)}>{r.sourceReceiptId}</Link> },
-    { title: 'Trace / Bank Ref', dataIndex: 'trace', width: 110 },
-    { title: 'Date', dataIndex: 'receiptDate', width: 100 },
-    { title: 'Client', dataIndex: 'clientId', width: 100,
-      render: (_: string, r: Txn) => <Link onClick={() => openClient(r.clientId, r.remitter)}>{r.clientId}</Link> },
-    { title: 'Remitter', dataIndex: 'remitter', width: 180, ellipsis: true,
-      render: (v: string) => <Link onClick={() => openRemitter(v)}>{v}</Link> },
-    { title: 'Status', dataIndex: 'status', width: 140, render: (v: string) => <StatusBadge status={v} /> },
-    { title: 'Amount', dataIndex: 'amount', align: 'right' as const, width: 130, render: (v: number) => fmtAud(v) },
-  ];
+  const handleSearchSubmit = (params: any) => {
+    setNavStack([]);
+    let filtered = allTxns;
+    const transactionId = params.transactionId;
+    const clientId = params.clientId_search;
+    const remitter = params.remitter_search;
+    if (transactionId) filtered = filtered.filter(t => t.sourceReceiptId.toLowerCase().includes(transactionId.toLowerCase()));
+    if (clientId) filtered = filtered.filter(t => t.clientId.toLowerCase().includes(clientId.toLowerCase()));
+    if (remitter) filtered = filtered.filter(t => t.remitter.toLowerCase().includes(remitter.toLowerCase()));
+    if (params.amountFrom || params.amountTo) {
+      const from = params.amountFrom || 0;
+      const to = params.amountTo || Infinity;
+      filtered = filtered.filter(t => t.amount >= from && t.amount <= to);
+    }
+    if (params.fromDate) {
+      const fromStr = typeof params.fromDate === 'string' ? params.fromDate : dayjs(params.fromDate).format('DD/MM/YYYY');
+      if (fromStr) filtered = filtered.filter(t => t.receiptDate >= fromStr);
+    }
 
-  /* ── Search form (always visible) ── */
-  const searchCard = (
-    <Card style={{ borderRadius: nswTokens.borders.radius, marginBottom: nswTokens.spacing.lg }}>
-      <Form layout="inline" onFinish={onSearch} style={{ flexWrap: 'wrap', gap: 8 }}>
-        <Form.Item name="client" style={{ marginBottom: 8 }}>
-          <Input placeholder="Client" allowClear style={{ width: 200 }} />
-        </Form.Item>
-        <Form.Item name="transactionId" style={{ marginBottom: 8 }}>
-          <Input placeholder="Transaction ID" allowClear style={{ width: 180 }} />
-        </Form.Item>
-        <Form.Item name="amount" style={{ marginBottom: 8 }}>
-          <Input placeholder="Amount" allowClear style={{ width: 140 }} prefix="$" />
-        </Form.Item>
-        <Form.Item name="fromDate" style={{ marginBottom: 8 }}>
-          <DatePicker placeholder="From date" format="DD/MM/YYYY" style={{ width: 160 }} />
-        </Form.Item>
-        <Form.Item style={{ marginBottom: 8 }}>
-          <Button type="primary" htmlType="submit" icon={<SearchOutlined />} loading={loading}>Search</Button>
-        </Form.Item>
-      </Form>
-    </Card>
-  );
+    // Exact match navigation
+    if (transactionId && !clientId && !remitter) {
+      const exactTx = filtered.find(t => t.sourceReceiptId.toLowerCase() === transactionId.toLowerCase());
+      if (exactTx && filtered.length === 1) {
+        setResults(filtered);
+        openTransaction(exactTx);
+        return;
+      }
+    }
+    if (clientId && !transactionId && !remitter) {
+      const exactClient = allTxns.find(t => t.clientId.toLowerCase() === clientId.toLowerCase());
+      if (exactClient && filtered.length === allTxns.filter(t => t.clientId === exactClient.clientId).length) {
+        setResults(filtered);
+        openClient(exactClient.clientId, exactClient.remitter);
+        return;
+      }
+    }
+    if (remitter && !transactionId && !clientId) {
+      const exactRemitter = allTxns.find(t => t.remitter.toLowerCase() === remitter.toLowerCase());
+      if (exactRemitter && filtered.length === allTxns.filter(t => t.remitter === exactRemitter.remitter).length) {
+        setResults(filtered);
+        openRemitter(exactRemitter.remitter);
+        return;
+      }
+    }
+
+    setResults(filtered);
+  };
 
   /* ── Build breadcrumb for drill-down ── */
   const inDrillDown = navStack.length > 0;
@@ -247,64 +245,55 @@ export default function Search() {
       ) : (
         <PageHeader breadcrumb="Payment integrator / Search" title="Search" />
       )}
-      <div style={{ padding: 24 }}>
-        {searchCard}
+      <div style={{ padding: nswTokens.spacing.lg }}>
+        {/* Search form — always visible */}
+        <ProConfigProvider intl={enUSIntl}>
+          <ProTable<Txn>
+            dataSource={results || []}
+            columns={resultColumns}
+            rowKey="key"
+            search={{
+              labelWidth: 'auto',
+              defaultCollapsed: true,
+              optionRender: (searchConfig, formProps) => [
+                <Button key="reset" onClick={() => { formProps.form?.resetFields(); setResults(null); setNavStack([]); }}>Reset</Button>,
+                <Button key="search" type="primary" onClick={() => formProps.form?.submit()} icon={<SearchOutlined />}>Search</Button>,
+              ],
+            }}
+            onSubmit={handleSearchSubmit}
+            onReset={() => { setResults(null); setNavStack([]); }}
+            dateFormatter="string"
+            headerTitle={results && !inDrillDown ? 'Transactions' : undefined}
+            options={results && !inDrillDown ? { reload: false, density: true, setting: true, fullScreen: true } : false}
+            scroll={results && !inDrillDown ? { x: 1400 } : undefined}
+            showHeader={!!results && !inDrillDown}
+            pagination={{ defaultPageSize: 50, showSizeChanger: true, showQuickJumper: true }}
+            tableRender={(_, dom) => results !== null && !inDrillDown ? dom : null}
+            toolBarRender={() => results && !inDrillDown ? [
+              <Button key="export" icon={<DownloadOutlined />} onClick={handleExport}>Export</Button>,
+            ] : []}
+          />
+        </ProConfigProvider>
 
-        {inDrillDown && currentFrame ? (
+        {/* Drill-down content */}
+        {inDrillDown && currentFrame && (
           currentFrame.type === 'transaction' ? (
             <TransactionDetail txn={currentFrame.txn} onRemitterClick={openRemitter} onAccountClick={openAccount} onAmountClick={openAmount} onClientClick={openClient} />
           ) : (
-            <Card style={{ borderRadius: nswTokens.borders.radius }}
-              variant="borderless"
-              styles={{ header: { borderBottom: 'none', paddingBottom: 0 } }}
-              title={<Text strong style={{ fontSize: nswTokens.typography.size.md }}>
-                {currentFrame.type === 'client' && `Transaction history for client ${currentFrame.clientId}`}
-                {currentFrame.type === 'remitter' && `All transactions from remitter: ${currentFrame.remitterName}`}
-                {currentFrame.type === 'account' && `Previous payments for account: ${currentFrame.account}`}
-                {currentFrame.type === 'amount' && `All transactions matching ${fmtAud(currentFrame.amount)}`}
-              </Text>}
-            >
-              <Table dataSource={'txns' in currentFrame ? currentFrame.txns : []} columns={childListColumns} rowKey="key" pagination={{ defaultPageSize: 20, showSizeChanger: true }} scroll={{ x: 1100 }} />
-            </Card>
+            <ProConfigProvider intl={enUSIntl}>
+              <ProTable<Txn>
+                columns={childListColumns}
+                dataSource={'txns' in currentFrame ? currentFrame.txns : []}
+                rowKey="key"
+                search={false}
+                headerTitle="Transactions"
+                options={false}
+                pagination={{ defaultPageSize: 50, showSizeChanger: true }}
+                scroll={{ x: 1200 }}
+              />
+            </ProConfigProvider>
           )
-        ) : results !== null ? (
-          <ProConfigProvider intl={enUSIntl}>
-            <ProTable<Txn>
-              dataSource={results}
-              columns={resultColumns}
-              rowKey="key"
-              search={false}
-              dateFormatter="string"
-              headerTitle={`${results.length} result${results.length !== 1 ? 's' : ''} found`}
-              options={{ reload: false, density: true, setting: true, fullScreen: true }}
-              defaultSize="small"
-              scroll={{ x: 1400 }}
-              pagination={{ defaultPageSize: 20, showSizeChanger: true, showQuickJumper: true }}
-              locale={{ emptyText: 'No transactions match your search criteria.' }}
-              toolBarRender={() => [
-                <Button key="export" icon={<DownloadOutlined />} onClick={handleExport}>Export</Button>,
-              ]}
-            />
-          </ProConfigProvider>
-        ) : recentlyViewed.length > 0 ? (
-          <Card style={{ borderRadius: nswTokens.borders.radius }}
-            variant="borderless"
-            styles={{ header: { borderBottom: 'none', paddingBottom: 0 } }}
-            title={<Text strong style={{ fontSize: nswTokens.typography.size.md }}>Recently viewed</Text>}
-          >
-            <List
-             
-              dataSource={recentlyViewed}
-              renderItem={(item) => (
-                <List.Item style={{ cursor: 'pointer', padding: '8px 0' }} onClick={item.onClick}>
-                  <ClockCircleOutlined style={{ color: nswTokens.grey['02'], marginRight: 8 }} />
-                  <Text type="secondary" style={{ marginRight: 8, fontSize: nswTokens.typography.size.xs }}>{item.type}</Text>
-                  <Link>{item.label}</Link>
-                </List.Item>
-              )}
-            />
-          </Card>
-        ) : null}
+        )}
       </div>
     </>
   );
@@ -319,42 +308,61 @@ function TransactionDetail({ txn, onRemitterClick, onAccountClick, onAmountClick
   onAmountClick: (amount: number) => void;
   onClientClick: (clientId: string, clientName: string) => void;
 }) {
+  const [activeTab, setActiveTab] = useState('processing');
+
+  const tabContent: Record<string, React.ReactNode> = {
+    processing: (
+      <Timeline items={[
+        { color: 'green', children: <><Text strong style={{ fontSize: nswTokens.typography.size.xs }}>Received</Text><br /><Text type="secondary" style={{ fontSize: nswTokens.typography.size.xs }}>{toDtg(new Date().toISOString())}</Text></> },
+        { color: 'green', children: <><Text strong style={{ fontSize: nswTokens.typography.size.xs }}>Imported</Text><br /><Text type="secondary" style={{ fontSize: nswTokens.typography.size.xs }}>{toDtg(new Date().toISOString())}</Text></> },
+        { color: txn.status === 'Exported' ? 'green' : 'gray', children: <><Text strong style={{ fontSize: nswTokens.typography.size.xs }}>Exported</Text><br /><Text type="secondary" style={{ fontSize: nswTokens.typography.size.xs }}>{txn.status === 'Exported' ? toDtg(new Date().toISOString()) : 'Pending'}</Text></> },
+      ]} />
+    ),
+    activity: (
+      <Timeline items={[
+        { color: 'blue', children: <><Text strong style={{ fontSize: nswTokens.typography.size.xs }}>Status changed</Text><br /><Text type="secondary" style={{ fontSize: nswTokens.typography.size.xs }}>{toDtg(new Date().toISOString())}</Text><br /><Text style={{ fontSize: nswTokens.typography.size.xs }}>Imported → {txn.status}</Text></> },
+        { color: 'blue', children: <><Text strong style={{ fontSize: nswTokens.typography.size.xs }}>Validation passed</Text><br /><Text type="secondary" style={{ fontSize: nswTokens.typography.size.xs }}>{toDtg(new Date().toISOString())}</Text><br /><Text style={{ fontSize: nswTokens.typography.size.xs }}>All rules satisfied</Text></> },
+        { color: 'blue', children: <><Text strong style={{ fontSize: nswTokens.typography.size.xs }}>Record created</Text><br /><Text type="secondary" style={{ fontSize: nswTokens.typography.size.xs }}>{toDtg(new Date().toISOString())}</Text><br /><Text style={{ fontSize: nswTokens.typography.size.xs }}>Source: {txn.paymentMethod}</Text></> },
+      ]} />
+    ),
+  };
+
   return (
     <div style={{ display: 'flex', gap: nswTokens.spacing.lg, flexWrap: 'wrap' }}>
-      <Card style={{ borderRadius: nswTokens.borders.radius, flex: '1 1 500px' }} title={<Text strong>Transaction Details</Text>}>
-        <Descriptions column={2} bordered contentStyle={{ fontWeight: nswTokens.typography.weight.semibold }}>
+      <Card style={{ borderRadius: nswTokens.borders.radius, flex: '1 1 500px' }} title="Transaction details">
+        <Descriptions column={2} bordered labelStyle={{ width: '15%', whiteSpace: 'nowrap' }}>
           <Descriptions.Item label="Transaction ID">{txn.sourceReceiptId}</Descriptions.Item>
-          <Descriptions.Item label="Trace / Bank Ref">{txn.trace}</Descriptions.Item>
-          <Descriptions.Item label="Channel">{txn.paymentMethod}</Descriptions.Item>
+          <Descriptions.Item label="Trace ID">{txn.trace}</Descriptions.Item>
+          <Descriptions.Item label="Source">{txn.paymentMethod}</Descriptions.Item>
           <Descriptions.Item label="Type">{txn.transactionType}</Descriptions.Item>
-          <Descriptions.Item label="Date">{txn.receiptDate}</Descriptions.Item>
+          <Descriptions.Item label="Receipt date">{txn.receiptDate}</Descriptions.Item>
           <Descriptions.Item label="Status"><StatusBadge status={txn.status} /></Descriptions.Item>
-          <Descriptions.Item label="Amount">
-            <Link onClick={() => onAmountClick(txn.amount)}>{fmtAud(txn.amount)}</Link>
-          </Descriptions.Item>
-          <Descriptions.Item label="Credit / Debit">{txn.creditDebit}</Descriptions.Item>
-          <Descriptions.Item label="Client ID">
+          <Descriptions.Item label="Amount">{fmtAud(txn.amount)}</Descriptions.Item>
+          <Descriptions.Item label="Credit / debit">{txn.creditDebit}</Descriptions.Item>
+          <Descriptions.Item label="Client">
             <Link onClick={() => onClientClick(txn.clientId, txn.remitter)}>{txn.clientId}</Link>
           </Descriptions.Item>
           <Descriptions.Item label="Remitter">
             <Link onClick={() => onRemitterClick(txn.remitter)}>{txn.remitter}</Link>
           </Descriptions.Item>
-          <Descriptions.Item label="Account Number">
+          <Descriptions.Item label="Account number">
             {txn.paymentMethod === 'Direct Debit'
               ? <Link onClick={() => onAccountClick(txn.customerAccount)}>{txn.customerAccount}</Link>
               : <Text type="secondary">—</Text>}
           </Descriptions.Item>
-          <Descriptions.Item label="Revenue Type">{txn.revenueType}</Descriptions.Item>
+          <Descriptions.Item label="Revenue type">{txn.revenueType}</Descriptions.Item>
           <Descriptions.Item label="Period">{txn.returnPeriod}</Descriptions.Item>
           <Descriptions.Item label="Details">{txn.sourceDetails}</Descriptions.Item>
         </Descriptions>
       </Card>
-      <Card style={{ borderRadius: nswTokens.borders.radius, flex: '0 0 280px' }} title={<Text strong>Processing History</Text>}>
-        <Timeline items={[
-          { color: 'green', children: <><Text strong style={{ fontSize: nswTokens.typography.size.xs }}>Received</Text><br /><Text type="secondary" style={{ fontSize: nswTokens.typography.size.xs }}>{toDtg(new Date().toISOString())}</Text></> },
-          { color: 'green', children: <><Text strong style={{ fontSize: nswTokens.typography.size.xs }}>Imported</Text><br /><Text type="secondary" style={{ fontSize: nswTokens.typography.size.xs }}>{toDtg(new Date().toISOString())}</Text></> },
-          { color: txn.status === 'Exported' ? 'green' : 'gray', children: <><Text strong style={{ fontSize: nswTokens.typography.size.xs }}>Exported</Text><br /><Text type="secondary" style={{ fontSize: nswTokens.typography.size.xs }}>{txn.status === 'Exported' ? toDtg(new Date().toISOString()) : 'Pending'}</Text></> },
-        ]} />
+      <Card
+        style={{ borderRadius: nswTokens.borders.radius, flex: '0 0 280px' }}
+        tabList={[{ key: 'processing', tab: 'Processing' }, { key: 'activity', tab: 'Activity log' }]}
+        activeTabKey={activeTab}
+        onTabChange={setActiveTab}
+        tabProps={{ size: 'small' }}
+      >
+        {tabContent[activeTab]}
       </Card>
     </div>
   );

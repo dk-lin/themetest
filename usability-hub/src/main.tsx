@@ -6,6 +6,7 @@ import enUS from 'antd/locale/en_US';
 import App from './App';
 import { AuthProvider } from './auth';
 import { nswTheme } from './theme';
+import './app.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
