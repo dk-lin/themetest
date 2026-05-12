@@ -1,8 +1,11 @@
 import { useState } from 'react';
-import { Typography, Table, Card, Button, Input, Space, Select, message, Timeline, Alert, Modal, Upload, Tabs, DatePicker } from 'antd';
-import { ReloadOutlined, UploadOutlined, DownloadOutlined } from '@ant-design/icons';
+import { Typography, Card, Button, Input, Space, Select, message, Timeline, Alert, Modal, Upload, Tabs, DatePicker } from 'antd';
+import { ReloadOutlined, UploadOutlined } from '@ant-design/icons';
 import StatusBadge from '../components/StatusBadge';
 import PageHeader from '../components/PageHeader';
+import ProTable from '@ant-design/pro-table';
+import type { ProColumns } from '@ant-design/pro-table';
+import { ProConfigProvider, enUSIntl } from '@ant-design/pro-provider';
 import { nswTokens, splitBorder } from '../theme';
 import type { Dayjs } from 'dayjs';
 import dayjs from 'dayjs';
@@ -88,25 +91,27 @@ const fileTypes = [...new Set(logs.map(l => l.fileType))];
 const fileExtensions = [...new Set(logs.map(l => l.fileExtension))].sort();
 const statuses = ['Completed', 'Processing', 'Parse error', 'Validation error', 'Storage error', 'Pending', 'Duplicate'];
 
-const columns = [
-  { title: 'Source', dataIndex: 'fileType', width: 200 },
-  { title: 'Status', dataIndex: 'status', width: 160, render: (v: string) => <StatusBadge status={v} /> },
-  { title: 'Timestamp', dataIndex: 'timestamp', width: 170 },
+const columns: ProColumns<LogEntry>[] = [
+  { title: 'Date', dataIndex: 'timestamp', width: 170, ellipsis: true, sorter: (a, b) => {
+    const parse = (s: string) => { const [d, t] = s.split(' '); const [dd, mm, yyyy] = d.split('/'); return new Date(`${yyyy}-${mm}-${dd}T${t}`).getTime(); };
+    return parse(a.timestamp) - parse(b.timestamp);
+  }, defaultSortOrder: 'descend' },
   { title: 'File name', dataIndex: 'fileName', ellipsis: true },
-  { title: 'Type', dataIndex: 'fileExtension', width: 80, render: (v: string) => <Text type="secondary">.{v}</Text> },
-  { title: 'Records', dataIndex: 'records', width: 100, align: 'right' as const },
-  { title: 'Total value', dataIndex: 'totalValue', width: 150, align: 'right' as const,
-    render: (v: number) => v > 0 ? fmtAud(v) : <Text type="secondary">—</Text> },
-  { title: 'Size', dataIndex: 'size', width: 100, align: 'right' as const },
-  { title: '', width: 60, align: 'center' as const,
-    render: (_: any, r: LogEntry) => <Button type="text" size="small" icon={<DownloadOutlined style={{ color: nswTokens.grey['02'] }} />}
-      onClick={(e) => { e.stopPropagation(); message.success(`Downloading ${r.fileName}`); }} /> },
+  { title: 'Source', dataIndex: 'fileType', width: 170, ellipsis: true, filters: fileTypes.map(s => ({ text: s, value: s })), onFilter: (v, r) => r.fileType === v },
+  { title: 'Status', dataIndex: 'status', width: 140, filters: statuses.map(s => ({ text: s, value: s })), onFilter: (v, r) => r.status === v, render: (_, r) => <StatusBadge status={r.status} /> },
+  { title: 'Records', dataIndex: 'records', width: 80, align: 'right' },
+  { title: 'Credits', dataIndex: 'records', width: 80, align: 'right',
+    render: (_, r) => !r.fileType.includes('Return') && r.records > 0 ? r.records.toLocaleString() : <Text type="secondary">—</Text> },
+  { title: 'Debits', dataIndex: 'records', width: 80, align: 'right',
+    render: (_, r) => r.fileType.includes('Return') && r.records > 0 ? r.records.toLocaleString() : <Text type="secondary">—</Text> },
+  { title: 'Total', dataIndex: 'totalValue', width: 140, align: 'right', fixed: 'right' as const,
+    render: (_, r) => r.totalValue > 0 ? fmtAud(r.totalValue) : <Text type="secondary">—</Text> },
 ];
 
 const timelineColor: Record<string, string> = { success: 'green', error: 'red', processing: 'blue', default: 'gray' };
 
 export default function FileManagement({ defaultState }: { defaultState?: 'split' | 'error' | 'upload' }) {
-  const errorFile = logs.find(l => l.status === 'PARSE_ERROR' || l.status === 'VALIDATION_ERROR' || l.status === 'STORAGE_ERROR');
+  const errorFile = logs.find(l => l.status === 'Parse error' || l.status === 'Validation error' || l.status === 'Storage error');
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
@@ -134,30 +139,31 @@ export default function FileManagement({ defaultState }: { defaultState?: 'split
 
   return (
     <>
-      <PageHeader breadcrumb="Payment integrator / Operations / File management" title="File management" extra={<Button icon={<UploadOutlined />} onClick={() => setUploadOpen(true)}>Manual upload</Button>} />
-      <div style={{ display: 'flex', height: '100%', overflow: 'hidden' }}>
+      <PageHeader breadcrumb="Payment integrator / Operations / File management" title="File management" />
+      <style>{`.fm-selected-row > td { background: ${nswTokens.brand.light} !important; }`}</style>
+      <div style={{ display: 'flex', flex: 1, overflow: 'hidden' }}>
         {/* Left: Table */}
-        <div style={{ flex: selected ? '0 0 65%' : '1', overflow: 'auto', padding: 16 }}>
-          <Card style={{ borderRadius: nswTokens.borders.radius }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: nswTokens.spacing.md, flexWrap: 'wrap', gap: 8 }}>
-              <Space wrap>
-                <Search placeholder="Search logs..." allowClear style={{ width: 260 }} onSearch={setSearch} onChange={(e) => !e.target.value && setSearch('')} />
-                <Select placeholder="Status" allowClear style={{ width: 180 }} onChange={(v) => setStatusFilter(v || null)} options={statuses.map(s => ({ label: s, value: s }))} />
-                <Select placeholder="File type" allowClear style={{ width: 220 }} onChange={(v) => setTypeFilter(v || null)} options={fileTypes.map(t => ({ label: t, value: t }))} />
-                <Select placeholder="Type (.ext)" allowClear style={{ width: 120 }} onChange={(v) => setExtensionFilter(v || null)} options={fileExtensions.map(e => ({ label: `.${e}`, value: e }))} />
-                <DatePicker placeholder="Date received" format="DD/MM/YYYY" allowClear onChange={(d) => setDateFilter(d)} style={{ width: 160 }} />
-              </Space>
-              <Space>
-                <Button icon={<ReloadOutlined />} onClick={() => message.info('Refreshing...')}>Refresh</Button>
-              </Space>
-            </div>
-            <Table dataSource={filtered} columns={columns} pagination={{ pageSize: 20 }} size="middle" rowKey="key" scroll={{ x: 1200 }}
+        <div style={{ flex: selected ? '0 0 65%' : '1', overflow: 'auto', padding: nswTokens.spacing.md }}>
+          <ProConfigProvider intl={enUSIntl}>
+            <ProTable<LogEntry>
+              columns={columns}
+              dataSource={filtered}
+              rowKey="key"
+              search={false}
+              headerTitle="File imports"
+              options={{ reload: true, density: true, setting: true }}
+              toolBarRender={() => [
+                <Button key="upload" icon={<UploadOutlined />} onClick={() => setUploadOpen(true)}>Manual upload</Button>,
+              ]}
+              scroll={{ x: 1200 }}
+              pagination={{ defaultPageSize: 50, showSizeChanger: true }}
+              rowClassName={(record) => record.key === selected?.key ? 'fm-selected-row' : ''}
               onRow={(record) => ({
                 onClick: () => setSelected(selected?.key === record.key ? null : record),
-                style: { cursor: 'pointer', background: selected?.key === record.key ? nswTokens.brand.light : undefined },
+                style: { cursor: 'pointer' },
               })}
             />
-          </Card>
+          </ProConfigProvider>
         </div>
 
         {/* Right: File timeline */}
