@@ -89,6 +89,11 @@ export const nswTheme: ThemeConfig = {
     },
     Badge: { colorError: nswTokens.status.error, colorSuccess: nswTokens.status.success, colorWarning: nswTokens.status.warning, colorInfo: nswTokens.status.info },
     Tag: { defaultBg: nswTokens.grey['04'], defaultColor: nswTokens.grey['01'] },
+    Card: {
+      headerFontSize: nswTokens.typography.size.lg,
+      headerFontSizeSM: nswTokens.typography.size.md,
+      fontWeightStrong: nswTokens.typography.weight.medium,
+    },
     Table: {
       cellPaddingInline: 16,
       cellPaddingBlock: 12,

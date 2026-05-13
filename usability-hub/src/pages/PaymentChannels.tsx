@@ -44,7 +44,7 @@ export default function PaymentChannels() {
             options={{ density: true, setting: true }}
             headerTitle="Channel breakdown"
             toolBarRender={() => [<DatePicker.RangePicker key="date" style={{ width: 280 }} />]}
-            size="middle"
+           
           />
         </div>
       </>

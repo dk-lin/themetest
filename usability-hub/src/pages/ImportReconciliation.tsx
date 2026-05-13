@@ -138,13 +138,17 @@ export default function ImportReconciliation({ defaultState }: { defaultState?: 
       <style>{`
         .rec-input .ant-input-number-input { text-align: right; }
       `}</style>
-      <PageHeader breadcrumb="Payment integrator / Reconciliation / Import reconciliation" title="Import reconciliation" extra={<div style={{ display: 'flex', gap: 8 }}><Button icon={<SaveOutlined />} onClick={handleSaveDraft}>Save draft</Button><Button type="primary" icon={<CheckCircleOutlined />} onClick={handleComplete}>Complete reconciliation</Button></div>} />
-      <div style={{ background: nswTokens.grey.white, padding: `0 ${nswTokens.spacing.lg}px` }}>
-        <Tabs defaultActiveKey="current" style={{ marginTop: 0 }} items={[
+      <PageHeader
+        breadcrumb="Payment integrator / Reconciliation / Import reconciliation"
+        title="Import reconciliation"
+        extra={<div style={{ display: 'flex', gap: 8 }}><Button icon={<SaveOutlined />} onClick={handleSaveDraft}>Save draft</Button><Button type="primary" icon={<CheckCircleOutlined />} onClick={handleComplete}>Complete reconciliation</Button></div>}
+        tabItems={[
           { key: 'current', label: 'Current' },
           { key: 'history', label: <span><HistoryOutlined /> Past reconciliations</span> },
-        ]} onChange={setActiveTab} />
-      </div>
+        ]}
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+      />
       <div style={{ padding: 24 }}>
         {activeTab === 'history' ? (
           <Card style={{ borderRadius: nswTokens.borders.radius }}>
@@ -175,7 +179,7 @@ export default function ImportReconciliation({ defaultState }: { defaultState?: 
                   render: (v: string, r: SummaryRow) => r.children ? <Text type="secondary" style={{ fontSize: nswTokens.typography.size.xs }}>({r.children.length} files)</Text> : v },
                 { title: 'Amount', dataIndex: 'transaction', align: 'right' as const, width: 160,
                   render: (v: number) => fmtAud(v) },
-                { title: 'Bulk Payments', dataIndex: 'bulkPayment', align: 'right' as const, width: 160,
+                { title: 'Bulk payments', dataIndex: 'bulkPayment', align: 'right' as const, width: 160,
                   render: (v: number | null) => v === null ? <Text type="secondary">N/A</Text> : fmtAud(v) },
                 { title: 'Reconciled', dataIndex: 'reconciled', align: 'right' as const, width: 140,
                   render: (_: any, r: SummaryRow) => {

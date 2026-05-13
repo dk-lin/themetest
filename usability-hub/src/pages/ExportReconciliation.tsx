@@ -44,7 +44,7 @@ function reconciled(eps: number, recoups: number): React.ReactNode {
 }
 
 const columns = [
-  { title: 'Revenue Type', dataIndex: 'revenueType' },
+  { title: 'Revenue type', dataIndex: 'revenueType' },
   { title: 'EPS', dataIndex: 'eps', align: 'right' as const, width: 180, render: (v: number) => fmtAud(v) },
   { title: 'Recoups', dataIndex: 'recoups', align: 'right' as const, width: 180, render: (v: number) => fmtAud(v) },
   { title: 'Reconciled', width: 250, render: (_: any, r: RecRow) => reconciled(r.eps, r.recoups) },

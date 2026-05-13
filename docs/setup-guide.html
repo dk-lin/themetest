@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Setup Guide — @revenue-digital/internal-component-library</title>
+<style>
+  :root {
+    --brand-dark: #002664;
+    --brand-accent: #D7153A;
+    --brand-supp: #146CFD;
+    --grey-01: #22272B;
+    --grey-02: #495054;
+    --grey-03: #CDD3D6;
+    --grey-04: #EBEBEB;
+    --off-white: #F2F2F2;
+    --info: #2E5299;
+    --info-bg: #EAEDF4;
+    --success: #008A07;
+    --success-bg: #E5F6E6;
+    --warning: #C95000;
+    --warning-bg: #FBEEE5;
+    --error: #B81237;
+    --error-bg: #F7E7EB;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    color: var(--grey-01);
+    background: var(--off-white);
+    line-height: 1.6;
+  }
+  header {
+    background: var(--brand-dark);
+    color: #fff;
+    padding: 2rem 1.5rem;
+  }
+  header h1 { margin: 0 0 .25rem; font-size: 1.75rem; }
+  header p { margin: 0; opacity: .85; font-size: .95rem; }
+  main { max-width: 52rem; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+  h2 {
+    color: var(--brand-dark);
+    border-bottom: 3px solid var(--brand-accent);
+    padding-bottom: .35rem;
+    margin-top: 2.5rem;
+  }
+  h3 { color: var(--grey-02); margin-top: 1.5rem; }
+
+  /* Annotation callouts for non-technical readers */
+  .annotation {
+    background: var(--info-bg);
+    border-left: 4px solid var(--info);
+    padding: .75rem 1rem;
+    margin: 1rem 0;
+    border-radius: 0 4px 4px 0;
+    font-size: .9rem;
+  }
+  .annotation::before {
+    content: 'Plain English: ';
+    font-weight: 700;
+    color: var(--info);
+  }
+  .warn {
+    background: var(--warning-bg);
+    border-left: 4px solid var(--warning);
+    padding: .75rem 1rem;
+    margin: 1rem 0;
+    border-radius: 0 4px 4px 0;
+    font-size: .9rem;
+  }
+  .warn::before {
+    content: 'Heads up: ';
+    font-weight: 700;
+    color: var(--warning);
+  }
+
+  pre {
+    background: var(--grey-01);
+    color: #e6e6e6;
+    padding: 1rem 1.25rem;
+    border-radius: 6px;
+    overflow-x: auto;
+    font-size: .85rem;
+    line-height: 1.5;
+  }
+  code { font-family: 'SF Mono', 'Fira Code', Consolas, monospace; }
+  p code, li code, td code {
+    background: var(--grey-04);
+    padding: .1em .35em;
+    border-radius: 3px;
+    font-size: .88em;
+    color: var(--brand-dark);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+    font-size: .9rem;
+  }
+  th, td { border: 1px solid var(--grey-03); padding: .5rem .75rem; text-align: left; }
+  th { background: var(--brand-dark); color: #fff; }
+
+  .step-num {
+    display: inline-block;
+    background: var(--brand-dark);
+    color: #fff;
+    width: 2rem;
+    height: 2rem;
+    line-height: 2rem;
+    text-align: center;
+    border-radius: 50%;
+    font-weight: 700;
+    margin-right: .5rem;
+    font-size: .9rem;
+    vertical-align: middle;
+  }
+
+  nav { margin-bottom: 2rem; }
+  nav ol { padding-left: 1.25rem; }
+  nav a { color: var(--brand-supp); text-decoration: none; }
+  nav a:hover { text-decoration: underline; }
+  a { color: var(--brand-supp); }
+
+  footer {
+    text-align: center;
+    padding: 1.5rem;
+    font-size: .8rem;
+    color: var(--grey-02);
+    border-top: 1px solid var(--grey-03);
+    margin-top: 3rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>@revenue-digital/internal-component-library</h1>
+  <p>Step-by-step setup guide for consuming projects — NSW DDS themed Ant Design components</p>
+</header>
+
+<main>
+
+<!-- TABLE OF CONTENTS -->
+<nav>
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#prereqs">Prerequisites</a></li>
+    <li><a href="#registry">Configure the npm registry</a></li>
+    <li><a href="#install">Install the package</a></li>
+    <li><a href="#theme">Apply the NSW theme</a></li>
+    <li><a href="#components">Use components</a></li>
+    <li><a href="#forms">Build forms</a></li>
+    <li><a href="#data">Display data</a></li>
+    <li><a href="#layout">Page layouts</a></li>
+    <li><a href="#tokens">Custom styling with design tokens</a></li>
+    <li><a href="#storybook">Browse Storybook</a></li>
+    <li><a href="#inventory">Component inventory</a></li>
+    <li><a href="#troubleshooting">Troubleshooting</a></li>
+  </ol>
+</nav>
+
+<!-- STEP 1 — PREREQUISITES -->
+<h2 id="prereqs"><span class="step-num">1</span> Prerequisites</h2>
+
+<p>Before you start, make sure your project has:</p>
+<ul>
+  <li><strong>Node.js</strong> ≥ 18 and <strong>npm</strong> ≥ 9</li>
+  <li>A <strong>React 18</strong> project (e.g. Vite, Next.js, CRA)</li>
+  <li>Access to the <a href="https://gitlab.com/nsw-department-of-customer-service/nsw-dcs/nswrevenue/revenuedigital/payments-and-finance/internal-component-library">internal-component-library GitLab project</a></li>
+</ul>
+
+<div class="annotation">
+  This library provides pre-built UI building blocks (buttons, forms, tables, etc.) styled to match the NSW Government design system. Your project needs to be a React web application to use it.
+</div>
+
+<!-- STEP 2 — REGISTRY -->
+<h2 id="registry"><span class="step-num">2</span> Configure the npm registry</h2>
+
+<p>The package is hosted on GitLab's npm registry, not the public npm. You need to tell npm where to find it.</p>
+
+<h3>2a. Find the GitLab Project ID</h3>
+<p>Open the <a href="https://gitlab.com/nsw-department-of-customer-service/nsw-dcs/nswrevenue/revenuedigital/payments-and-finance/internal-component-library">project in GitLab</a>. The numeric <strong>Project ID</strong> is shown below the project name (currently <code>79709137</code>).</p>
+
+<h3>2b. Create or edit <code>.npmrc</code> in your project root</h3>
+
+<p><strong>For CI/CD pipelines</strong> (GitLab CI automatically provides <code>CI_JOB_TOKEN</code>):</p>
+<pre><code>@revenue-digital:registry=https://gitlab.com/api/v4/projects/79709137/packages/npm/
+//gitlab.com/api/v4/projects/79709137/packages/npm/:_authToken=${CI_JOB_TOKEN}</code></pre>
+
+<p><strong>For local development</strong>, create a <a href="https://gitlab.com/-/user_settings/personal_access_tokens">GitLab Personal Access Token</a> with <code>read_api</code> scope, then add:</p>
+<pre><code>@revenue-digital:registry=https://gitlab.com/api/v4/projects/79709137/packages/npm/
+//gitlab.com/api/v4/projects/79709137/packages/npm/:_authToken=YOUR_TOKEN_HERE</code></pre>
+
+<div class="annotation">
+  The <code>.npmrc</code> file tells npm "when you see a package starting with <code>@revenue-digital/</code>, download it from our private GitLab server instead of the public internet." The token is like a password that proves you have permission to access it.
+</div>
+
+<div class="warn">
+  Never commit your personal access token to Git. For local dev, you can put the token line in <code>~/.npmrc</code> (your home directory) instead, so it stays out of the repo.
+</div>
+
+<h3>2c. CI/CD token access (for consuming pipelines)</h3>
+<p>If your project's CI pipeline needs to install this package, go to your consuming project's <strong>Settings → CI/CD → Token Access</strong> and add the internal-component-library project to the allowlist.</p>
+
+<div class="annotation">
+  This step tells GitLab "my project's build pipeline is allowed to download packages from the component library project." Without it, automated builds will get a permission error.
+</div>
+
+<!-- STEP 3 — INSTALL -->
+<h2 id="install"><span class="step-num">3</span> Install the package</h2>
+
+<pre><code>npm install @revenue-digital/internal-component-library</code></pre>
+
+<p>Then install the required peer dependencies (if not already present):</p>
+<pre><code>npm install react react-dom antd@5.29.3 @ant-design/icons@5.6.1 styled-components dayjs</code></pre>
+
+<p>If you use <code>NswProTable</code>, also install:</p>
+<pre><code>npm install @ant-design/pro-table@3.21.0 @ant-design/pro-provider@2.16.2</code></pre>
+
+<div class="annotation">
+  "Peer dependencies" are other libraries that this component library needs to work, but doesn't include itself. Think of it like a printer that requires ink cartridges — the printer (our library) expects you to supply the ink (React, Ant Design, etc.) in your project.
+</div>
+
+<div class="warn">
+  The <code>antd</code>, <code>@ant-design/icons</code>, <code>@ant-design/pro-table</code>, and <code>@ant-design/pro-provider</code> versions are pinned to exact versions matching our internal security-vetted fork. Use the exact versions shown above.
+</div>
+
+<!-- STEP 4 — THEME -->
+<h2 id="theme"><span class="step-num">4</span> Apply the NSW theme</h2>
+
+<p>Wrap your application root with Ant Design's <code>ConfigProvider</code> using the provided theme. This is a one-time setup — every component inside the provider automatically gets NSW DDS styling.</p>
+
+<pre><code>import { ConfigProvider } from 'antd';
+import { nswTheme } from '@revenue-digital/internal-component-library/theme';
+
+function App() {
+  return (
+    &lt;ConfigProvider theme={nswTheme}&gt;
+      {/* Your entire app goes here */}
+    &lt;/ConfigProvider&gt;
+  );
+}</code></pre>
+
+<div class="annotation">
+  This single line of configuration applies the NSW Government colour scheme, fonts, spacing, and visual style to every component in your app. Without it, components will render with Ant Design's default blue theme instead of the NSW navy/red branding.
+</div>
+
+<!-- STEP 5 — COMPONENTS -->
+<h2 id="components"><span class="step-num">5</span> Use components</h2>
+
+<p>Import components from the package and use them like any React component:</p>
+
+<h3>Buttons</h3>
+<pre><code>import { NswButton } from '@revenue-digital/internal-component-library';
+
+&lt;NswButton variant="primary"&gt;Submit&lt;/NswButton&gt;
+&lt;NswButton variant="secondary"&gt;Cancel&lt;/NswButton&gt;
+&lt;NswButton variant="danger"&gt;Delete&lt;/NswButton&gt;
+&lt;NswButton variant="ghost"&gt;Learn more&lt;/NswButton&gt;</code></pre>
+
+<h3>Alerts</h3>
+<pre><code>import { NswAlert } from '@revenue-digital/internal-component-library';
+
+&lt;NswAlert type="success" message="Record saved" /&gt;
+&lt;NswAlert type="error" message="Validation failed"
+  description="Check the highlighted fields." /&gt;
+&lt;NswAlert type="warning" message="This cannot be undone" /&gt;
+&lt;NswAlert type="info" message="Processing takes up to 24 hours" /&gt;</code></pre>
+
+<div class="annotation">
+  Alerts always show an icon automatically — this is a NSW design system requirement so that meaning isn't conveyed by colour alone (important for accessibility).
+</div>
+
+<h3>Status badges &amp; tags</h3>
+<pre><code>import { StatusBadge, NswTag } from '@revenue-digital/internal-component-library';
+
+&lt;StatusBadge type="success"&gt;Active&lt;/StatusBadge&gt;
+&lt;StatusBadge type="error"&gt;Overdue&lt;/StatusBadge&gt;
+
+&lt;NswTag variant="success"&gt;Approved&lt;/NswTag&gt;
+&lt;NswTag variant="warning"&gt;Pending&lt;/NswTag&gt;</code></pre>
+
+<!-- STEP 6 — FORMS -->
+<h2 id="forms"><span class="step-num">6</span> Build forms</h2>
+
+<p>Form controls include built-in <code>label</code>, <code>helperText</code>, <code>error</code>, and <code>required</code> props with full ARIA accessibility support.</p>
+
+<h3>Standalone controls</h3>
+<pre><code>import { NswInput, NswSelect, NswDatePicker }
+  from '@revenue-digital/internal-component-library';
+
+&lt;NswInput
+  label="Business name"
+  required
+  helperText="As registered with ASIC"
+/&gt;
+
+&lt;NswSelect
+  label="State"
+  required
+  options={[
+    { value: 'nsw', label: 'New South Wales' },
+    { value: 'vic', label: 'Victoria' },
+  ]}
+/&gt;
+
+&lt;NswDatePicker label="Effective date" required /&gt;</code></pre>
+
+<h3>Error state</h3>
+<pre><code>&lt;NswInput
+  label="ABN"
+  required
+  error="Please enter a valid 11-digit ABN"
+  value="123"
+/&gt;</code></pre>
+
+<div class="annotation">
+  You don't need to manually wire up labels, error messages, or accessibility attributes. The components handle all of that automatically — the label is linked to the input, errors are announced to screen readers, and required fields are marked correctly.
+</div>
+
+<h3>Full form with validation</h3>
+<pre><code>import { NswForm, NswInput, NswButton }
+  from '@revenue-digital/internal-component-library';
+
+function MyForm() {
+  const [form] = NswForm.useForm();
+
+  return (
+    &lt;NswForm form={form} onFinish={(values) =&gt; console.log(values)}&gt;
+      &lt;NswForm.Item name="name"
+        rules={[{ required: true, message: 'Name is required' }]}&gt;
+        &lt;NswInput label="Full name" required /&gt;
+      &lt;/NswForm.Item&gt;
+      &lt;NswForm.Item name="email"
+        rules={[{ type: 'email', message: 'Invalid email' }]}&gt;
+        &lt;NswInput label="Email" required /&gt;
+      &lt;/NswForm.Item&gt;
+      &lt;NswButton variant="primary" htmlType="submit"&gt;Submit&lt;/NswButton&gt;
+    &lt;/NswForm&gt;
+  );
+}</code></pre>
+
+<!-- STEP 7 — DATA -->
+<h2 id="data"><span class="step-num">7</span> Display data</h2>
+
+<h3>Basic table</h3>
+<pre><code>import { NswTable } from '@revenue-digital/internal-component-library';
+
+const columns = [
+  { title: 'Name', dataIndex: 'name', key: 'name' },
+  { title: 'Status', dataIndex: 'status', key: 'status' },
+];
+
+&lt;NswTable
+  caption="Client list"
+  dataSource={[{ key: '1', name: 'Jane Smith', status: 'Active' }]}
+  columns={columns}
+/&gt;</code></pre>
+
+<h3>ProTable (search, pagination, toolbar)</h3>
+<pre><code>import { NswProTable } from '@revenue-digital/internal-component-library';
+import type { ProColumns } from '@revenue-digital/internal-component-library';
+
+const columns: ProColumns&lt;Property&gt;[] = [
+  { title: 'Address', dataIndex: 'address' },
+  { title: 'Status', dataIndex: 'status',
+    valueEnum: { active: { text: 'Active' } } },
+];
+
+&lt;NswProTable
+  headerTitle="Properties"
+  columns={columns}
+  request={async (params) =&gt; {
+    const data = await fetchProperties(params);
+    return { data: data.items, total: data.total, success: true };
+  }}
+  rowKey="id"
+/&gt;</code></pre>
+
+<div class="annotation">
+  <code>NswTable</code> is for simple, static data. <code>NswProTable</code> is for more complex scenarios — it includes built-in search filters, pagination, and a toolbar, so you don't have to build those yourself.
+</div>
+
+<!-- STEP 8 — LAYOUT -->
+<h2 id="layout"><span class="step-num">8</span> Page layouts</h2>
+
+<pre><code>import { NswLayout, NswMenu, NswBreadcrumb }
+  from '@revenue-digital/internal-component-library';
+
+const { Header, Content, Footer } = NswLayout;
+
+function Page() {
+  return (
+    &lt;NswLayout&gt;
+      &lt;Header&gt;
+        &lt;NswMenu mode="horizontal" items={[
+          { key: 'home', label: 'Home' },
+          { key: 'properties', label: 'Properties' },
+        ]} /&gt;
+      &lt;/Header&gt;
+      &lt;Content style={{ padding: 24 }}&gt;
+        &lt;NswBreadcrumb items={[
+          { title: 'Home' }, { title: 'Properties' }
+        ]} /&gt;
+        {/* Page content */}
+      &lt;/Content&gt;
+      &lt;Footer&gt;&amp;copy; NSW Government&lt;/Footer&gt;
+    &lt;/NswLayout&gt;
+  );
+}</code></pre>
+
+<div class="annotation">
+  The layout components automatically add accessibility roles (banner, main, contentinfo) so screen readers can navigate the page structure. You don't need to add these manually.
+</div>
+
+<!-- STEP 9 — TOKENS -->
+<h2 id="tokens"><span class="step-num">9</span> Custom styling with design tokens</h2>
+
+<p>When you need to style something not covered by a component, use the raw NSW design tokens to stay on-brand:</p>
+
+<pre><code>import { nswTokens } from '@revenue-digital/internal-component-library/theme';
+
+// Available categories:
+// nswTokens.brand      — brand colours (#002664, #D7153A, etc.)
+// nswTokens.grey       — grey scale
+// nswTokens.status     — info/success/warning/error + backgrounds
+// nswTokens.spacing    — 4px base grid (xs, sm, md, lg, xl, xxl)
+// nswTokens.typography — font family (Public Sans), sizes, weights
+// nswTokens.borders    — width, radius
+// nswTokens.elevation  — box shadows (sm, md, lg)
+// nswTokens.breakpoints — sm, md, lg</code></pre>
+
+<div class="annotation">
+  Design tokens are the official colour codes, spacing values, and font settings from the NSW Design System. Using these instead of hard-coded values ensures your custom styling stays consistent with the rest of the application — and automatically updates if the design system changes.
+</div>
+
+<!-- STEP 10 — STORYBOOK -->
+<h2 id="storybook"><span class="step-num">10</span> Browse Storybook</h2>
+
+<p>Every component has an interactive Storybook demo where you can see it in action and tweak its settings.</p>
+
+<ul>
+  <li><strong>Live</strong> — Auto-deployed to GitLab Pages on every push to <code>main</code></li>
+  <li><strong>Local</strong> — Clone the repo and run:</li>
+</ul>
+
+<pre><code>cd internal-component-library
+npm install
+npm run storybook    # opens http://localhost:6006</code></pre>
+
+<div class="annotation">
+  Storybook is like a catalogue or showroom for all the components. You can browse each one, see how it looks with different settings, and copy the code examples into your project. Non-developers can use it to review what's available without writing any code.
+</div>
+
+<!-- COMPONENT INVENTORY -->
+<h2 id="inventory"><span class="step-num">11</span> Component inventory</h2>
+
+<table>
+  <thead>
+    <tr><th>Category</th><th>Components</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Buttons</td><td><code>NswButton</code></td></tr>
+    <tr><td>Status &amp; Feedback</td><td><code>StatusBadge</code> · <code>NswAlert</code> · <code>NswProgress</code> · <code>NswProgressStepper</code> · <code>NswSpin</code> · <code>NswResult</code> · <code>NswSkeleton</code></td></tr>
+    <tr><td>Form</td><td><code>NswForm</code> · <code>NswForm.Item</code></td></tr>
+    <tr><td>Form Controls</td><td><code>NswInput</code> · <code>NswTextArea</code> · <code>NswInputNumber</code> · <code>NswSelect</code> · <code>NswDatePicker</code> · <code>NswRangePicker</code> · <code>NswCheckbox</code> · <code>NswCheckboxGroup</code> · <code>NswRadio</code> · <code>NswRadioGroup</code> · <code>NswSwitch</code> · <code>NswUpload</code> · <code>NswDragger</code> · <code>NswCascader</code> · <code>NswTreeSelect</code> · <code>NswRate</code> · <code>NswSlider</code></td></tr>
+    <tr><td>Data Display</td><td><code>NswTable</code> · <code>NswProTable</code> · <code>NswCard</code> · <code>NswStatistic</code> · <code>NswDescriptions</code> · <code>NswEmpty</code> · <code>NswTypography</code> · <code>NswCollapse</code> · <code>NswTimeline</code> · <code>NswTooltip</code> · <code>NswPopconfirm</code> · <code>NswAvatar</code> · <code>NswBadge</code> · <code>NswTag</code> · <code>NswList</code> · <code>NswTree</code> · <code>NswImage</code> · <code>NswCalendar</code></td></tr>
+    <tr><td>Navigation</td><td><code>NswTabs</code> · <code>NswPagination</code> · <code>NswBreadcrumb</code> · <code>NswSteps</code> · <code>NswMenu</code> · <code>NswDropdown</code> · <code>NswSegmented</code></td></tr>
+    <tr><td>Overlays</td><td><code>NswModal</code> · <code>NswDrawer</code></td></tr>
+    <tr><td>Layout</td><td><code>NswLayout</code> · <code>NswSpace</code> · <code>NswDivider</code></td></tr>
+  </tbody>
+</table>
+
+<p>Every component exports its props type as <code>Nsw&lt;Name&gt;Props</code> for full TypeScript support.</p>
+
+<!-- TROUBLESHOOTING -->
+<h2 id="troubleshooting"><span class="step-num">12</span> Troubleshooting</h2>
+
+<table>
+  <thead>
+    <tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>401 Unauthorized</code> on install</td>
+      <td>Missing or expired auth token</td>
+      <td>Check your <code>.npmrc</code> has a valid PAT with <code>read_api</code> scope. Regenerate if expired.</td>
+    </tr>
+    <tr>
+      <td><code>404 Not Found</code> on install</td>
+      <td>Wrong registry URL</td>
+      <td>Use the <strong>project-level</strong> endpoint (<code>/api/v4/projects/79709137/packages/npm/</code>). The instance-level endpoint does not work.</td>
+    </tr>
+    <tr>
+      <td><code>ERR_PACKAGE_PATH_NOT_EXPORTED</code> for <code>./theme</code></td>
+      <td>Outdated package version</td>
+      <td>Update to ≥ 0.3.0, or import from root: <code>import { nswTheme } from '@revenue-digital/internal-component-library'</code></td>
+    </tr>
+    <tr>
+      <td>Peer dependency warnings</td>
+      <td>Missing peer deps</td>
+      <td>Install the peer dependencies listed in Step 3.</td>
+    </tr>
+    <tr>
+      <td><code>CI_JOB_TOKEN</code> auth fails in pipeline</td>
+      <td>Missing CI/CD token scope</td>
+      <td>In the consuming project: Settings → CI/CD → Token Access → add the component library project.</td>
+    </tr>
+    <tr>
+      <td>Components render unstyled / wrong colours</td>
+      <td>Missing theme provider</td>
+      <td>Ensure <code>&lt;ConfigProvider theme={nswTheme}&gt;</code> wraps your app root (Step 4).</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="annotation">
+  If you're stuck, the most common issues are: (1) the <code>.npmrc</code> file is missing or has an expired token, (2) the theme provider isn't wrapping your app, or (3) peer dependencies aren't installed. Check those three things first.
+</div>
+
+</main>
+
+<footer>
+  @revenue-digital/internal-component-library · NSW Digital Design System · Last updated March 2026
+</footer>
+
+</body>
+</html>

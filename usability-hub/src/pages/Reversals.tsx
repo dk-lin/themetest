@@ -66,9 +66,9 @@ export default function Reversals() {
             dataSource={filtered}
             rowKey="key"
             search={false}
-            headerTitle="Reversal Transactions"
+            headerTitle="Reversal transactions"
             options={{ reload: true, density: true, setting: true }}
-            defaultSize="middle"
+           
             scroll={{ x: 1200 }}
             pagination={{ defaultPageSize: 50, showSizeChanger: true, pageSizeOptions: ['50','100','200'] }}
             toolbar={{ search: { placeholder: 'Search reversals...', allowClear: true, style: { width: 232 }, onSearch: (v: string) => setSearchText(v) } }}

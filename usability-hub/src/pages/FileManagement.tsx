@@ -1,20 +1,14 @@
 import { useState } from 'react';
-import { Typography, Card, Button, Input, Space, Select, message, Timeline, Alert, Modal, Upload, Tabs, DatePicker } from 'antd';
-import { ReloadOutlined, UploadOutlined } from '@ant-design/icons';
+import { Typography, Button, message, Timeline, Modal, Upload, Descriptions, Tabs } from 'antd';
+import { ReloadOutlined, UploadOutlined, DownloadOutlined } from '@ant-design/icons';
 import StatusBadge from '../components/StatusBadge';
 import PageHeader from '../components/PageHeader';
 import ProTable from '@ant-design/pro-table';
 import type { ProColumns } from '@ant-design/pro-table';
 import { ProConfigProvider, enUSIntl } from '@ant-design/pro-provider';
 import { nswTokens, splitBorder } from '../theme';
-import type { Dayjs } from 'dayjs';
-import dayjs from 'dayjs';
-import customParseFormat from 'dayjs/plugin/customParseFormat';
-
-dayjs.extend(customParseFormat);
 
 const { Text } = Typography;
-const { Search } = Input;
 
 type TimelineStep = { time: string; label: string; status: 'success' | 'error' | 'processing' | 'default' };
 type LogEntry = { key: string; timestamp: string; fileName: string; fileType: string; fileExtension: string; status: string; records: number; totalValue: number; size: string; message: string; errorLog?: string[]; timeline: TimelineStep[] };
@@ -92,58 +86,139 @@ const fileExtensions = [...new Set(logs.map(l => l.fileExtension))].sort();
 const statuses = ['Completed', 'Processing', 'Parse error', 'Validation error', 'Storage error', 'Pending', 'Duplicate'];
 
 const columns: ProColumns<LogEntry>[] = [
-  { title: 'Date', dataIndex: 'timestamp', width: 170, ellipsis: true, sorter: (a, b) => {
+  { title: 'Date', dataIndex: 'timestamp', width: 150, ellipsis: true, sorter: (a, b) => {
     const parse = (s: string) => { const [d, t] = s.split(' '); const [dd, mm, yyyy] = d.split('/'); return new Date(`${yyyy}-${mm}-${dd}T${t}`).getTime(); };
     return parse(a.timestamp) - parse(b.timestamp);
   }, defaultSortOrder: 'descend' },
-  { title: 'File name', dataIndex: 'fileName', ellipsis: true },
-  { title: 'Source', dataIndex: 'fileType', width: 170, ellipsis: true, filters: fileTypes.map(s => ({ text: s, value: s })), onFilter: (v, r) => r.fileType === v },
-  { title: 'Status', dataIndex: 'status', width: 140, filters: statuses.map(s => ({ text: s, value: s })), onFilter: (v, r) => r.status === v, render: (_, r) => <StatusBadge status={r.status} /> },
-  { title: 'Records', dataIndex: 'records', width: 80, align: 'right' },
-  { title: 'Credits', dataIndex: 'records', width: 80, align: 'right',
+  { title: 'File name', dataIndex: 'fileName', width: 260, ellipsis: true },
+  { title: 'Source', dataIndex: 'fileType', width: 180, ellipsis: true, filters: fileTypes.map(s => ({ text: s, value: s })), onFilter: (v, r) => r.fileType === v },
+  { title: 'Status', dataIndex: 'status', width: 120, filters: statuses.map(s => ({ text: s, value: s })), onFilter: (v, r) => r.status === v, render: (_, r) => <StatusBadge status={r.status} /> },
+  { title: 'Records', dataIndex: 'records', width: 80, align: 'right' as const },
+  { title: 'Credits', dataIndex: 'records', width: 80, align: 'right' as const,
     render: (_, r) => !r.fileType.includes('Return') && r.records > 0 ? r.records.toLocaleString() : <Text type="secondary">—</Text> },
-  { title: 'Debits', dataIndex: 'records', width: 80, align: 'right',
+  { title: 'Debits', dataIndex: 'records', width: 80, align: 'right' as const,
     render: (_, r) => r.fileType.includes('Return') && r.records > 0 ? r.records.toLocaleString() : <Text type="secondary">—</Text> },
-  { title: 'Total', dataIndex: 'totalValue', width: 140, align: 'right', fixed: 'right' as const,
+  { title: 'Total', dataIndex: 'totalValue', width: 130, align: 'right' as const, fixed: 'right' as const,
     render: (_, r) => r.totalValue > 0 ? fmtAud(r.totalValue) : <Text type="secondary">—</Text> },
 ];
 
 const timelineColor: Record<string, string> = { success: 'green', error: 'red', processing: 'blue', default: 'gray' };
 
+/* ── File Data Tab — shows parsed file content per our design principles ── */
+type FileRecord = { line: number; amount: number; reference: string; paymentDate: string; remitter: string; status: 'Valid' | 'Parse Error' };
+
+function generateFileRecords(file: LogEntry): { header: Record<string, string>; records: FileRecord[]; footer: Record<string, string> } {
+  const header: Record<string, string> = {
+    'Format version': '01',
+    'Process date': file.timestamp.split(' ')[0],
+    'Sender code': file.fileType.includes('BPAY') ? 'CSL' : file.fileType.includes('Post') ? 'AUSPOST' : 'WESTPAC',
+    'Batch number': '001',
+  };
+  const footer: Record<string, string> = {
+    'Payment count': String(file.records),
+    'Total amount': file.totalValue > 0 ? fmtAud(file.totalValue) : '—',
+  };
+  const remitters = ['Smith Holdings Pty Ltd', 'Acme Corporation', 'Pacific Trading Co', 'National Services', 'Westfield Management', 'Blue Mountain Estates', 'Harbour City Finance', 'Coastal Development', 'Northern Resources', 'Metro Logistics'];
+  const records: FileRecord[] = [];
+  const count = Math.min(file.records || 10, 50);
+  for (let i = 0; i < count; i++) {
+    const isError = (file.status === 'Parse error' || file.status === 'Validation error') && (i === 2 || i === 9);
+    records.push({
+      line: i + 2,
+      amount: isError ? 0 : Math.round((Math.random() * 15000 + 500) * 100) / 100,
+      reference: isError ? '' : String(30000000 + Math.floor(Math.random() * 9000000)),
+      paymentDate: file.timestamp.split(' ')[0],
+      remitter: isError ? '' : remitters[i % remitters.length],
+      status: isError ? 'Parse Error' : 'Valid',
+    });
+  }
+  return { header, records, footer };
+}
+
+/* ── Sidebar Detail — flat layout with Descriptions ── */
+function SidebarDetail({ file }: { file: LogEntry }) {
+  const { header, records, footer } = generateFileRecords(file);
+  const errorRecords = records.filter(r => r.status === 'Parse Error');
+
+  return (
+    <Tabs defaultActiveKey="details" items={[
+      { key: 'details', label: 'Details', children: (
+        <div>
+          <Descriptions column={1} bordered size="small" labelStyle={{ width: 140, whiteSpace: 'nowrap' }} style={{ marginBottom: nswTokens.spacing.lg }}>
+            <Descriptions.Item label="Source">{file.fileType}</Descriptions.Item>
+            <Descriptions.Item label="Records">{file.records.toLocaleString()}</Descriptions.Item>
+            <Descriptions.Item label="Total value">{file.totalValue > 0 ? fmtAud(file.totalValue) : '—'}</Descriptions.Item>
+            <Descriptions.Item label="Credit amount">{!file.fileType.includes('Return') && file.totalValue > 0 ? fmtAud(file.totalValue) : '—'}</Descriptions.Item>
+            <Descriptions.Item label="Debit amount">{file.fileType.includes('Return') && file.totalValue > 0 ? fmtAud(file.totalValue) : '—'}</Descriptions.Item>
+            <Descriptions.Item label="Size">{file.size}</Descriptions.Item>
+            <Descriptions.Item label="Status"><StatusBadge status={file.status} /></Descriptions.Item>
+          </Descriptions>
+
+          <Text strong style={{ fontSize: nswTokens.typography.size.md, display: 'block', marginBottom: nswTokens.spacing.sm }}>Processing history</Text>
+          <Timeline items={file.timeline.map((step) => ({
+            color: timelineColor[step.status],
+            children: (<div><Text style={{ fontSize: nswTokens.typography.size.sm }}>{step.label}</Text><br /><Text type="secondary" style={{ fontSize: nswTokens.typography.size.xs }}>{step.time}</Text></div>),
+          }))} />
+        </div>
+      )},
+      { key: 'filedata', label: 'File data', children: (
+        <div>
+          {/* Header */}
+          <Text strong style={{ fontSize: nswTokens.typography.size.md, display: 'block', marginBottom: nswTokens.spacing.sm }}>Header</Text>
+          <Descriptions column={1} bordered size="small" labelStyle={{ width: 140, whiteSpace: 'nowrap' }} style={{ marginBottom: nswTokens.spacing.lg }}>
+            {Object.entries(header).map(([k, v]) => (
+              <Descriptions.Item key={k} label={k}>{v}</Descriptions.Item>
+            ))}
+          </Descriptions>
+
+          {/* Records — errors only */}
+          <Text strong style={{ fontSize: nswTokens.typography.size.md, display: 'block', marginBottom: nswTokens.spacing.sm }}>Records ({records.length})</Text>
+          {errorRecords.length > 0 ? (
+            <Descriptions column={1} bordered size="small" labelStyle={{ width: 140, whiteSpace: 'nowrap' }} style={{ marginBottom: nswTokens.spacing.lg }}>
+              {errorRecords.map((r) => (
+                <Descriptions.Item key={r.line} label={`Line ${r.line}`}>
+                  <Text type="danger" style={{ fontSize: nswTokens.typography.size.sm }}>
+                    {file.errorLog?.[0] || 'Error type unknown, check logs'}
+                  </Text>
+                </Descriptions.Item>
+              ))}
+            </Descriptions>
+          ) : (
+            <Text type="secondary" style={{ fontSize: nswTokens.typography.size.sm, display: 'block', marginBottom: nswTokens.spacing.lg }}>No errors in records.</Text>
+          )}
+
+          {/* Footer */}
+          <Text strong style={{ fontSize: nswTokens.typography.size.md, display: 'block', marginBottom: nswTokens.spacing.sm }}>Footer</Text>
+          <Descriptions column={1} bordered size="small" labelStyle={{ width: 140, whiteSpace: 'nowrap' }}>
+            {Object.entries(footer).map(([k, v]) => (
+              <Descriptions.Item key={k} label={k}>{v}</Descriptions.Item>
+            ))}
+          </Descriptions>
+        </div>
+      )},
+    ]} />
+  );
+}
+
 export default function FileManagement({ defaultState }: { defaultState?: 'split' | 'error' | 'upload' }) {
   const errorFile = logs.find(l => l.status === 'Parse error' || l.status === 'Validation error' || l.status === 'Storage error');
 
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<string | null>(null);
-  const [typeFilter, setTypeFilter] = useState<string | null>(null);
-  const [extensionFilter, setExtensionFilter] = useState<string | null>(null);
-  const [dateFilter, setDateFilter] = useState<Dayjs | null>(null);
   const [selected, setSelected] = useState<LogEntry | null>(() => {
-    if (defaultState === 'split') return logs[0] || null;
     if (defaultState === 'error') return errorFile || null;
     return null;
   });
   const [uploadOpen, setUploadOpen] = useState(() => defaultState === 'upload');
 
-  const filtered = logs.filter(l => {
-    if (search && !Object.values(l).some(v => String(v).toLowerCase().includes(search.toLowerCase()))) return false;
-    if (statusFilter && l.status !== statusFilter) return false;
-    if (typeFilter && l.fileType !== typeFilter) return false;
-    if (extensionFilter && l.fileExtension !== extensionFilter) return false;
-    if (dateFilter) {
-      const parsed = dayjs(l.timestamp, 'DD/MM/YYYY HH:mm:ss');
-      if (!parsed.isSame(dateFilter, 'day')) return false;
-    }
-    return true;
-  });
+  const filtered = logs;
 
+  // Main file list with sidebar
   return (
-    <>
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
       <PageHeader breadcrumb="Payment integrator / Operations / File management" title="File management" />
-      <style>{`.fm-selected-row > td { background: ${nswTokens.brand.light} !important; }`}</style>
+      <style>{`.fm-selected-row > td { background: ${nswTokens.brand.light} !important; } .fm-error-row > td { background: ${nswTokens.status.errorBg} !important; }`}</style>
       <div style={{ display: 'flex', flex: 1, overflow: 'hidden' }}>
         {/* Left: Table */}
-        <div style={{ flex: selected ? '0 0 65%' : '1', overflow: 'auto', padding: nswTokens.spacing.md }}>
+        <div style={{ flex: selected ? '0 0 50%' : '1', overflow: 'auto', padding: nswTokens.spacing.md }}>
           <ProConfigProvider intl={enUSIntl}>
             <ProTable<LogEntry>
               columns={columns}
@@ -166,57 +241,18 @@ export default function FileManagement({ defaultState }: { defaultState?: 'split
           </ProConfigProvider>
         </div>
 
-        {/* Right: File timeline */}
+        {/* Right: Sidebar detail */}
         {selected && (
-          <div style={{ flex: '0 0 35%', overflow: 'hidden', background: nswTokens.grey.white, display: 'flex', flexDirection: 'column', height: '100%', borderLeft: splitBorder }}>
+          <div style={{ flex: '0 0 50%', overflow: 'hidden', background: nswTokens.grey.white, display: 'flex', flexDirection: 'column', height: '100%', borderLeft: splitBorder }}>
             <div style={{ padding: `${nswTokens.spacing.md}px ${nswTokens.spacing.lg}px`, borderBottom: splitBorder, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
-              <div>
-                <Text strong style={{ fontSize: nswTokens.typography.size.md, display: 'block' }}>{selected.fileName}</Text>
+              <Text strong style={{ fontSize: nswTokens.typography.size.md }}>{selected.fileName}</Text>
+              <div style={{ display: 'flex', gap: nswTokens.spacing.sm }}>
+                <Button icon={<DownloadOutlined />} onClick={() => message.success('File downloaded')}>Download</Button>
+                <Button onClick={() => setSelected(null)}>Close</Button>
               </div>
-              <Button onClick={() => setSelected(null)}>Close</Button>
             </div>
-            <div style={{ flex: 1, overflow: 'auto', padding: '0 24px 24px' }}>
-              <Tabs defaultActiveKey="details" items={[
-                { key: 'details', label: 'Details', children: (
-                  <div>
-                    {selected.errorLog && (
-                      <Alert type="error" banner message={selected.errorLog[0]} style={{ marginBottom: nswTokens.spacing.md }} />
-                    )}
-                    <div style={{ marginBottom: nswTokens.spacing.lg }}>
-                      {[
-                        { label: 'File type', value: selected.fileType },
-                        { label: 'Type', value: `.${selected.fileExtension}` },
-                        { label: 'Records', value: selected.records.toLocaleString() },
-                        { label: 'Total value', value: selected.totalValue > 0 ? fmtAud(selected.totalValue) : '—' },
-                        { label: 'Size', value: selected.size },
-                        { label: 'Status', value: selected.status, isStatus: true },
-                      ].map(f => (
-                        <div key={f.label} style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: splitBorder }}>
-                          <Text type="secondary" style={{ fontSize: nswTokens.typography.size.sm }}>{f.label}</Text>
-                          {f.isStatus ? <StatusBadge status={f.value} /> : <Text style={{ fontSize: nswTokens.typography.size.sm }}>{f.value}</Text>}
-                        </div>
-                      ))}
-                    </div>
-                    <Text strong style={{ fontSize: nswTokens.typography.size.md, display: 'block', marginBottom: 12 }}>Processing history</Text>
-                    <Timeline items={selected.timeline.map((step) => ({
-                      color: timelineColor[step.status],
-                      children: (<div><Text style={{ fontSize: nswTokens.typography.size.sm }}>{step.label}</Text><br /><Text type="secondary" style={{ fontSize: nswTokens.typography.size.xs }}>{step.time}</Text></div>),
-                    }))} />
-                  </div>
-                )},
-                ...(selected.errorLog ? [{ key: 'logs', label: 'Logs', children: (
-                  <div>
-                    <Alert type="error" banner message={selected.message} style={{ marginBottom: nswTokens.spacing.md }} />
-                    <div style={{ background: nswTokens.grey['01'], borderRadius: nswTokens.borders.radius, padding: nswTokens.spacing.md, fontFamily: 'monospace', fontSize: nswTokens.typography.size.xs, lineHeight: '20px', color: nswTokens.grey['03'], overflowX: 'auto' }}>
-                      {selected.errorLog.map((line, i) => (
-                        <div key={i} style={{ color: line.startsWith('ERROR') || line.startsWith('Raw line') ? nswTokens.status.error : line.startsWith('Resolution') ? nswTokens.status.success : '#d4d4d4' }}>
-                          {line}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}] : []),
-              ]} />
+            <div style={{ flex: 1, overflow: 'auto', padding: `${nswTokens.spacing.md}px ${nswTokens.spacing.lg}px` }}>
+              <SidebarDetail file={selected} />
             </div>
           </div>
         )}
@@ -226,11 +262,11 @@ export default function FileManagement({ defaultState }: { defaultState?: 'split
         onOk={() => { setUploadOpen(false); message.success('File uploaded successfully'); }}
         okText="Upload">
         <Upload.Dragger name="file" multiple={false} beforeUpload={() => false} accept=".csv,.txt,.dat">
-          <p style={{ fontSize: 32, color: '#ccc', marginBottom: 8 }}><UploadOutlined /></p>
+          <p style={{ fontSize: nswTokens.typography.size.xxxl, color: nswTokens.grey['03'], marginBottom: nswTokens.spacing.sm }}><UploadOutlined /></p>
           <p>Click or drag a file to upload</p>
-          <p style={{ color: '#999', fontSize: 12 }}>Supports .csv, .txt, .dat files</p>
+          <p style={{ color: nswTokens.grey['02'], fontSize: nswTokens.typography.size.xs }}>Supports .csv, .txt, .dat files</p>
         </Upload.Dragger>
       </Modal>
-    </>
+    </div>
   );
 }
