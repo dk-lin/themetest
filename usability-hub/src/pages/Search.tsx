@@ -142,12 +142,16 @@ export default function Search() {
     { title: 'Amount', dataIndex: 'amount', sorter: (a, b) => a.amount - b.amount, width: 140, align: 'right', fixed: 'right' as const, hideInSearch: true,
       render: (_, r) => fmtAud(r.amount) },
     // Search-only fields
-    { title: 'Transaction ID', dataIndex: 'transactionId', hideInTable: true, fieldProps: { placeholder: 'SR-7892084' } },
-    { title: 'Client ID', dataIndex: 'clientId_search', hideInTable: true, fieldProps: { placeholder: 'CL-001' } },
-    { title: 'Remitter', dataIndex: 'remitter_search', hideInTable: true, fieldProps: { placeholder: 'Silver Linings Pty Ltd' } },
-    { title: 'From date', dataIndex: 'fromDate', valueType: 'date', hideInTable: true, initialValue: dayjs().subtract(24, 'month'), fieldProps: { format: 'DD/MM/YYYY' } },
-    { title: 'Amount from', dataIndex: 'amountFrom', hideInTable: true, fieldProps: { prefix: '$', placeholder: '1,000' }, renderFormItem: () => <InputNumber placeholder="1,000" prefix="$" style={{ width: '100%' }} /> },
-    { title: 'Amount to', dataIndex: 'amountTo', hideInTable: true, fieldProps: { prefix: '$', placeholder: '50,000' }, renderFormItem: () => <InputNumber placeholder="50,000" prefix="$" style={{ width: '100%' }} /> },
+    { title: 'Transaction ID', dataIndex: 'transactionId', hideInTable: true, fieldProps: { placeholder: 'SR-7892084' }, order: 5 },
+    { title: 'Client ID', dataIndex: 'clientId_search', hideInTable: true, fieldProps: { placeholder: 'CL-001' }, order: 4 },
+    { title: 'Amount', dataIndex: 'amountRange', hideInTable: true, order: 3, renderFormItem: () => (
+      <div style={{ display: 'flex', gap: nswTokens.spacing.sm, alignItems: 'center' }}>
+        <InputNumber placeholder="From" prefix="$" style={{ flex: 1 }} formatter={(v) => v ? `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : ''} parser={(v) => v?.replace(/\$\s?|(,*)/g, '') as any} precision={2} />
+        <InputNumber placeholder="To" prefix="$" style={{ flex: 1 }} formatter={(v) => v ? `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : ''} parser={(v) => v?.replace(/\$\s?|(,*)/g, '') as any} precision={2} />
+      </div>
+    )},
+    { title: 'Remitter', dataIndex: 'remitter_search', hideInTable: true, fieldProps: { placeholder: 'Silver Linings Pty Ltd' }, order: 2 },
+    { title: 'From date', dataIndex: 'fromDate', valueType: 'date', hideInTable: true, initialValue: dayjs().subtract(24, 'month'), fieldProps: { format: 'DD/MM/YYYY' }, order: 1 },
   ];
 
   const childListColumns: ProColumns<Txn>[] = [
@@ -255,6 +259,7 @@ export default function Search() {
             search={{
               labelWidth: 'auto',
               defaultCollapsed: true,
+              span: 6,
               optionRender: (searchConfig, formProps) => [
                 <Button key="reset" onClick={() => { formProps.form?.resetFields(); setResults(null); setNavStack([]); }}>Reset</Button>,
                 <Button key="search" type="primary" onClick={() => formProps.form?.submit()} icon={<SearchOutlined />}>Search</Button>,

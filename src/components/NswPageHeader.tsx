@@ -1,5 +1,5 @@
 import React from 'react';
-import { Typography, Breadcrumb, Button } from 'antd';
+import { Typography, Breadcrumb, Button, Tabs } from 'antd';
 import { ArrowLeftOutlined } from '@ant-design/icons';
 import { nswTokens } from '../theme/nswTokens';
 
@@ -16,24 +16,26 @@ export interface NswPageHeaderProps {
   extra?: React.ReactNode;
   /** Show back button (for drill-down views) */
   onBack?: () => void;
+  /** Optional tabs rendered below the title (Ant Tabs items) */
+  tabItems?: { key: string; label: React.ReactNode }[];
+  /** Active tab key */
+  activeTab?: string;
+  /** Tab change handler */
+  onTabChange?: (key: string) => void;
 }
 
 /**
  * NSW DDS Page Header
  *
- * Fixed height (96px), vertically centred content.
- * Supports both simple breadcrumb text and Ant Breadcrumb items for drill-down.
+ * Consistent page header with breadcrumb, title, and optional tabs.
+ * Content is top-aligned with fixed padding for positional stability.
  */
-export const NswPageHeader: React.FC<NswPageHeaderProps> = ({ breadcrumb, breadcrumbItems, title, extra, onBack }) => {
+export const NswPageHeader: React.FC<NswPageHeaderProps> = ({ breadcrumb, breadcrumbItems, title, extra, onBack, tabItems, activeTab, onTabChange }) => {
   return (
     <div style={{
       background: nswTokens.grey.white,
-      padding: `0 ${nswTokens.spacing.lg}px`,
-      borderBottom: '1px solid #f0f0f0',
-      height: 96,
-      display: 'flex',
-      flexDirection: 'column',
-      justifyContent: 'center',
+      padding: `${nswTokens.spacing.md}px ${nswTokens.spacing.lg}px ${tabItems ? 0 : nswTokens.spacing.sm}px`,
+      borderBottom: tabItems ? 'none' : '1px solid #f0f0f0',
     }}>
       {breadcrumbItems ? (
         <Breadcrumb items={breadcrumbItems} style={{ marginBottom: 4 }} />
@@ -52,6 +54,14 @@ export const NswPageHeader: React.FC<NswPageHeaderProps> = ({ breadcrumb, breadc
         </div>
         {extra}
       </div>
+      {tabItems && (
+        <Tabs
+          activeKey={activeTab}
+          onChange={onTabChange}
+          items={tabItems}
+          style={{ marginTop: nswTokens.spacing.sm, marginBottom: 0 }}
+        />
+      )}
     </div>
   );
 };

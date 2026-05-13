@@ -131,8 +131,8 @@ export default function StatusSummary({ defaultAlert }: { defaultAlert?: boolean
   const importedValue = allFlat.filter(f => f.status === 'Imported').reduce((s, f) => s + f.amount, 0);
   const fmtVal = (v: number) => '$' + v.toLocaleString('en-AU', { minimumFractionDigits: 2 });
 
-  const carriedOverErrors = isExported ? 0 : 157;
-  const errorsTodayCount = isPreImport ? 0 : isExported ? 200 : 0;
+  const carriedOverErrors = isExported ? 0 : 120;
+  const errorsTodayCount = isPreImport ? 0 : isExported ? 166 : 46;
   const totalErrors = carriedOverErrors + errorsTodayCount;
   const errorsValue = isExported ? '$254,444.35' : '$3,116,000.00';
   const exportedValue = isExported ? fmtVal(importedValue - 254444.35) : '$0.00';
@@ -184,7 +184,7 @@ export default function StatusSummary({ defaultAlert }: { defaultAlert?: boolean
           <SummaryStatCard title="Transactions" to="/reports/transactions" navigate={navigate} rows={[
             { label: 'Imported', value: isPreImport ? '—' : allFlat.filter(f => f.status === 'Imported' || f.status === 'Exported').reduce((s, f) => s + f.count, 0).toLocaleString() },
             { label: 'Exported', value: isPreImport ? '—' : exportedTxnCount.toLocaleString() },
-            { label: "Today's errors", value: isPreImport ? '—' : String(totalErrors), color: totalErrors > 0 && !isPreImport ? nswTokens.status.error : undefined },
+            { label: "Today's errors", value: isPreImport ? '—' : String(errorsTodayCount), color: errorsTodayCount > 0 && !isPreImport ? nswTokens.status.error : undefined },
             { label: 'Bank DR', value: isPreImport ? '—' : '12', color: !isPreImport ? nswTokens.status.warning : undefined },
           ]} />
           <SummaryStatCard title="Totals" to="/reconciliation/import" navigate={navigate} rows={[

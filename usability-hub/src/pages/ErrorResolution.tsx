@@ -21,8 +21,8 @@ type Txn = {
 };
 
 const fmt = (iso: string) => { const d = new Date(iso); return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear(); };
-const statusOpts = ['Imported','Pending','Exported','Suspense','Error','Ready to export'];
-const revTypes = ['Payroll Tax','Land Tax','Stamp Duty','Mineral Royalty','Parking Space Levy','Gaming & Wagering','Health Insurance Levy','Emergency Services Levy','Fines & Penalties','Other'];
+const statusOpts = ['Imported','Pending','Exported','Suspense','Error','Clean'];
+const revTypes = ['ERR-20','ERR-30','ERR-50','ERR-10','ERR-45','ERR-3','ERR-1','ERR-2'];
 const retPeriods = ['Q1 2024','Q2 2024','Q3 2024','Q4 2024','FY2024'];
 const fmtAud = (v: number) => '$' + v.toLocaleString('en-AU', { minimumFractionDigits: 2 });
 const toDtg = (d: Date) => {
@@ -97,15 +97,16 @@ export default function ErrorResolution({ defaultState }: { defaultState?: 'spli
   const tableData = data;
 
   const columns: ProColumns<Txn>[] = [
-    { title: 'Receipt date', dataIndex: 'receiptDate', sorter: true, width: 100 },
+    { title: 'Receipt date', dataIndex: 'receiptDate', sorter: true, width: 100, defaultSortOrder: 'descend' },
     { title: 'Transaction ID', dataIndex: 'sourceReceiptId', width: 120,
       render: (_, r) => <Link onClick={(e) => { e.stopPropagation(); open(r); }}>{r.sourceReceiptId}</Link> },
     { title: 'Source', dataIndex: 'paymentMethod', width: 100, ellipsis: true },
+    { title: 'Error code', dataIndex: 'revenueType', width: 110, ellipsis: true,
+      render: (_, r) => <StatusBadge status={r.revenueType} /> },
     { title: 'Status', dataIndex: 'status', width: 100,
       filters: [{ text: 'Error', value: 'Error' }, { text: 'Suspense', value: 'Suspense' }],
       onFilter: (v, r) => r.status === v,
       render: (_, r) => <StatusBadge status={r.status} /> },
-    { title: 'Error type', dataIndex: 'revenueType', width: 130, ellipsis: true },
     { title: 'Amount', dataIndex: 'amount', sorter: (a, b) => a.amount - b.amount, width: 120, align: 'right', fixed: 'right' as const,
       render: (_, r) => fmtAud(r.amount) },
   ];
@@ -133,15 +134,15 @@ export default function ErrorResolution({ defaultState }: { defaultState?: 'spli
 
   return (
     <ProConfigProvider intl={enUSIntl}>
-      <>
+      <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
         <PageHeader breadcrumb="Payment integrator / Operations / Error resolution" title="Error resolution" />
         <div style={{ display: 'flex', flex: 1, overflow: 'hidden' }}>
           <div style={{ flex: selected ? '0 0 60%' : '1', overflow: 'auto', padding: 16 }}>
             <ProTable<Txn>
               columns={columns.map(col => ({ ...col, title: typeof col.title === 'string' ? <span style={{ whiteSpace: 'nowrap' }}>{col.title}</span> : col.title }))}
               dataSource={tableData} rowKey="key" search={false} headerTitle={tableTitle}
-              options={{ reload: true, density: true, setting: true }} defaultSize="small"
-              scroll={{ x: 900 }} sticky pagination={{ defaultPageSize: 20, showSizeChanger: true }}
+              options={{ reload: true, density: true, setting: true }}
+              scroll={{ x: 900 }} pagination={{ defaultPageSize: 50, showSizeChanger: true }}
               onRow={(record) => ({
                 onClick: () => { if (selected?.key === record.key) { setSelected(null); } else { open(record); } },
                 style: { cursor: 'pointer', background: selected?.key === record.key ? nswTokens.brand.light : undefined },
@@ -150,7 +151,7 @@ export default function ErrorResolution({ defaultState }: { defaultState?: 'spli
           </div>
 
           {selected && (
-            <div style={{ flex: '0 0 40%', overflow: 'auto', background: nswTokens.grey.white, display: 'flex', flexDirection: 'column', borderLeft: splitBorder }}>
+            <div style={{ flex: '0 0 40%', overflow: 'hidden', background: nswTokens.grey.white, display: 'flex', flexDirection: 'column', borderLeft: splitBorder }}>
               <div style={{ padding: `${nswTokens.spacing.md}px ${nswTokens.spacing.lg}px`, borderBottom: splitBorder, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
                 <div>
                   <Breadcrumb items={
@@ -176,7 +177,7 @@ export default function ErrorResolution({ defaultState }: { defaultState?: 'spli
                   <div style={{ padding: `${nswTokens.spacing.md}px ${nswTokens.spacing.lg}px` }}>
                     <Table
                       dataSource={allTxns.filter(t => t.remitter === selected.remitter)}
-                      rowKey="key" size="small" pagination={false} scroll={{ x: 800 }}
+                      rowKey="key" pagination={false} scroll={{ x: 800 }}
                       onRow={(record) => ({ onClick: () => { open(record); setPanelView('details'); }, style: { cursor: 'pointer' } })}
                       columns={[
                         { title: 'Transaction ID', dataIndex: 'sourceReceiptId', width: 120 },
@@ -184,7 +185,7 @@ export default function ErrorResolution({ defaultState }: { defaultState?: 'spli
                         { title: 'Payment channel', dataIndex: 'paymentMethod', width: 120 },
                         { title: 'Date', dataIndex: 'receiptDate', width: 100 },
                         { title: 'Amount', dataIndex: 'amount', align: 'right' as const, width: 120, render: (v: number) => fmtAud(v) },
-                        { title: 'Revenue Type', dataIndex: 'revenueType', width: 120 },
+                        { title: 'Revenue type', dataIndex: 'revenueType', width: 120 },
                         { title: 'Period', dataIndex: 'returnPeriod', width: 90 },
                         { title: 'Status', dataIndex: 'status', width: 130, render: (v: string) => <StatusBadge status={v} /> },
                       ]}
@@ -251,9 +252,9 @@ export default function ErrorResolution({ defaultState }: { defaultState?: 'spli
                       {/* Ready for export checkbox */}
                       <div style={{ marginTop: 16 }}>
                         <Checkbox
-                          checked={editValues.status === 'Ready to export'}
+                          checked={editValues.status === 'Clean'}
                           onChange={(e) => {
-                            const newStatus = e.target.checked ? 'Ready to export' : selected.status;
+                            const newStatus = e.target.checked ? 'Clean' : selected.status;
                             setEditValues(p => ({ ...p, status: newStatus }));
                             setDirty(true);
                             setSavedState('updated');
@@ -279,7 +280,7 @@ export default function ErrorResolution({ defaultState }: { defaultState?: 'spli
             </div>
           )}
         </div>
-      </>
+      </div>
     </ProConfigProvider>
   );
 }

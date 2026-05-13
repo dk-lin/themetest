@@ -16,7 +16,7 @@ const { Text } = Typography;
 const menuItems = [
   { key: '/status', icon: <DashboardOutlined />, label: 'Status' },
   { key: '/operations', icon: <ToolOutlined />, label: 'Operations', children: [
-    { key: '/operations/error-resolution', label: <span>Error resolution <Badge count={157} size="small" style={{ marginLeft: 4, backgroundColor: nswTokens.status.error }} /></span> },
+    { key: '/operations/error-resolution', label: <span>Error resolution <Badge count={166} size="small" style={{ marginLeft: 4, backgroundColor: nswTokens.status.error }} /></span> },
     { key: '/operations/file-management', label: 'File management' },
     { key: '/operations/suspense-management', label: 'Suspense management' },
   ]},
@@ -121,7 +121,7 @@ export default function AppShell() {
               items={menuItems}
               inlineCollapsed={collapsed}
               style={{ border: 'none' }}
-              onClick={({ key }) => navigate(key)}
+              onClick={({ key }) => { navigate(key); setCollapsed(true); }}
             />
           </ConfigProvider>
         </Sider>

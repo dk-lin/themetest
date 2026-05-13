@@ -50,7 +50,7 @@ const statusDefs: DefRow[] = [
   { key: 's7', term: 'Exported (transaction)', definition: 'Transaction has been successfully exported to RECOUPS.', context: 'Transactions, Error Resolution' },
   { key: 's8', term: 'Error (transaction)', definition: 'Transaction could not be processed — requires manual review in Error Resolution.', context: 'Transactions, Error Resolution' },
   { key: 's9', term: 'Suspense', definition: 'Transaction could not be automatically allocated to a client — requires manual allocation.', context: 'Transactions, Error Resolution' },
-  { key: 's10', term: 'Ready to export', definition: 'Transaction has been reviewed and approved for export in the next export run.', context: 'Error Resolution' },
+  { key: 's10', term: 'Clean', definition: 'Transaction has been reviewed and approved for export in the next export run.', context: 'Error Resolution' },
   { key: 's11', term: 'Bank DR', definition: 'Bank direct debit dishonour or reversal — funds returned to payer.', context: 'Transactions' },
   { key: 's12', term: 'Pending', definition: 'Transaction is awaiting confirmation from payment gateway or source system.', context: 'Transactions' },
 ];
