@@ -1,14 +1,10 @@
 import { useState } from 'react';
-import { Typography, Button, message, Timeline, Modal, Upload, Descriptions, Tabs } from 'antd';
-import { ReloadOutlined, UploadOutlined, DownloadOutlined } from '@ant-design/icons';
+import { NswText as Text, NswButton as Button, NswMessage as message, NswTimeline as Timeline, NswModal as Modal, NswUpload as Upload, NswDragger, NswDescriptions as Descriptions, NswTabs as Tabs, NswProTable as ProTable, NswDatePicker as DatePicker } from '../../../src/components';
+import type { ProColumns } from '../../../src/components';
+import { ReloadOutlined, UploadOutlined, DownloadOutlined } from '../../../src/components';
 import StatusBadge from '../components/StatusBadge';
 import PageHeader from '../components/PageHeader';
-import ProTable from '@ant-design/pro-table';
-import type { ProColumns } from '@ant-design/pro-table';
-import { ProConfigProvider, enUSIntl } from '@ant-design/pro-provider';
 import { nswTokens, splitBorder } from '../theme';
-
-const { Text } = Typography;
 
 type TimelineStep = { time: string; label: string; status: 'success' | 'error' | 'processing' | 'default' };
 type LogEntry = { key: string; timestamp: string; fileName: string; fileType: string; fileExtension: string; status: string; records: number; totalValue: number; size: string; message: string; errorLog?: string[]; timeline: TimelineStep[] };
@@ -219,7 +215,6 @@ export default function FileManagement({ defaultState }: { defaultState?: 'split
       <div style={{ display: 'flex', flex: 1, overflow: 'hidden' }}>
         {/* Left: Table */}
         <div style={{ flex: selected ? '0 0 50%' : '1', overflow: 'auto', padding: nswTokens.spacing.md }}>
-          <ProConfigProvider intl={enUSIntl}>
             <ProTable<LogEntry>
               columns={columns}
               dataSource={filtered}
@@ -228,6 +223,7 @@ export default function FileManagement({ defaultState }: { defaultState?: 'split
               headerTitle="File imports"
               options={{ reload: true, density: true, setting: true }}
               toolBarRender={() => [
+                <DatePicker key="date" format="DD/MM/YYYY" placeholder="Filter by date" allowClear style={{ width: 160 }} />,
                 <Button key="upload" icon={<UploadOutlined />} onClick={() => setUploadOpen(true)}>Manual upload</Button>,
               ]}
               scroll={{ x: 1200 }}
@@ -238,7 +234,6 @@ export default function FileManagement({ defaultState }: { defaultState?: 'split
                 style: { cursor: 'pointer' },
               })}
             />
-          </ProConfigProvider>
         </div>
 
         {/* Right: Sidebar detail */}
@@ -261,11 +256,11 @@ export default function FileManagement({ defaultState }: { defaultState?: 'split
       <Modal title="Manual file upload" open={uploadOpen} onCancel={() => setUploadOpen(false)}
         onOk={() => { setUploadOpen(false); message.success('File uploaded successfully'); }}
         okText="Upload">
-        <Upload.Dragger name="file" multiple={false} beforeUpload={() => false} accept=".csv,.txt,.dat">
+        <NswDragger label="Upload file" name="file" multiple={false} beforeUpload={() => false} accept=".csv,.txt,.dat">
           <p style={{ fontSize: nswTokens.typography.size.xxxl, color: nswTokens.grey['03'], marginBottom: nswTokens.spacing.sm }}><UploadOutlined /></p>
           <p>Click or drag a file to upload</p>
           <p style={{ color: nswTokens.grey['02'], fontSize: nswTokens.typography.size.xs }}>Supports .csv, .txt, .dat files</p>
-        </Upload.Dragger>
+        </NswDragger>
       </Modal>
     </div>
   );

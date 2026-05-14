@@ -1,8 +1,6 @@
-import { Typography, Table, Card } from 'antd';
+import { NswText as Text, NswTable as Table, NswCard as Card } from '../../../src/components';
 import PageHeader from '../components/PageHeader';
 import { nswTokens, splitBorder } from '../theme';
-
-const { Text } = Typography;
 const fmtAud = (v: number) => '$' + v.toLocaleString('en-AU', { minimumFractionDigits: 2 });
 
 type RecRow = { key: string; revenueType: string; eps: number; recoups: number; isVoid?: boolean };

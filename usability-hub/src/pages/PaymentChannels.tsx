@@ -1,11 +1,7 @@
-import { Typography, Card, DatePicker } from 'antd';
-import ProTable from '@ant-design/pro-table';
-import type { ProColumns } from '@ant-design/pro-table';
-import { ProConfigProvider, enUSIntl } from '@ant-design/pro-provider';
+import { NswText as Text, NswCard as Card, NswRangePicker, NswProTable as ProTable } from '../../../src/components';
+import type { ProColumns } from '../../../src/components';
 import PageHeader from '../components/PageHeader';
 import { nswTokens } from '../theme';
-
-const { Text } = Typography;
 
 type ChannelRow = { key: string; channel: string; totalCount: number; totalValue: number; errorCount: number; errorValue: number };
 
@@ -31,23 +27,21 @@ const columns: ProColumns<ChannelRow>[] = [
 
 export default function PaymentChannels() {
   return (
-    <ProConfigProvider intl={enUSIntl}>
-      <>
-        <PageHeader breadcrumb="Payment integrator / Reports / Payment channels" title="Payment channels" />
-        <div style={{ padding: 16 }}>
-          <ProTable<ChannelRow>
-            columns={columns}
-            dataSource={data}
-            rowKey="key"
-            search={false}
-            pagination={false}
-            options={{ density: true, setting: true }}
-            headerTitle="Channel breakdown"
-            toolBarRender={() => [<DatePicker.RangePicker key="date" style={{ width: 280 }} />]}
-           
-          />
-        </div>
-      </>
-    </ProConfigProvider>
+    <>
+      <PageHeader breadcrumb="Payment integrator / Reports / Payment channels" title="Payment channels" />
+      <div style={{ padding: 16 }}>
+        <ProTable<ChannelRow>
+          columns={columns}
+          dataSource={data}
+          rowKey="key"
+          search={false}
+          pagination={false}
+          options={{ density: true, setting: true }}
+          headerTitle="Channel breakdown"
+          toolBarRender={() => [<NswRangePicker key="date" label="Date range" hideLabel style={{ width: 280 }} />]}
+         
+        />
+      </div>
+    </>
   );
 }

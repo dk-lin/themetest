@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Card, Button, Input, Typography, Space } from 'antd';
-import { LockOutlined, UserOutlined } from '@ant-design/icons';
+import { NswCard as Card, NswButton as Button, NswInput as Input, NswSpace as Space, NswText, NswTitle } from '../../../src/components';
+import { LockOutlined, UserOutlined } from '../../../src/components';
 import { useAuth } from '../auth';
 import { nswTokens } from '../theme';
 
@@ -22,14 +22,14 @@ export default function Login() {
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <div style={{ background: nswTokens.brand.dark, padding: '8px 16px' }}>
-        <Typography.Text style={{ color: '#fff', fontSize: 12 }}>A NSW Government website</Typography.Text>
+        <NswText style={{ color: '#fff', fontSize: 12 }}>A NSW Government website</NswText>
       </div>
       <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#F5F5F5' }}>
         <Card style={{ width: 400, borderRadius: nswTokens.borders.radius }}>
           <div style={{ textAlign: 'center', marginBottom: 32 }}>
             <LockOutlined style={{ fontSize: 48, color: nswTokens.brand.dark, marginBottom: 16 }} />
-            <Typography.Title level={3} style={{ margin: 0, color: nswTokens.brand.dark }}>Payment Integrator</Typography.Title>
-            <Typography.Text type="secondary">Sign in with your NSW Government account</Typography.Text>
+            <NswTitle level={3} style={{ margin: 0, color: nswTokens.brand.dark }}>Payment Integrator</NswTitle>
+            <NswText type="secondary">Sign in with your NSW Government account</NswText>
           </div>
           <Space direction="vertical" size="middle" style={{ width: '100%' }}>
             <Input
@@ -50,9 +50,9 @@ export default function Login() {
             <Button type="primary" size="large" block loading={loading} onClick={handleLogin}>
               Sign in with OAuth
             </Button>
-            <Typography.Text type="secondary" style={{ fontSize: 12, display: 'block', textAlign: 'center' }}>
+            <NswText type="secondary" style={{ fontSize: 12, display: 'block', textAlign: 'center' }}>
               This is a mock login for usability testing purposes only.
-            </Typography.Text>
+            </NswText>
           </Space>
         </Card>
       </div>

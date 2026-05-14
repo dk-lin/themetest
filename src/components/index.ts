@@ -165,3 +165,12 @@ export type { NswSpaceProps } from './NswSpace';
 
 export { NswDivider } from './NswDivider';
 export type { NswDividerProps } from './NswDivider';
+
+// Config & Utilities
+export { NswConfigProvider } from './NswConfigProvider';
+export { NswMessage } from './NswMessage';
+export { NswFloatButton } from './NswFloatButton';
+export type { NswFloatButtonProps } from './NswFloatButton';
+
+// Icons (re-exported from @ant-design/icons fork)
+export * from './icons';

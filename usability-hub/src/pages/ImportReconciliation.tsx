@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Typography, Card, Button, message, Tag, Modal, Tabs, Table, InputNumber, Drawer } from 'antd';
-import { SaveOutlined, CheckCircleOutlined, HistoryOutlined, PlusOutlined, CheckOutlined, WarningOutlined, DeleteOutlined } from '@ant-design/icons';
+import { NswText as Text, NswCard as Card, NswButton as Button, NswMessage as message, NswTag as Tag, NswTabs as Tabs, NswTable as Table, NswInputNumber as InputNumber, NswDrawer as Drawer, NswModal as Modal } from '../../../src/components';
+import { SaveOutlined, CheckCircleOutlined, HistoryOutlined, PlusOutlined, CheckOutlined, WarningOutlined, DeleteOutlined } from '../../../src/components';
 import StatusBadge from '../components/StatusBadge';
 import PageHeader from '../components/PageHeader';
 import { nswTokens, splitBorder, summaryRowBg } from '../theme';
@@ -24,7 +24,6 @@ const summaryData: SummaryRow[] = [
   { key: '8', source: 'Westpac Service NSW - Invoices', fileDate: '19MAR25 0645 AEST', transaction: 37358.35, bulkPayment: 48016.85 },
 ];
 
-const { Text } = Typography;
 const fmtAud = (v: number) => (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString('en-AU', { minimumFractionDigits: 2 });
 const fmtInput = (v: string | number | undefined) => {
   if (v === undefined || v === '') return '$0.00';
@@ -240,9 +239,9 @@ export default function ImportReconciliation({ defaultState }: { defaultState?: 
                   )}
                   <Text type="secondary" style={{ fontSize: nswTokens.typography.size.sm }}>{r.fileDate}</Text>
                   <InputNumber className="rec-input" controls={false} value={r.systemAmount} precision={2} formatter={(v) => `$${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')} parser={(v) => Number(v?.replace(/\$\s?|(,)/g, '') || 0)} style={{ width: '100%', textAlign: 'right' }}
-                    onChange={(val) => updateRow(r.id, 'systemAmount', val)} />
+                    onChange={(val) => updateRow(r.id, 'systemAmount', val as number | null)} />
                   <InputNumber className="rec-input" controls={false} value={r.bankAmount} precision={2} formatter={(v) => `$${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')} parser={(v) => Number(v?.replace(/\$\s?|(,)/g, '') || 0)} style={{ width: '100%', textAlign: 'right' }}
-                    onChange={(val) => updateRow(r.id, 'bankAmount', val)} />
+                    onChange={(val) => updateRow(r.id, 'bankAmount', val as number | null)} />
                   <Text style={{ textAlign: 'right', fontSize: nswTokens.typography.size.md, color: Math.abs(v) > 0.01 ? nswTokens.status.error : nswTokens.status.success }}>{fmtAud(v)}</Text>
                   {isNewRow ? <Button type="text" danger icon={<DeleteOutlined />} onClick={() => deleteRow(r.id)} /> : <div />}
                 </div>
@@ -267,7 +266,7 @@ export default function ImportReconciliation({ defaultState }: { defaultState?: 
               <div style={{ marginRight: 48 }}><Text type="secondary" style={{ fontSize: nswTokens.typography.size.sm }}>Account:&nbsp;&nbsp;</Text><Text>032-001 ****73</Text></div>
               <div style={{ marginRight: 48 }}><Text type="secondary" style={{ fontSize: nswTokens.typography.size.sm }}>Statement date:&nbsp;&nbsp;</Text><Text>19/03/2025</Text></div>
               <div style={{ marginRight: 48 }}><Text type="secondary" style={{ fontSize: nswTokens.typography.size.sm }}>System date:&nbsp;&nbsp;</Text><Text>{systemDate}</Text></div>
-              <div style={{ display: 'flex', alignItems: 'center' }}><Text type="secondary" style={{ fontSize: nswTokens.typography.size.sm }}>Closing balance:&nbsp;&nbsp;</Text><InputNumber className="rec-input" controls={false} value={closingBalance} precision={2} formatter={(v) => `$${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')} parser={(v) => Number(v?.replace(/\$\s?|(,)/g, '') || 0)} style={{ width: 180 }} onChange={(val) => setClosingBalance(val ?? 0)} /></div>
+              <div style={{ display: 'flex', alignItems: 'center' }}><Text type="secondary" style={{ fontSize: nswTokens.typography.size.sm }}>Closing balance:&nbsp;&nbsp;</Text><InputNumber className="rec-input" controls={false} value={closingBalance} precision={2} formatter={(v) => `$${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')} parser={(v) => Number(v?.replace(/\$\s?|(,)/g, '') || 0)} style={{ width: 180 }} onChange={(val) => setClosingBalance((val as number) ?? 0)} /></div>
             </div>
           </Card>
 
@@ -283,7 +282,7 @@ export default function ImportReconciliation({ defaultState }: { defaultState?: 
                 <Text style={{ fontSize: 14 }}>{t.accountName}</Text>
                 <Text type="secondary" style={{ fontSize: 14 }}>{t.accountNumber}</Text>
                 <InputNumber className="rec-input" controls={false} value={t.amount} precision={2} formatter={(v) => `$${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')} parser={(v) => Number(v?.replace(/\$\s?|(,)/g, '') || 0)} min={0} style={{ width: '100%', textAlign: 'right' }}
-                  onChange={(val) => updateTransfer(t.id, val)} />
+                  onChange={(val) => updateTransfer(t.id, val as number | null)} />
               </div>
             ))}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 180px 180px', gap: 8, padding: '10px 0', marginTop: 0 }}>

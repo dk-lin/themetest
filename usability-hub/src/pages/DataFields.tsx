@@ -1,8 +1,6 @@
-import { Typography, Table, Card, Tag, Tabs } from 'antd';
+import { NswText as Text, NswTable as Table, NswCard as Card, NswTag as Tag, NswTabs as Tabs } from '../../../src/components';
 import PageHeader from '../components/PageHeader';
 import { nswTokens } from '../theme';
-
-const { Text } = Typography;
 
 type FieldRow = { key: string; page: string; field: string; source: string; type: string };
 

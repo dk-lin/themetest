@@ -1,15 +1,11 @@
 import { useState } from 'react';
-import { Typography, Badge, Drawer, Button, Input, Space } from 'antd';
-import { SearchOutlined } from '@ant-design/icons';
+import { NswText as Text, NswLink as Link, NswBadge as Badge, NswDrawer as Drawer, NswButton as Button, NswInput as Input, NswSpace as Space, NswProTable as ProTable } from '../../../src/components';
+import type { ProColumns } from '../../../src/components';
+import { SearchOutlined } from '../../../src/components';
 import StatusBadge from '../components/StatusBadge';
 import PageHeader from '../components/PageHeader';
-import ProTable from '@ant-design/pro-table';
-import type { ProColumns } from '@ant-design/pro-table';
-import { ProConfigProvider, enUSIntl } from '@ant-design/pro-provider';
 import { nswTokens } from '../theme';
 import rawData from './transactions.json';
-
-const { Text, Link } = Typography;
 
 type Txn = {
   key: string; id: number; receiptDate: string; importDate: string;
@@ -57,9 +53,8 @@ export default function Reversals() {
   ];
 
   return (
-    <ProConfigProvider intl={enUSIntl}>
-      <>
-        <PageHeader breadcrumb="Payment integrator / Reports / Reversals" title="Reversals" extra={<Badge count={reversals.length} style={{ backgroundColor: nswTokens.status.error }} overflowCount={9999} />} />
+    <>
+      <PageHeader breadcrumb="Payment integrator / Reports / Reversals" title="Reversals" extra={<Badge count={reversals.length} style={{ backgroundColor: nswTokens.status.error }} overflowCount={9999} />} />
         <div style={{ padding: 16 }}>
           <ProTable<Txn>
             columns={columns.map(col => ({ ...col, title: typeof col.title === 'string' ? <span style={{ whiteSpace: 'nowrap' }}>{col.title}</span> : col.title }))}
@@ -99,6 +94,5 @@ export default function Reversals() {
           )}
         </Drawer>
       </>
-    </ProConfigProvider>
   );
 }

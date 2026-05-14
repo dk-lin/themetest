@@ -1,16 +1,12 @@
 import { useState } from 'react';
-import { Typography, Button, message, Descriptions, Timeline, Card, InputNumber } from 'antd';
-import { SearchOutlined, DownloadOutlined } from '@ant-design/icons';
+import { NswMessage as message, NswButton, NswDescriptions, NswTimeline, NswCard, NswInputNumber, NswText, NswLink, NswProTable } from '../../../src/components';
+import type { ProColumns } from '../../../src/components';
+import { SearchOutlined, DownloadOutlined } from '../../../src/components';
 import StatusBadge from '../components/StatusBadge';
 import PageHeader from '../components/PageHeader';
-import ProTable from '@ant-design/pro-table';
-import type { ProColumns } from '@ant-design/pro-table';
-import { ProConfigProvider, enUSIntl } from '@ant-design/pro-provider';
 import { nswTokens } from '../theme';
 import dayjs from 'dayjs';
 import rawData from './transactions.json';
-
-const { Text, Link } = Typography;
 
 type Txn = {
   key: string; id: number; receiptDate: string; paymentMethod: string;
@@ -129,13 +125,13 @@ export default function Search() {
   const resultColumns: ProColumns<Txn>[] = [
     { title: 'Receipt date', dataIndex: 'receiptDate', width: 100, sorter: true, defaultSortOrder: 'descend', hideInSearch: true },
     { title: 'Transaction ID', dataIndex: 'sourceReceiptId', width: 120, hideInSearch: true,
-      render: (_, r) => <Link onClick={() => openTransaction(r)}>{r.sourceReceiptId}</Link> },
+      render: (_, r) => <NswLink onClick={() => openTransaction(r)}>{r.sourceReceiptId}</NswLink> },
     { title: 'Trace ID', dataIndex: 'trace', width: 100, hideInSearch: true },
     { title: 'Source', dataIndex: 'paymentMethod', width: 110, filters: [...new Set(allTxns.map(t => t.paymentMethod))].map(v => ({ text: v, value: v })), onFilter: (v, r) => r.paymentMethod === v, hideInSearch: true },
     { title: 'Client', dataIndex: 'clientId', width: 70, filters: [...new Set(allTxns.map(t => t.clientId))].map(v => ({ text: v, value: v })), onFilter: (v, r) => r.clientId === v, hideInSearch: true,
-      render: (_, r) => <Link onClick={() => openClient(r.clientId, r.remitter)}>{r.clientId}</Link> },
+      render: (_, r) => <NswLink onClick={() => openClient(r.clientId, r.remitter)}>{r.clientId}</NswLink> },
     { title: 'Remitter', dataIndex: 'remitter', width: 180, ellipsis: true, filters: [...new Set(allTxns.map(t => t.remitter))].slice(0, 20).map(v => ({ text: v, value: v })), onFilter: (v, r) => r.remitter === v, hideInSearch: true,
-      render: (_, r) => <Link onClick={() => openRemitter(r.remitter)}>{r.remitter}</Link> },
+      render: (_, r) => <NswLink onClick={() => openRemitter(r.remitter)}>{r.remitter}</NswLink> },
     { title: 'Revenue type', dataIndex: 'revenueType', width: 160, ellipsis: true, filters: revTypes.filter(Boolean).map(v => ({ text: v, value: v })), onFilter: (v, r) => r.revenueType === v, hideInSearch: true },
     { title: 'Status', dataIndex: 'status', width: 130, filters: statusOpts.map(s => ({ text: s, value: s })), onFilter: (v, r) => r.status === v, hideInSearch: true,
       render: (_, r) => <StatusBadge status={r.status} /> },
@@ -146,8 +142,8 @@ export default function Search() {
     { title: 'Client ID', dataIndex: 'clientId_search', hideInTable: true, fieldProps: { placeholder: 'CL-001' }, order: 4 },
     { title: 'Amount', dataIndex: 'amountRange', hideInTable: true, order: 3, renderFormItem: () => (
       <div style={{ display: 'flex', gap: nswTokens.spacing.sm, alignItems: 'center' }}>
-        <InputNumber placeholder="From" prefix="$" style={{ flex: 1 }} formatter={(v) => v ? `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : ''} parser={(v) => v?.replace(/\$\s?|(,*)/g, '') as any} precision={2} />
-        <InputNumber placeholder="To" prefix="$" style={{ flex: 1 }} formatter={(v) => v ? `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : ''} parser={(v) => v?.replace(/\$\s?|(,*)/g, '') as any} precision={2} />
+        <NswInputNumber placeholder="From" prefix="$" style={{ flex: 1 }} formatter={(v) => v ? `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : ''} parser={(v) => v?.replace(/\$\s?|(,*)/g, '') as any} precision={2} />
+        <NswInputNumber placeholder="To" prefix="$" style={{ flex: 1 }} formatter={(v) => v ? `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : ''} parser={(v) => v?.replace(/\$\s?|(,*)/g, '') as any} precision={2} />
       </div>
     )},
     { title: 'Remitter', dataIndex: 'remitter_search', hideInTable: true, fieldProps: { placeholder: 'Silver Linings Pty Ltd' }, order: 2 },
@@ -157,13 +153,13 @@ export default function Search() {
   const childListColumns: ProColumns<Txn>[] = [
     { title: 'Receipt date', dataIndex: 'receiptDate', width: 100, sorter: (a, b) => a.receiptDate.localeCompare(b.receiptDate), defaultSortOrder: 'descend' },
     { title: 'Transaction ID', dataIndex: 'sourceReceiptId', width: 120,
-      render: (_, r) => <Link onClick={() => openTransaction(r)}>{r.sourceReceiptId}</Link> },
+      render: (_, r) => <NswLink onClick={() => openTransaction(r)}>{r.sourceReceiptId}</NswLink> },
     { title: 'Trace ID', dataIndex: 'trace', width: 100 },
     { title: 'Source', dataIndex: 'paymentMethod', width: 110 },
     { title: 'Client', dataIndex: 'clientId', width: 70,
-      render: (_, r) => <Link onClick={() => openClient(r.clientId, r.remitter)}>{r.clientId}</Link> },
+      render: (_, r) => <NswLink onClick={() => openClient(r.clientId, r.remitter)}>{r.clientId}</NswLink> },
     { title: 'Remitter', dataIndex: 'remitter', width: 180, ellipsis: true,
-      render: (_, r) => <Link onClick={() => openRemitter(r.remitter)}>{r.remitter}</Link> },
+      render: (_, r) => <NswLink onClick={() => openRemitter(r.remitter)}>{r.remitter}</NswLink> },
     { title: 'Revenue type', dataIndex: 'revenueType', width: 140, ellipsis: true },
     { title: 'Status', dataIndex: 'status', width: 130, render: (_, r) => <StatusBadge status={r.status} /> },
     { title: 'Amount', dataIndex: 'amount', align: 'right', width: 140, render: (_, r) => fmtAud(r.amount) },
@@ -224,7 +220,7 @@ export default function Search() {
   let breadcrumbItems: { title: React.ReactNode }[] = [];
   let pageTitle = '';
   if (inDrillDown && currentFrame) {
-    breadcrumbItems = [{ title: <Link onClick={goToResults}>Search Results</Link> }];
+    breadcrumbItems = [{ title: <NswLink onClick={goToResults}>Search Results</NswLink> }];
     navStack.forEach((frame, i) => {
       const isLast = i === navStack.length - 1;
       const label = frame.type === 'client' ? `Client: ${frame.clientId}`
@@ -232,7 +228,7 @@ export default function Search() {
         : frame.type === 'remitter' ? `Remitter: ${frame.remitterName}`
         : frame.type === 'account' ? `Account: ${frame.account}`
         : `Amount: ${fmtAud(frame.amount)}`;
-      breadcrumbItems.push({ title: isLast ? label : <Link onClick={() => goToStackLevel(i)}>{label}</Link> });
+      breadcrumbItems.push({ title: isLast ? label : <NswLink onClick={() => goToStackLevel(i)}>{label}</NswLink> });
     });
     pageTitle = currentFrame.type === 'transaction' ? `Transaction ${currentFrame.txn.sourceReceiptId}`
       : currentFrame.type === 'client' ? `Client: ${currentFrame.clientId} — ${currentFrame.clientName}`
@@ -251,52 +247,48 @@ export default function Search() {
       )}
       <div style={{ padding: nswTokens.spacing.lg }}>
         {/* Search form — always visible */}
-        <ProConfigProvider intl={enUSIntl}>
-          <ProTable<Txn>
-            dataSource={results || []}
-            columns={resultColumns}
-            rowKey="key"
-            search={{
-              labelWidth: 'auto',
-              defaultCollapsed: true,
-              span: 6,
-              optionRender: (searchConfig, formProps) => [
-                <Button key="reset" onClick={() => { formProps.form?.resetFields(); setResults(null); setNavStack([]); }}>Reset</Button>,
-                <Button key="search" type="primary" onClick={() => formProps.form?.submit()} icon={<SearchOutlined />}>Search</Button>,
-              ],
-            }}
-            onSubmit={handleSearchSubmit}
-            onReset={() => { setResults(null); setNavStack([]); }}
-            dateFormatter="string"
-            headerTitle={results && !inDrillDown ? 'Transactions' : undefined}
-            options={results && !inDrillDown ? { reload: false, density: true, setting: true, fullScreen: true } : false}
-            scroll={results && !inDrillDown ? { x: 1400 } : undefined}
-            showHeader={!!results && !inDrillDown}
-            pagination={{ defaultPageSize: 50, showSizeChanger: true, showQuickJumper: true }}
-            tableRender={(_, dom) => results !== null && !inDrillDown ? dom : null}
-            toolBarRender={() => results && !inDrillDown ? [
-              <Button key="export" icon={<DownloadOutlined />} onClick={handleExport}>Export</Button>,
-            ] : []}
-          />
-        </ProConfigProvider>
+        <NswProTable<Txn>
+          dataSource={results || []}
+          columns={resultColumns}
+          rowKey="key"
+          search={{
+            labelWidth: 'auto',
+            defaultCollapsed: true,
+            span: 6,
+            optionRender: (searchConfig, formProps) => [
+              <NswButton key="reset" onClick={() => { formProps.form?.resetFields(); setResults(null); setNavStack([]); }}>Reset</NswButton>,
+              <NswButton key="search" type="primary" onClick={() => formProps.form?.submit()} icon={<SearchOutlined />}>Search</NswButton>,
+            ],
+          }}
+          onSubmit={handleSearchSubmit}
+          onReset={() => { setResults(null); setNavStack([]); }}
+          dateFormatter="string"
+          headerTitle={results && !inDrillDown ? 'Transactions' : undefined}
+          options={results && !inDrillDown ? { reload: false, density: true, setting: true, fullScreen: true } : false}
+          scroll={results && !inDrillDown ? { x: 1400 } : undefined}
+          showHeader={!!results && !inDrillDown}
+          pagination={{ defaultPageSize: 50, showSizeChanger: true, showQuickJumper: true }}
+          tableRender={(_, dom) => results !== null && !inDrillDown ? dom : null}
+          toolBarRender={() => results && !inDrillDown ? [
+            <NswButton key="export" icon={<DownloadOutlined />} onClick={handleExport}>Export</NswButton>,
+          ] : []}
+        />
 
         {/* Drill-down content */}
         {inDrillDown && currentFrame && (
           currentFrame.type === 'transaction' ? (
             <TransactionDetail txn={currentFrame.txn} onRemitterClick={openRemitter} onAccountClick={openAccount} onAmountClick={openAmount} onClientClick={openClient} />
           ) : (
-            <ProConfigProvider intl={enUSIntl}>
-              <ProTable<Txn>
-                columns={childListColumns}
-                dataSource={'txns' in currentFrame ? currentFrame.txns : []}
-                rowKey="key"
-                search={false}
-                headerTitle="Transactions"
-                options={false}
-                pagination={{ defaultPageSize: 50, showSizeChanger: true }}
-                scroll={{ x: 1200 }}
-              />
-            </ProConfigProvider>
+            <NswProTable<Txn>
+              columns={childListColumns}
+              dataSource={'txns' in currentFrame ? currentFrame.txns : []}
+              rowKey="key"
+              search={false}
+              headerTitle="Transactions"
+              options={false}
+              pagination={{ defaultPageSize: 50, showSizeChanger: true }}
+              scroll={{ x: 1200 }}
+            />
           )
         )}
       </div>
@@ -317,50 +309,50 @@ function TransactionDetail({ txn, onRemitterClick, onAccountClick, onAmountClick
 
   const tabContent: Record<string, React.ReactNode> = {
     processing: (
-      <Timeline items={[
-        { color: 'green', children: <><Text strong style={{ fontSize: nswTokens.typography.size.xs }}>Received</Text><br /><Text type="secondary" style={{ fontSize: nswTokens.typography.size.xs }}>{toDtg(new Date().toISOString())}</Text></> },
-        { color: 'green', children: <><Text strong style={{ fontSize: nswTokens.typography.size.xs }}>Imported</Text><br /><Text type="secondary" style={{ fontSize: nswTokens.typography.size.xs }}>{toDtg(new Date().toISOString())}</Text></> },
-        { color: txn.status === 'Exported' ? 'green' : 'gray', children: <><Text strong style={{ fontSize: nswTokens.typography.size.xs }}>Exported</Text><br /><Text type="secondary" style={{ fontSize: nswTokens.typography.size.xs }}>{txn.status === 'Exported' ? toDtg(new Date().toISOString()) : 'Pending'}</Text></> },
+      <NswTimeline items={[
+        { color: 'green', children: <><NswText strong style={{ fontSize: nswTokens.typography.size.xs }}>Received</NswText><br /><NswText type="secondary" style={{ fontSize: nswTokens.typography.size.xs }}>{toDtg(new Date().toISOString())}</NswText></> },
+        { color: 'green', children: <><NswText strong style={{ fontSize: nswTokens.typography.size.xs }}>Imported</NswText><br /><NswText type="secondary" style={{ fontSize: nswTokens.typography.size.xs }}>{toDtg(new Date().toISOString())}</NswText></> },
+        { color: txn.status === 'Exported' ? 'green' : 'gray', children: <><NswText strong style={{ fontSize: nswTokens.typography.size.xs }}>Exported</NswText><br /><NswText type="secondary" style={{ fontSize: nswTokens.typography.size.xs }}>{txn.status === 'Exported' ? toDtg(new Date().toISOString()) : 'Pending'}</NswText></> },
       ]} />
     ),
     activity: (
-      <Timeline items={[
-        { color: 'blue', children: <><Text strong style={{ fontSize: nswTokens.typography.size.xs }}>Status changed</Text><br /><Text type="secondary" style={{ fontSize: nswTokens.typography.size.xs }}>{toDtg(new Date().toISOString())}</Text><br /><Text style={{ fontSize: nswTokens.typography.size.xs }}>Imported → {txn.status}</Text></> },
-        { color: 'blue', children: <><Text strong style={{ fontSize: nswTokens.typography.size.xs }}>Validation passed</Text><br /><Text type="secondary" style={{ fontSize: nswTokens.typography.size.xs }}>{toDtg(new Date().toISOString())}</Text><br /><Text style={{ fontSize: nswTokens.typography.size.xs }}>All rules satisfied</Text></> },
-        { color: 'blue', children: <><Text strong style={{ fontSize: nswTokens.typography.size.xs }}>Record created</Text><br /><Text type="secondary" style={{ fontSize: nswTokens.typography.size.xs }}>{toDtg(new Date().toISOString())}</Text><br /><Text style={{ fontSize: nswTokens.typography.size.xs }}>Source: {txn.paymentMethod}</Text></> },
+      <NswTimeline items={[
+        { color: 'blue', children: <><NswText strong style={{ fontSize: nswTokens.typography.size.xs }}>Status changed</NswText><br /><NswText type="secondary" style={{ fontSize: nswTokens.typography.size.xs }}>{toDtg(new Date().toISOString())}</NswText><br /><NswText style={{ fontSize: nswTokens.typography.size.xs }}>Imported → {txn.status}</NswText></> },
+        { color: 'blue', children: <><NswText strong style={{ fontSize: nswTokens.typography.size.xs }}>Validation passed</NswText><br /><NswText type="secondary" style={{ fontSize: nswTokens.typography.size.xs }}>{toDtg(new Date().toISOString())}</NswText><br /><NswText style={{ fontSize: nswTokens.typography.size.xs }}>All rules satisfied</NswText></> },
+        { color: 'blue', children: <><NswText strong style={{ fontSize: nswTokens.typography.size.xs }}>Record created</NswText><br /><NswText type="secondary" style={{ fontSize: nswTokens.typography.size.xs }}>{toDtg(new Date().toISOString())}</NswText><br /><NswText style={{ fontSize: nswTokens.typography.size.xs }}>Source: {txn.paymentMethod}</NswText></> },
       ]} />
     ),
   };
 
   return (
     <div style={{ display: 'flex', gap: nswTokens.spacing.lg, flexWrap: 'wrap' }}>
-      <Card style={{ borderRadius: nswTokens.borders.radius, flex: '1 1 500px' }} title="Transaction details">
-        <Descriptions column={2} bordered labelStyle={{ width: '15%', whiteSpace: 'nowrap' }}>
-          <Descriptions.Item label="Transaction ID">{txn.sourceReceiptId}</Descriptions.Item>
-          <Descriptions.Item label="Trace ID">{txn.trace}</Descriptions.Item>
-          <Descriptions.Item label="Source">{txn.paymentMethod}</Descriptions.Item>
-          <Descriptions.Item label="Type">{txn.transactionType}</Descriptions.Item>
-          <Descriptions.Item label="Receipt date">{txn.receiptDate}</Descriptions.Item>
-          <Descriptions.Item label="Status"><StatusBadge status={txn.status} /></Descriptions.Item>
-          <Descriptions.Item label="Amount">{fmtAud(txn.amount)}</Descriptions.Item>
-          <Descriptions.Item label="Credit / debit">{txn.creditDebit}</Descriptions.Item>
-          <Descriptions.Item label="Client">
-            <Link onClick={() => onClientClick(txn.clientId, txn.remitter)}>{txn.clientId}</Link>
-          </Descriptions.Item>
-          <Descriptions.Item label="Remitter">
-            <Link onClick={() => onRemitterClick(txn.remitter)}>{txn.remitter}</Link>
-          </Descriptions.Item>
-          <Descriptions.Item label="Account number">
+      <NswCard style={{ borderRadius: nswTokens.borders.radius, flex: '1 1 500px' }} title="Transaction details">
+        <NswDescriptions column={2} bordered labelStyle={{ width: '15%', whiteSpace: 'nowrap' }}>
+          <NswDescriptions.Item label="Transaction ID">{txn.sourceReceiptId}</NswDescriptions.Item>
+          <NswDescriptions.Item label="Trace ID">{txn.trace}</NswDescriptions.Item>
+          <NswDescriptions.Item label="Source">{txn.paymentMethod}</NswDescriptions.Item>
+          <NswDescriptions.Item label="Type">{txn.transactionType}</NswDescriptions.Item>
+          <NswDescriptions.Item label="Receipt date">{txn.receiptDate}</NswDescriptions.Item>
+          <NswDescriptions.Item label="Status"><StatusBadge status={txn.status} /></NswDescriptions.Item>
+          <NswDescriptions.Item label="Amount">{fmtAud(txn.amount)}</NswDescriptions.Item>
+          <NswDescriptions.Item label="Credit / debit">{txn.creditDebit}</NswDescriptions.Item>
+          <NswDescriptions.Item label="Client">
+            <NswLink onClick={() => onClientClick(txn.clientId, txn.remitter)}>{txn.clientId}</NswLink>
+          </NswDescriptions.Item>
+          <NswDescriptions.Item label="Remitter">
+            <NswLink onClick={() => onRemitterClick(txn.remitter)}>{txn.remitter}</NswLink>
+          </NswDescriptions.Item>
+          <NswDescriptions.Item label="Account number">
             {txn.paymentMethod === 'Direct Debit'
-              ? <Link onClick={() => onAccountClick(txn.customerAccount)}>{txn.customerAccount}</Link>
-              : <Text type="secondary">—</Text>}
-          </Descriptions.Item>
-          <Descriptions.Item label="Revenue type">{txn.revenueType}</Descriptions.Item>
-          <Descriptions.Item label="Period">{txn.returnPeriod}</Descriptions.Item>
-          <Descriptions.Item label="Details">{txn.sourceDetails}</Descriptions.Item>
-        </Descriptions>
-      </Card>
-      <Card
+              ? <NswLink onClick={() => onAccountClick(txn.customerAccount)}>{txn.customerAccount}</NswLink>
+              : <NswText type="secondary">—</NswText>}
+          </NswDescriptions.Item>
+          <NswDescriptions.Item label="Revenue type">{txn.revenueType}</NswDescriptions.Item>
+          <NswDescriptions.Item label="Period">{txn.returnPeriod}</NswDescriptions.Item>
+          <NswDescriptions.Item label="Details">{txn.sourceDetails}</NswDescriptions.Item>
+        </NswDescriptions>
+      </NswCard>
+      <NswCard
         style={{ borderRadius: nswTokens.borders.radius, flex: '0 0 280px' }}
         tabList={[{ key: 'processing', tab: 'Processing' }, { key: 'activity', tab: 'Activity log' }]}
         activeTabKey={activeTab}
@@ -368,7 +360,7 @@ function TransactionDetail({ txn, onRemitterClick, onAccountClick, onAmountClick
         tabProps={{ size: 'small' }}
       >
         {tabContent[activeTab]}
-      </Card>
+      </NswCard>
     </div>
   );
 }
