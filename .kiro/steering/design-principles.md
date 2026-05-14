@@ -37,7 +37,7 @@ Reference: https://ant.design/docs/spec/data-display
 - Highlight key information through visual weight (colour, size) not decoration.
 - Tables are for comparison; cards are for overview; descriptions are for detail.
 - Right-align numeric values in tables for easy scanning.
-- Use consistent formatting: dates in DTG, amounts with `$` prefix and comma separators.
+- Use consistent formatting: dates in `DD/MM/YYYY` or `DD/MM/YYYY HH:MM:SS`, amounts with `$` prefix and comma separators.
 
 ## Data Format
 
@@ -45,7 +45,7 @@ Reference: https://ant.design/docs/spec/data-format
 
 - Numbers: use locale-appropriate formatting (`toLocaleString('en-AU')`).
 - Currency: always prefix with `$`, two decimal places, comma thousands separator.
-- Dates: DTG format (`20MAR25 0645 AEST`) for operational contexts, `DD/MM/YYYY` for form inputs.
+- Dates: `DD/MM/YYYY` for date-only display, `DD/MM/YYYY HH:MM:SS` when time is required. Per Australian Government Style Manual (stylemanual.gov.au). Never use DTG military format in user-facing UI.
 - Percentages: one decimal place maximum.
 - Empty/null values: display `—` (em dash), never leave cells blank.
 - Truncation: use `ellipsis` for long text, with tooltip on hover.

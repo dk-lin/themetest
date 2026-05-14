@@ -169,8 +169,8 @@ export default function StatusSummary({ defaultAlert }: { defaultAlert?: boolean
       <div className="status-cards">
           <Card style={{ borderRadius: nswTokens.borders.radius, display: 'flex', flexDirection: 'column' }} styles={{ body: { flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' } }}>
             <Text style={{ fontSize: nswTokens.typography.size.md, fontWeight: nswTokens.typography.weight.semibold, color: nswTokens.grey['01'], display: 'block', marginBottom: 'auto', paddingBottom: nswTokens.spacing.sm }}>Action Items</Text>
-            <ActionItemRow label="Import" done={importedCount + exportedFileCount > 0} warning={hasErrors} completedAt={importedCount + exportedFileCount > 0 ? '20MAR25 0645 AEST' : undefined} />
-            <ActionItemRow label="Primary export" done={isExported} completedAt={isExported ? '20MAR25 1830 AEST' : undefined} />
+            <ActionItemRow label="Import" done={importedCount + exportedFileCount > 0} warning={hasErrors} completedAt={importedCount + exportedFileCount > 0 ? '20/03/2025 06:45:00' : undefined} />
+            <ActionItemRow label="Primary export" done={isExported} completedAt={isExported ? '20/03/2025 18:30:00' : undefined} />
             <ActionItemRow label="Secondary export" done={false} />
           </Card>
           <SummaryStatCard title="Files" to="/operations/file-management" navigate={navigate} rows={[
