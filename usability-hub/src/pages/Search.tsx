@@ -139,11 +139,8 @@ export default function Search() {
     // Search-only fields
     { title: 'Transaction ID', dataIndex: 'transactionId', hideInTable: true, fieldProps: { placeholder: 'SR-7892084' }, order: 5 },
     { title: 'Client ID', dataIndex: 'clientId_search', hideInTable: true, fieldProps: { placeholder: 'CL-001' }, order: 4 },
-    { title: 'Amount', dataIndex: 'amountRange', hideInTable: true, order: 3, renderFormItem: () => (
-      <div style={{ display: 'flex', gap: nswTokens.spacing.sm, alignItems: 'center' }}>
-        <NswInputNumber placeholder="From" prefix="$" style={{ flex: 1 }} formatter={(v) => v ? `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : ''} parser={(v) => v?.replace(/\$\s?|(,*)/g, '') as any} precision={2} />
-        <NswInputNumber placeholder="To" prefix="$" style={{ flex: 1 }} formatter={(v) => v ? `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : ''} parser={(v) => v?.replace(/\$\s?|(,*)/g, '') as any} precision={2} />
-      </div>
+    { title: 'Amount', dataIndex: 'amountExact', hideInTable: true, order: 3, renderFormItem: () => (
+      <NswInputNumber placeholder="5,000.00" prefix="$" style={{ width: '100%' }} formatter={(v) => v ? `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : ''} parser={(v) => v?.replace(/\$\s?|(,*)/g, '') as any} precision={2} />
     )},
     { title: 'Remitter', dataIndex: 'remitter_search', hideInTable: true, fieldProps: { placeholder: 'Silver Linings Pty Ltd' }, order: 2 },
     { title: 'From date', dataIndex: 'fromDate', valueType: 'date', hideInTable: true, initialValue: dayjs().subtract(24, 'month'), fieldProps: { format: 'DD/MM/YYYY' }, order: 1 },
