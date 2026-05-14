@@ -35,10 +35,10 @@ const StepFormPage = () => {
         {current === 2 && <Result status="success" title="Assessment Created" subTitle="Reference ASS-2026-007 has been created." />}
         <NswDivider />
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-          {current > 0 && current < 2 && <NswButton variant="secondary" onClick={() => setCurrent(c => c - 1)}>Previous</NswButton>}
-          {current < 1 && <NswButton variant="primary" onClick={() => setCurrent(1)}>Next</NswButton>}
-          {current === 1 && <NswButton variant="primary" onClick={() => setCurrent(2)}>Submit</NswButton>}
-          {current === 2 && <NswButton variant="primary" onClick={() => setCurrent(0)}>Create Another</NswButton>}
+          {current > 0 && current < 2 && <NswButton type="default" onClick={() => setCurrent(c => c - 1)}>Previous</NswButton>}
+          {current < 1 && <NswButton type="primary" onClick={() => setCurrent(1)}>Next</NswButton>}
+          {current === 1 && <NswButton type="primary" onClick={() => setCurrent(2)}>Submit</NswButton>}
+          {current === 2 && <NswButton type="primary" onClick={() => setCurrent(0)}>Create Another</NswButton>}
         </div>
       </Card>
     </PageShell>

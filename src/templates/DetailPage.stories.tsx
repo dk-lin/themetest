@@ -13,13 +13,13 @@ const DetailPage = () => (
   <PageShell selectedKey="profile-basic" breadcrumbs={['Home', 'Profile', 'Basic']}>
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-        <NswButton variant="ghost" icon={<ArrowLeftOutlined />} aria-label="Back to list" />
+        <NswButton type="text" icon={<ArrowLeftOutlined />} aria-label="Back to list" />
         <h1 style={{ margin: 0, fontSize: 24, color: nswTokens.grey['01'] }}>ASS-2026-001</h1>
         <StatusBadge type="info">Active</StatusBadge>
       </div>
       <div style={{ display: 'flex', gap: 8 }}>
-        <NswButton variant="secondary" icon={<PrinterOutlined />}>Print</NswButton>
-        <NswButton variant="primary" icon={<EditOutlined />}>Edit</NswButton>
+        <NswButton type="default" icon={<PrinterOutlined />}>Print</NswButton>
+        <NswButton type="primary" icon={<EditOutlined />}>Edit</NswButton>
       </div>
     </div>
     <Row gutter={[24, 24]}>

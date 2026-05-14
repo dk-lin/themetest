@@ -24,7 +24,7 @@ export const Success: Story = {
     title: 'Payment Successfully Processed',
     subTitle: 'Transaction ID: 2024-0115-001234. The payment has been allocated to the correct account.',
     extra: [
-      <NswButton key="view" variant="primary" aria-label="View details">
+      <NswButton key="view" type="primary" aria-label="View details">
         View Details
       </NswButton>,
       <NswButton key="new" aria-label="Process another">
@@ -41,7 +41,7 @@ export const Error: Story = {
     title: 'Payment Processing Failed',
     subTitle: 'Please check the payment details and try again. Error code: ERR-4001',
     extra: [
-      <NswButton key="retry" variant="primary" aria-label="Retry">
+      <NswButton key="retry" type="primary" aria-label="Retry">
         Retry
       </NswButton>,
       <NswButton key="support" aria-label="Contact support">
@@ -58,7 +58,7 @@ export const Warning: Story = {
     title: 'Payment Requires Review',
     subTitle: 'This payment has been flagged for manual review due to amount threshold.',
     extra: [
-      <NswButton key="review" variant="primary" aria-label="Review now">
+      <NswButton key="review" type="primary" aria-label="Review now">
         Review Now
       </NswButton>,
     ],
@@ -81,7 +81,7 @@ export const NotFound: Story = {
     title: 'Page Not Found',
     subTitle: 'Sorry, the page you visited does not exist.',
     extra: [
-      <NswButton key="home" variant="primary" aria-label="Go home">
+      <NswButton key="home" type="primary" aria-label="Go home">
         Back to Home
       </NswButton>,
     ],
@@ -95,7 +95,7 @@ export const Forbidden: Story = {
     title: 'Access Denied',
     subTitle: 'Sorry, you do not have permission to access this page.',
     extra: [
-      <NswButton key="home" variant="primary" aria-label="Go home">
+      <NswButton key="home" type="primary" aria-label="Go home">
         Back to Home
       </NswButton>,
       <NswButton key="login" aria-label="Login">
@@ -112,7 +112,7 @@ export const ServerError: Story = {
     title: 'Server Error',
     subTitle: 'Sorry, something went wrong on our end. Please try again later.',
     extra: [
-      <NswButton key="retry" variant="primary" aria-label="Retry">
+      <NswButton key="retry" type="primary" aria-label="Retry">
         Retry
       </NswButton>,
     ],

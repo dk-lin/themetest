@@ -5,17 +5,17 @@ import { PageShell } from './PageShell';
 
 const E403 = () => (
   <PageShell selectedKey="home" breadcrumbs={['Home', 'Exception', '403']}>
-    <Result status="403" title="403" subTitle="Sorry, you are not authorised to access this page." extra={<NswButton variant="primary">Back Home</NswButton>} />
+    <Result status="403" title="403" subTitle="Sorry, you are not authorised to access this page." extra={<NswButton type="primary">Back Home</NswButton>} />
   </PageShell>
 );
 const E404 = () => (
   <PageShell selectedKey="home" breadcrumbs={['Home', 'Exception', '404']}>
-    <Result status="404" title="404" subTitle="Sorry, the page you visited does not exist." extra={<NswButton variant="primary">Back Home</NswButton>} />
+    <Result status="404" title="404" subTitle="Sorry, the page you visited does not exist." extra={<NswButton type="primary">Back Home</NswButton>} />
   </PageShell>
 );
 const E500 = () => (
   <PageShell selectedKey="home" breadcrumbs={['Home', 'Exception', '500']}>
-    <Result status="500" title="500" subTitle="Sorry, something went wrong on the server." extra={<NswButton variant="primary">Back Home</NswButton>} />
+    <Result status="500" title="500" subTitle="Sorry, something went wrong on the server." extra={<NswButton type="primary">Back Home</NswButton>} />
   </PageShell>
 );
 

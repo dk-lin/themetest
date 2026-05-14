@@ -134,12 +134,11 @@ export const Compact: Story = {
   render: () => (
     <NswSpace direction="vertical" size="large">
       <NswSpace.Compact>
-        <NswInput label="" placeholder="Search..." style={{ width: 200 }} />
-        <NswButton variant="primary" aria-label="Search">Search</NswButton>
+        <NswInput placeholder="Search..." style={{ width: 200 }} />
+        <NswButton type="primary" aria-label="Search">Search</NswButton>
       </NswSpace.Compact>
       <NswSpace.Compact>
         <NswSelect
-          label=""
           options={[
             { value: 'all', label: 'All' },
             { value: 'pending', label: 'Pending' },
@@ -147,7 +146,7 @@ export const Compact: Story = {
           defaultValue="all"
           style={{ width: 100 }}
         />
-        <NswInput label="" placeholder="Filter..." style={{ width: 150 }} />
+        <NswInput placeholder="Filter..." style={{ width: 150 }} />
         <NswButton aria-label="Apply">Apply</NswButton>
       </NswSpace.Compact>
     </NswSpace>

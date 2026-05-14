@@ -96,8 +96,8 @@ const columns = [
     key: 'actions',
     render: () => (
       <Space>
-        <NswButton variant="ghost" size="small">View</NswButton>
-        <NswButton variant="ghost" size="small">Edit</NswButton>
+        <NswButton type="text" size="small">View</NswButton>
+        <NswButton type="text" size="small">Edit</NswButton>
       </Space>
     ),
   },

@@ -84,7 +84,7 @@ export const HoverTrigger: Story = {
 export const CustomTrigger: Story = {
   render: () => (
     <NswDropdown menu={{ items }} trigger={['click']}>
-      <NswButton variant="primary" aria-label="Open menu">
+      <NswButton type="primary" aria-label="Open menu">
         Custom Button <DownOutlined />
       </NswButton>
     </NswDropdown>
@@ -95,7 +95,7 @@ export const IconTrigger: Story = {
   render: () => (
     <NswDropdown menu={{ items }} trigger={['click']}>
       <NswButton 
-        variant="secondary" 
+        type="default" 
         aria-label="More actions"
         icon={<MoreOutlined />}
       />

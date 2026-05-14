@@ -14,8 +14,8 @@ const Page = () => (
         <Form.Item label="Taxable Amount" name="amount" rules={[{ required: true }]}><InputNumber prefix="$" style={{ width: '100%' }} min={0} /></Form.Item>
         <Form.Item label="Notes" name="notes"><Input.TextArea rows={4} /></Form.Item>
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-          <NswButton variant="secondary">Cancel</NswButton>
-          <NswButton variant="primary">Submit</NswButton>
+          <NswButton type="default">Cancel</NswButton>
+          <NswButton type="primary">Submit</NswButton>
         </div>
       </Form>
     </Card>

@@ -86,7 +86,7 @@ function ImportReconciliationPage() {
       selectedKey="import-reconciliation"
       breadcrumb={[{ label: 'Payment integrator' }, { label: 'Reconciliation' }, { label: 'Import reconciliation', active: true }]}
       title="Import reconciliation"
-      headerExtra={<NswButton variant="primary" icon={<SaveOutlined />} onClick={handleSave}>Save reconciliation</NswButton>}
+      headerExtra={<NswButton type="primary" icon={<SaveOutlined />} onClick={handleSave}>Save reconciliation</NswButton>}
       headerTabs={
         <Tabs defaultActiveKey="current" style={{ marginTop: 8 }} items={[
           { key: 'current', label: 'Current' },
@@ -154,7 +154,7 @@ function ImportReconciliationPage() {
             <NswText strong style={{ textAlign: 'right' }}>{fmtAud(bankTotal)}</NswText>
             <NswText strong style={{ textAlign: 'right', color: Math.abs(variance) > 0.01 ? nswTokens.status.error : nswTokens.status.success }}>{fmtAud(variance)}</NswText>
           </div>
-          <NswButton variant="secondary" icon={<PlusOutlined />} onClick={addRow} style={{ marginTop: 12 }} block>Add row</NswButton>
+          <NswButton type="default" icon={<PlusOutlined />} onClick={addRow} style={{ marginTop: 12 }} block>Add row</NswButton>
         </NswCard>
 
         {/* Transfer */}

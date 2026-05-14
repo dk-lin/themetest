@@ -40,7 +40,7 @@ const colSearch = (dataIndex: keyof Txn): Partial<ProColumns<Txn>> => ({
   filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => (
     <div style={{ padding: 8 }}>
       <Input placeholder="Search" value={selectedKeys[0]} onChange={(e) => setSelectedKeys(e.target.value ? [e.target.value] : [])} onPressEnter={() => confirm()} style={{ marginBottom: 8, display: 'block' }} />
-      <Space><NswButton variant="primary" onClick={() => confirm()} icon={<SearchOutlined />} size="small">Search</NswButton><NswButton variant="secondary" onClick={() => { clearFilters?.(); confirm(); }} size="small">Reset</NswButton></Space>
+      <Space><NswButton type="primary" onClick={() => confirm()} icon={<SearchOutlined />} size="small">Search</NswButton><NswButton type="default" onClick={() => { clearFilters?.(); confirm(); }} size="small">Reset</NswButton></Space>
     </div>
   ),
   filterIcon: (filtered: boolean) => <SearchOutlined style={{ color: filtered ? nswTokens.brand.supplementary : undefined }} />,
@@ -110,8 +110,8 @@ function ErrorResolutionPage() {
 
     <NswDrawer title={selected ? 'Transaction ' + selected.sourceReceiptId : ''} open={drawerOpen} onClose={() => setDrawerOpen(false)} width={520}
       footer={<div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-        <NswButton variant="secondary" onClick={() => setDrawerOpen(false)}>Cancel</NswButton>
-        <NswButton variant="primary" icon={<SaveOutlined />} onClick={handleSave}>Save changes</NswButton>
+        <NswButton type="default" onClick={() => setDrawerOpen(false)}>Cancel</NswButton>
+        <NswButton type="primary" icon={<SaveOutlined />} onClick={handleSave}>Save changes</NswButton>
       </div>}>
       {selected && (<>
         <div style={{ display: 'flex', flexDirection: 'column', marginBottom: 24 }}>

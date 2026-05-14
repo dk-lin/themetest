@@ -40,7 +40,7 @@ function PaymentChannelsPage() {
         columns={columns} dataSource={data} rowKey="key" search={false}
         pagination={false} options={{ density: true, setting: true }}
         headerTitle="Channel breakdown" size="middle"
-        toolBarRender={() => [<NswRangePicker key="date" label="Date range" hideLabel style={{ width: 280 }} />]}
+        toolBarRender={() => [<NswRangePicker key="date" style={{ width: 280 }} />]}
       />
     </PageShell>
     </ProConfigProvider>
