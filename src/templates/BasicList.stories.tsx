@@ -33,8 +33,8 @@ const Page = () => (
           <NswList.Item
             key={item.id}
             actions={[
-              <NswButton key="edit" variant="ghost" size="small">Edit</NswButton>,
-              <NswButton key="del" variant="ghost" size="small">Delete</NswButton>,
+              <NswButton key="edit" type="text" size="small">Edit</NswButton>,
+              <NswButton key="del" type="text" size="small">Delete</NswButton>,
             ]}
           >
             <NswList.Item.Meta

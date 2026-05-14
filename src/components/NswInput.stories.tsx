@@ -7,10 +7,7 @@ const meta: Meta<typeof NswInput> = {
   component: NswInput,
   tags: ['autodocs'],
   argTypes: {
-    label: { control: 'text' },
     placeholder: { control: 'text' },
-    helperText: { control: 'text' },
-    error: { control: 'text' },
     disabled: { control: 'boolean' },
   },
 };
@@ -19,17 +16,17 @@ export default meta;
 type Story = StoryObj<typeof NswInput>;
 
 export const Default: Story = {
-  args: { label: 'Full Name', placeholder: 'Enter your name' },
+  args: { placeholder: 'Enter your name' },
 };
 
-export const WithHelperText: Story = {
-  args: { label: 'Email', placeholder: 'name@example.com', helperText: 'We will not share your email' },
+export const WithPlaceholder: Story = {
+  args: { placeholder: 'name@example.com' },
 };
 
-export const WithError: Story = {
-  args: { label: 'Email', placeholder: 'name@example.com', error: 'Please enter a valid email' },
+export const Disabled: Story = {
+  args: { placeholder: 'Disabled input', disabled: true },
 };
 
 export const WithPrefix: Story = {
-  args: { label: 'Username', placeholder: 'Enter username', prefix: <UserOutlined /> },
+  args: { placeholder: 'Enter username', prefix: <UserOutlined /> },
 };

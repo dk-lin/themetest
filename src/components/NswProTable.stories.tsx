@@ -74,8 +74,8 @@ const columns: ProColumns<PaymentRecord>[] = [
     width: 160,
     render: () => (
       <Space>
-        <NswButton variant="ghost" size="small">View</NswButton>
-        <NswButton variant="ghost" size="small">Edit</NswButton>
+        <NswButton type="text" size="small">View</NswButton>
+        <NswButton type="text" size="small">Edit</NswButton>
       </Space>
     ),
   },
@@ -112,7 +112,7 @@ export const Default: Story = {
       dateFormatter="string"
       headerTitle={<TableHeader>Payment Transactions</TableHeader>}
       toolBarRender={() => [
-        <NswButton key="add" variant="primary">New Payment</NswButton>,
+        <NswButton key="add" type="primary">New Payment</NswButton>,
       ]}
     />
   ),
@@ -129,7 +129,7 @@ export const WithSearch: Story = {
       headerTitle={<TableHeader>Searchable Payments</TableHeader>}
       search={{ labelWidth: 'auto' }}
       toolBarRender={() => [
-        <NswButton key="export" variant="secondary">Export</NswButton>,
+        <NswButton key="export" type="default">Export</NswButton>,
       ]}
     />
   ),
@@ -147,8 +147,8 @@ export const WithRowSelection: Story = {
       headerTitle={<TableHeader>Select Payments</TableHeader>}
       rowSelection={{}}
       toolBarRender={() => [
-        <NswButton key="allocate" variant="primary">Allocate Selected</NswButton>,
-        <NswButton key="export" variant="secondary">Export</NswButton>,
+        <NswButton key="allocate" type="primary">Allocate Selected</NswButton>,
+        <NswButton key="export" type="default">Export</NswButton>,
       ]}
     />
   ),
@@ -192,7 +192,7 @@ export const Editable: Story = {
         headerTitle={<TableHeader>Editable Payments</TableHeader>}
         editable={{ type: 'multiple' }}
         toolBarRender={() => [
-          <NswButton key="add" variant="primary">Add Row</NswButton>,
+          <NswButton key="add" type="primary">Add Row</NswButton>,
         ]}
       />
     );

@@ -6,9 +6,9 @@ const meta: Meta<typeof NswButton> = {
   component: NswButton,
   tags: ['autodocs'],
   argTypes: {
-    variant: {
+    type: {
       control: 'select',
-      options: ['primary', 'secondary', 'danger', 'ghost'],
+      options: ['primary', 'default', 'dashed', 'text', 'link'],
     },
     size: {
       control: 'select',
@@ -16,6 +16,7 @@ const meta: Meta<typeof NswButton> = {
     },
     disabled: { control: 'boolean' },
     loading: { control: 'boolean' },
+    danger: { control: 'boolean' },
   },
 };
 
@@ -23,28 +24,28 @@ export default meta;
 type Story = StoryObj<typeof NswButton>;
 
 export const Primary: Story = {
-  args: { variant: 'primary', children: 'Primary Button' },
+  args: { type: 'primary', children: 'Primary Button' },
 };
 
 export const Secondary: Story = {
-  args: { variant: 'secondary', children: 'Secondary Button' },
+  args: { type: 'default', children: 'Secondary Button' },
 };
 
 export const Danger: Story = {
-  args: { variant: 'danger', children: 'Danger Button' },
+  args: { danger: true, children: 'Danger Button' },
 };
 
 export const Ghost: Story = {
-  args: { variant: 'ghost', children: 'Ghost Button' },
+  args: { type: 'text', children: 'Ghost Button' },
 };
 
 export const AllVariants: Story = {
   render: () => (
     <div style={{ display: 'flex', gap: 16 }}>
-      <NswButton variant="primary">Primary</NswButton>
-      <NswButton variant="secondary">Secondary</NswButton>
-      <NswButton variant="danger">Danger</NswButton>
-      <NswButton variant="ghost">Ghost</NswButton>
+      <NswButton type="primary">Primary</NswButton>
+      <NswButton type="default">Secondary</NswButton>
+      <NswButton danger>Danger</NswButton>
+      <NswButton type="text">Ghost</NswButton>
     </div>
   ),
 };

@@ -108,7 +108,6 @@ export const WithInputNumber: Story = {
           />
         </div>
         <NswInputNumber
-          label=""
           min={1}
           max={100}
           style={{ width: 80 }}

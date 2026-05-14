@@ -48,9 +48,9 @@ const Page = () => (
 
         <NswDivider />
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-          <NswButton variant="ghost">Cancel</NswButton>
-          <NswButton variant="secondary">Save Draft</NswButton>
-          <NswButton variant="primary">Submit</NswButton>
+          <NswButton type="text">Cancel</NswButton>
+          <NswButton type="default">Save Draft</NswButton>
+          <NswButton type="primary">Submit</NswButton>
         </div>
       </Form>
     </Card>

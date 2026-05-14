@@ -24,9 +24,9 @@ function LoginPage() {
             <NswText type="secondary">Sign in with your NSW Government account</NswText>
           </div>
           <NswSpace direction="vertical" size="middle" style={{ width: '100%' }}>
-            <NswInput label="Email" size="large" prefix={<UserOutlined />} placeholder="Email address" defaultValue="demo@revenue.nsw.gov.au" />
-            <NswInput label="Password" type="password" size="large" prefix={<LockOutlined />} placeholder="Password" defaultValue="password123" />
-            <NswButton variant="primary" size="large" block loading={loading} onClick={() => { setLoading(true); setTimeout(() => setLoading(false), 1500); }}>
+            <NswInput size="large" prefix={<UserOutlined />} placeholder="Email address" defaultValue="demo@revenue.nsw.gov.au" />
+            <NswInput type="password" size="large" prefix={<LockOutlined />} placeholder="Password" defaultValue="password123" />
+            <NswButton type="primary" size="large" block loading={loading} onClick={() => { setLoading(true); setTimeout(() => setLoading(false), 1500); }}>
               Sign in with OAuth
             </NswButton>
             <NswText type="secondary" style={{ fontSize: 12, display: 'block', textAlign: 'center' }}>

@@ -9,19 +9,19 @@ import { nswTokens, splitBorder, summaryRowBg } from '../theme';
 type SummaryRow = { key: string; source: string; fileDate: string; transaction: number; bulkPayment: number | null; children?: SummaryRow[] };
 const summaryData: SummaryRow[] = [
   { key: '1', source: 'Westpac Direct Credit', fileDate: '', transaction: 12450230.10 + 10234100.00, bulkPayment: null, children: [
-    { key: '1-1', source: 'Westpac Direct Credit', fileDate: '20MAR25 0645 AEST', transaction: 12450230.10, bulkPayment: null },
-    { key: '1-2', source: 'Westpac Direct Credit', fileDate: '19MAR25 0645 AEST', transaction: 10234100.00, bulkPayment: null },
+    { key: '1-1', source: 'Westpac Direct Credit', fileDate: '20/03/2025 06:45:00', transaction: 12450230.10, bulkPayment: null },
+    { key: '1-2', source: 'Westpac Direct Credit', fileDate: '19/03/2025 06:45:00', transaction: 10234100.00, bulkPayment: null },
   ]},
-  { key: '2', source: 'Westpac Australia Post - Invoices', fileDate: '19MAR25 0645 AEST', transaction: 1077623.30, bulkPayment: 1346445.51 },
-  { key: '3', source: 'Westpac BPAY - Returns', fileDate: '20MAR25 0645 AEST', transaction: 892371.29, bulkPayment: 892371.29 },
-  { key: '4', source: 'Westpac BPAY - Invoices', fileDate: '20MAR25 0645 AEST', transaction: 8561694.06, bulkPayment: 8561694.06 },
-  { key: '5', source: 'Westpac Direct Debit', fileDate: '20MAR25 0645 AEST', transaction: 3171037.52, bulkPayment: 3171037.52 },
+  { key: '2', source: 'Westpac Australia Post - Invoices', fileDate: '19/03/2025 06:45:00', transaction: 1077623.30, bulkPayment: 1346445.51 },
+  { key: '3', source: 'Westpac BPAY - Returns', fileDate: '20/03/2025 06:45:00', transaction: 892371.29, bulkPayment: 892371.29 },
+  { key: '4', source: 'Westpac BPAY - Invoices', fileDate: '20/03/2025 06:45:00', transaction: 8561694.06, bulkPayment: 8561694.06 },
+  { key: '5', source: 'Westpac Direct Debit', fileDate: '20/03/2025 06:45:00', transaction: 3171037.52, bulkPayment: 3171037.52 },
   { key: '6', source: 'Westpac Web Credit Card - Invoices', fileDate: '', transaction: 2076689.83 + 1534210.45, bulkPayment: 2076689.83 + 1534210.45, children: [
-    { key: '6-1', source: 'Westpac Web Credit Card - Invoices', fileDate: '20MAR25 0645 AEST', transaction: 2076689.83, bulkPayment: 2076689.83 },
-    { key: '6-2', source: 'Westpac Web Credit Card - Invoices', fileDate: '19MAR25 0645 AEST', transaction: 1534210.45, bulkPayment: 1534210.45 },
+    { key: '6-1', source: 'Westpac Web Credit Card - Invoices', fileDate: '20/03/2025 06:45:00', transaction: 2076689.83, bulkPayment: 2076689.83 },
+    { key: '6-2', source: 'Westpac Web Credit Card - Invoices', fileDate: '19/03/2025 06:45:00', transaction: 1534210.45, bulkPayment: 1534210.45 },
   ]},
-  { key: '7', source: 'Westpac IVR Credit Card - Invoices', fileDate: '20MAR25 0645 AEST', transaction: 218899.00, bulkPayment: 218899.00 },
-  { key: '8', source: 'Westpac Service NSW - Invoices', fileDate: '19MAR25 0645 AEST', transaction: 37358.35, bulkPayment: 48016.85 },
+  { key: '7', source: 'Westpac IVR Credit Card - Invoices', fileDate: '20/03/2025 06:45:00', transaction: 218899.00, bulkPayment: 218899.00 },
+  { key: '8', source: 'Westpac Service NSW - Invoices', fileDate: '19/03/2025 06:45:00', transaction: 37358.35, bulkPayment: 48016.85 },
 ];
 
 const fmtAud = (v: number) => (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString('en-AU', { minimumFractionDigits: 2 });
@@ -39,10 +39,10 @@ const defaultClosingBalance = 1394462.36;
 type RecRow = { id: string; description: string; fileDate: string; systemAmount: number; bankAmount: number };
 
 const initialData: RecRow[] = [
-  { id: '1', description: 'Australia Post AP Invoices', fileDate: '20MAR25 0645 AEST', systemAmount: 1077623.30, bankAmount: 1346445.51 },
-  { id: '2', description: 'Australia Post AP Returns', fileDate: '20MAR25 0645 AEST', systemAmount: 0, bankAmount: 0 },
-  { id: '3', description: 'Service NSW Invoices', fileDate: '20MAR25 0645 AEST', systemAmount: 37358.35, bankAmount: 48016.85 },
-  { id: '4', description: 'Service NSW Returns', fileDate: '20MAR25 0645 AEST', systemAmount: 0, bankAmount: 0 },
+  { id: '1', description: 'Australia Post AP Invoices', fileDate: '20/03/2025 06:45:00', systemAmount: 1077623.30, bankAmount: 1346445.51 },
+  { id: '2', description: 'Australia Post AP Returns', fileDate: '20/03/2025 06:45:00', systemAmount: 0, bankAmount: 0 },
+  { id: '3', description: 'Service NSW Invoices', fileDate: '20/03/2025 06:45:00', systemAmount: 37358.35, bankAmount: 48016.85 },
+  { id: '4', description: 'Service NSW Returns', fileDate: '20/03/2025 06:45:00', systemAmount: 0, bankAmount: 0 },
 ];
 
 type TransferRow = { id: string; accountName: string; accountNumber: string; amount: number };

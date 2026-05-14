@@ -37,7 +37,7 @@ const colSearch = (dataIndex: keyof Txn): Partial<ProColumns<Txn>> => ({
   filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => (
     <div style={{ padding: 8 }}>
       <Input placeholder="Search" value={selectedKeys[0]} onChange={(e) => setSelectedKeys(e.target.value ? [e.target.value] : [])} onPressEnter={() => confirm()} style={{ marginBottom: 8, display: 'block' }} />
-      <Space><NswButton variant="primary" onClick={() => confirm()} icon={<SearchOutlined />} size="small">Search</NswButton><NswButton variant="secondary" onClick={() => { clearFilters?.(); confirm(); }} size="small">Reset</NswButton></Space>
+      <Space><NswButton type="primary" onClick={() => confirm()} icon={<SearchOutlined />} size="small">Search</NswButton><NswButton type="default" onClick={() => { clearFilters?.(); confirm(); }} size="small">Reset</NswButton></Space>
     </div>
   ),
   filterIcon: (filtered: boolean) => <SearchOutlined style={{ color: filtered ? nswTokens.brand.supplementary : undefined }} />,

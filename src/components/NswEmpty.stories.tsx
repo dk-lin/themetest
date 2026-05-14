@@ -26,7 +26,7 @@ export const NoDescription: Story = {
 export const WithAction: Story = {
   render: () => (
     <NswEmpty description="No files uploaded yet">
-      <NswButton variant="primary">Upload File</NswButton>
+      <NswButton type="primary">Upload File</NswButton>
     </NswEmpty>
   ),
 };
@@ -42,7 +42,7 @@ export const CustomImage: Story = {
       imageStyle={{ height: 60 }}
       description="Custom empty state"
     >
-      <NswButton variant="primary">Create New</NswButton>
+      <NswButton type="primary">Create New</NswButton>
     </NswEmpty>
   ),
 };

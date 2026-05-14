@@ -51,10 +51,10 @@ export const WithForm: Story = {
           title="Edit Transaction"
           open={open}
           onClose={() => setOpen(false)}
-          extra={<NswButton variant="primary" onClick={() => setOpen(false)}>Save</NswButton>}
+          extra={<NswButton type="primary" onClick={() => setOpen(false)}>Save</NswButton>}
         >
-          <NswInput label="PRN" placeholder="Enter PRN" />
-          <NswInput label="Amount" placeholder="0.00" prefix="$" />
+          <NswInput placeholder="Enter PRN" />
+          <NswInput placeholder="0.00" prefix="$" />
         </NswDrawer>
       </>
     );

@@ -64,7 +64,7 @@ const Page = () => {
                   <div style={{ textAlign: 'center', marginBottom: 12 }}><NswAvatar size={48} alt={a.title} style={{ background: nswTokens.brand.supplementary }}>{a.initials}</NswAvatar></div>
                   <h4 style={{ textAlign: 'center', color: nswTokens.grey['01'] }}>{a.title}</h4>
                   <p style={{ textAlign: 'center', color: nswTokens.grey['02'], fontSize: 13 }}>{a.desc}</p>
-                  <div style={{ textAlign: 'center' }}><NswButton variant="ghost" size="small">Open</NswButton></div>
+                  <div style={{ textAlign: 'center' }}><NswButton type="text" size="small">Open</NswButton></div>
                 </Card>
               </Col>
             ))}</Row>

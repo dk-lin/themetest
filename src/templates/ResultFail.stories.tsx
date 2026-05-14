@@ -10,7 +10,7 @@ const Page = () => (
       status="error"
       title="Submission Failed"
       subTitle="Please review the errors below and try again."
-      extra={<NswButton variant="primary">Try Again</NswButton>}
+      extra={<NswButton type="primary">Try Again</NswButton>}
     />
     <div style={{ maxWidth: 600, margin: '0 auto' }}>
       <NswAlert type="error" message="Validation Errors" description={

@@ -70,8 +70,8 @@ function FileManagementPage() {
             <Select placeholder="File type" allowClear style={{ width: 220 }} onChange={(v: string) => setTypeFilter(v || null)} options={fileTypes.map(t => ({ label: t, value: t }))} />
           </Space>
           <Space>
-            <NswButton variant="secondary" icon={<ReloadOutlined />} onClick={() => message.info('Refreshing...')}>Refresh</NswButton>
-            <NswButton variant="primary" icon={<ExportOutlined />} onClick={() => message.success('Logs exported to CSV')}>Export</NswButton>
+            <NswButton type="default" icon={<ReloadOutlined />} onClick={() => message.info('Refreshing...')}>Refresh</NswButton>
+            <NswButton type="primary" icon={<ExportOutlined />} onClick={() => message.success('Logs exported to CSV')}>Export</NswButton>
           </Space>
         </div>
         <NswTable dataSource={filtered} columns={columns} pagination={{ pageSize: 20 }} size="middle" rowKey="key" scroll={{ x: 1100 }} />

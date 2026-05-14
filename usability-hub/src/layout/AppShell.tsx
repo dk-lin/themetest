@@ -77,8 +77,8 @@ export default function AppShell() {
     .map((m) => m.key);
 
   const avatarMenuItems: MenuProps['items'] = [
-    { key: 'status', label: <Text style={{ fontSize: nswTokens.typography.size.sm, color: nswTokens.grey['02'] }}>Status as: 09SEP24 1324 AEST</Text>, disabled: true },
-    { key: 'login', label: <Text style={{ fontSize: nswTokens.typography.size.sm, color: nswTokens.grey['02'] }}>Last login: 09SEP24 1324 AEST</Text>, disabled: true },
+    { key: 'status', label: <Text style={{ fontSize: nswTokens.typography.size.sm, color: nswTokens.grey['02'] }}>Status as: 09/09/2024 13:24:00</Text>, disabled: true },
+    { key: 'login', label: <Text style={{ fontSize: nswTokens.typography.size.sm, color: nswTokens.grey['02'] }}>Last login: 09/09/2024 13:24:00</Text>, disabled: true },
     { type: 'divider' },
     { key: 'logout', label: 'Log out', icon: <LogoutOutlined />, danger: true },
   ];

@@ -22,8 +22,7 @@ const revTypes = ['ERR-20','ERR-30','ERR-50','ERR-10','ERR-45','ERR-3','ERR-1','
 const retPeriods = ['Q1 2024','Q2 2024','Q3 2024','Q4 2024','FY2024'];
 const fmtAud = (v: number) => '$' + v.toLocaleString('en-AU', { minimumFractionDigits: 2 });
 const toDtg = (d: Date) => {
-  const months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
-  return String(d.getDate()).padStart(2,'0') + months[d.getMonth()] + String(d.getFullYear()).slice(2) + ' ' + String(d.getHours()).padStart(2,'0') + String(d.getMinutes()).padStart(2,'0') + ' AEST';
+  return String(d.getDate()).padStart(2,'0') + '/' + String(d.getMonth()+1).padStart(2,'0') + '/' + d.getFullYear() + ' ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0') + ':' + String(d.getSeconds()).padStart(2,'0');
 };
 
 const allTxns: Txn[] = (rawData as any[]).map((t: any, i: number) => ({

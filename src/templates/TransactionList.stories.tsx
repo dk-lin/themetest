@@ -230,7 +230,7 @@ const TransactionListPage = () => {
               pagination={{ defaultPageSize: 50, showSizeChanger: true, showQuickJumper: true, pageSizeOptions: ['50', '100', '200', '500'] }}
               toolBarRender={() => [
                 <div key="date" style={{ marginBottom: -nswTokens.spacing.md }}>
-                  <NswDatePicker label="Filter date" hideLabel placeholder="Select date" style={{ width: 160 }} />
+                  <NswDatePicker placeholder="Select date" style={{ width: 160 }} />
                 </div>,
               ]}
               toolbar={{ search: { placeholder: 'Search transactions...', allowClear: true, style: { width: 232 }, onSearch: (v: string) => setSearchText(v) } }}
@@ -247,8 +247,8 @@ const TransactionListPage = () => {
       width={480}
       footer={
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: nswTokens.spacing.sm }}>
-          <NswButton variant="secondary" onClick={() => setDrawerOpen(false)}>Cancel</NswButton>
-          <NswButton variant="primary" onClick={() => setDrawerOpen(false)}>Update</NswButton>
+          <NswButton type="default" onClick={() => setDrawerOpen(false)}>Cancel</NswButton>
+          <NswButton type="primary" onClick={() => setDrawerOpen(false)}>Update</NswButton>
         </div>
       }
     >

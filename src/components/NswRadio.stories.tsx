@@ -13,7 +13,6 @@ type Story = StoryObj<typeof NswRadioGroup>;
 
 export const Default: Story = {
   args: {
-    label: 'Payment method',
     options: [
       { label: 'Credit Card', value: 'card' },
       { label: 'Bank Transfer', value: 'bank' },
@@ -26,7 +25,6 @@ export const Default: Story = {
 export const Vertical: Story = {
   render: () => (
     <NswRadioGroup
-      label="Select frequency"
       options={[
         { label: 'Daily', value: 'daily' },
         { label: 'Weekly', value: 'weekly' },
@@ -40,7 +38,6 @@ export const Vertical: Story = {
 
 export const ButtonStyle: Story = {
   args: {
-    label: 'View mode',
     options: [
       { label: 'List', value: 'list' },
       { label: 'Grid', value: 'grid' },
@@ -51,13 +48,12 @@ export const ButtonStyle: Story = {
   },
 };
 
-export const WithError: Story = {
+export const Disabled: Story = {
   args: {
-    label: 'Required selection',
     options: [
       { label: 'Yes', value: 'yes' },
       { label: 'No', value: 'no' },
     ],
-    error: 'Please make a selection',
+    disabled: true,
   },
 };

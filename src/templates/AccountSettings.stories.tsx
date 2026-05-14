@@ -13,7 +13,7 @@ const sections: Record<string, React.ReactNode> = {
       <Form.Item label="Email" name="email" initialValue="jane.smith@revenue.nsw.gov.au"><Input /></Form.Item>
       <Form.Item label="Phone" name="phone" initialValue="+61 2 9000 0000"><Input /></Form.Item>
       <Form.Item label="Bio" name="bio" initialValue="Senior Assessment Officer, Payroll Tax Division"><Input.TextArea rows={3} /></Form.Item>
-      <NswButton variant="primary">Save</NswButton>
+      <NswButton type="primary">Save</NswButton>
     </Form>
   ),
   security: (
@@ -21,13 +21,13 @@ const sections: Record<string, React.ReactNode> = {
       <Form.Item label="Current Password" name="current"><Input.Password /></Form.Item>
       <Form.Item label="New Password" name="new"><Input.Password /></Form.Item>
       <Form.Item label="Confirm Password" name="confirm"><Input.Password /></Form.Item>
-      <NswButton variant="primary">Update Password</NswButton>
+      <NswButton type="primary">Update Password</NswButton>
     </Form>
   ),
   notifications: (
     <div style={{ maxWidth: 480 }}>
       <p style={{ color: nswTokens.grey['02'] }}>Notification preferences are managed through your department's IT portal.</p>
-      <NswButton variant="secondary">Open IT Portal</NswButton>
+      <NswButton type="default">Open IT Portal</NswButton>
     </div>
   ),
 };

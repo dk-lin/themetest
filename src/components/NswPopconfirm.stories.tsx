@@ -28,7 +28,7 @@ export const Delete: Story = {
       okButtonProps={{ danger: true }}
       onConfirm={() => console.log('Deleted')}
     >
-      <NswButton variant="danger">Delete</NswButton>
+      <NswButton danger>Delete</NswButton>
     </NswPopconfirm>
   ),
 };
@@ -40,7 +40,7 @@ export const WithDescription: Story = {
       description="Once submitted, you cannot make further changes."
       onConfirm={() => console.log('Submitted')}
     >
-      <NswButton variant="primary">Submit</NswButton>
+      <NswButton type="primary">Submit</NswButton>
     </NswPopconfirm>
   ),
 };

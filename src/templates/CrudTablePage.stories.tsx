@@ -42,7 +42,7 @@ const CrudTablePage = () => {
     { title: 'Amount', dataIndex: 'amount', sorter: (a, b) => a.amount - b.amount, render: (_, r) => `$${r.amount.toLocaleString('en-AU', { minimumFractionDigits: 2 })}` },
     { title: 'Due Date', dataIndex: 'dueDate', valueType: 'date', sorter: (a, b) => a.dueDate.localeCompare(b.dueDate) },
     { title: 'Status', dataIndex: 'status', render: (_, r) => <StatusBadge type={statusMap[r.status]}>{r.status}</StatusBadge>, filters: true, onFilter: true, valueEnum: { Active: { text: 'Active' }, Overdue: { text: 'Overdue' }, Paid: { text: 'Paid' }, Draft: { text: 'Draft' } } },
-    { title: 'Actions', valueType: 'option', width: 120, render: (_, r) => <NswButton variant="ghost" size="small" onClick={() => setEditRecord(r)}>Edit</NswButton> },
+    { title: 'Actions', valueType: 'option', width: 120, render: (_, r) => <NswButton type="text" size="small" onClick={() => setEditRecord(r)}>Edit</NswButton> },
   ];
 
   return (
@@ -52,8 +52,8 @@ const CrudTablePage = () => {
         search={{ labelWidth: 'auto' }} pagination={{ pageSize: 5 }} dateFormatter="string"
         headerTitle="Assessments"
         toolBarRender={() => [
-          <NswButton key="export" variant="secondary" icon={<ExportOutlined />}>Export</NswButton>,
-          <NswButton key="create" variant="primary" icon={<PlusOutlined />} onClick={() => setCreateOpen(true)}>New Assessment</NswButton>,
+          <NswButton key="export" type="default" icon={<ExportOutlined />}>Export</NswButton>,
+          <NswButton key="create" type="primary" icon={<PlusOutlined />} onClick={() => setCreateOpen(true)}>New Assessment</NswButton>,
         ]}
       />
       <NswModal title="New Assessment" open={createOpen} onCancel={() => setCreateOpen(false)} onOk={() => setCreateOpen(false)} okText="Create">

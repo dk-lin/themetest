@@ -10,8 +10,8 @@ const Page = () => (
       title="Assessment Submitted Successfully"
       subTitle="Reference: ASS-2026-007 — The taxpayer will be notified within 24 hours."
       extra={[
-        <NswButton key="list" variant="primary">Back to List</NswButton>,
-        <NswButton key="new" variant="secondary">Create Another</NswButton>,
+        <NswButton key="list" type="primary">Back to List</NswButton>,
+        <NswButton key="new" type="default">Create Another</NswButton>,
       ]}
     />
     <Descriptions bordered column={2} style={{ maxWidth: 600, margin: '0 auto' }}>

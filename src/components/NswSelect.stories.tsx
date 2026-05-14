@@ -6,11 +6,13 @@ const meta: Meta<typeof NswSelect> = {
   component: NswSelect,
   tags: ['autodocs'],
   argTypes: {
-    label: { control: 'text' },
     placeholder: { control: 'text' },
-    multiple: { control: 'boolean' },
-    searchable: { control: 'boolean' },
-    error: { control: 'text' },
+    mode: {
+      control: 'select',
+      options: ['multiple', 'tags'],
+    },
+    showSearch: { control: 'boolean' },
+    disabled: { control: 'boolean' },
   },
 };
 
@@ -24,17 +26,17 @@ const options = [
 ];
 
 export const Default: Story = {
-  args: { label: 'Revenue Type', placeholder: 'Select...', options },
+  args: { placeholder: 'Select...', options },
 };
 
 export const Multiple: Story = {
-  args: { label: 'Revenue Types', placeholder: 'Select multiple...', options, multiple: true },
+  args: { placeholder: 'Select multiple...', options, mode: 'multiple' },
 };
 
 export const Searchable: Story = {
-  args: { label: 'Revenue Type', placeholder: 'Search...', options, searchable: true },
+  args: { placeholder: 'Search...', options, showSearch: true },
 };
 
-export const WithError: Story = {
-  args: { label: 'Revenue Type', placeholder: 'Select...', options, error: 'Required field' },
+export const Disabled: Story = {
+  args: { placeholder: 'Select...', options, disabled: true },
 };

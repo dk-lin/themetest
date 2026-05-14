@@ -62,16 +62,15 @@ export const WithForm: Story = {
           okText="Save"
           cancelText="Cancel"
         >
-          <NswInput label="PRN" placeholder="Enter PRN" />
+          <NswInput placeholder="Enter PRN" />
           <NswSelect
-            label="Revenue Type"
             placeholder="Select type"
             options={[
               { value: 'payroll', label: 'Payroll Tax' },
               { value: 'land', label: 'Land Tax' },
             ]}
           />
-          <NswInput label="Amount" placeholder="0.00" prefix="$" />
+          <NswInput placeholder="0.00" prefix="$" />
         </NswModal>
       </>
     );
@@ -83,7 +82,7 @@ export const Confirmation: Story = {
     const [open, setOpen] = useState(false);
     return (
       <>
-        <NswButton variant="danger" onClick={() => setOpen(true)}>Delete</NswButton>
+        <NswButton danger onClick={() => setOpen(true)}>Delete</NswButton>
         <NswModal
           title="Confirm Deletion"
           open={open}
