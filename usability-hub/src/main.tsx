@@ -1,7 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { HashRouter } from 'react-router-dom';
-import { ConfigProvider } from 'antd';
+import { NswConfigProvider as ConfigProvider } from '../../src/components';
 import enUS from 'antd/locale/en_US';
 import App from './App';
 import { AuthProvider } from './auth';

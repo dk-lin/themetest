@@ -1,15 +1,11 @@
 import { useState } from 'react';
-import { Typography, Button, Card, Table, Descriptions, Timeline } from 'antd';
-import { DownloadOutlined } from '@ant-design/icons';
+import { NswText as Text, NswLink as Link, NswButton as Button, NswCard as Card, NswTable as Table, NswDescriptions as Descriptions, NswTimeline as Timeline, NswProTable as ProTable } from '../../../src/components';
+import type { ProColumns } from '../../../src/components';
+import { DownloadOutlined } from '../../../src/components';
 import StatusBadge from '../components/StatusBadge';
 import PageHeader from '../components/PageHeader';
-import ProTable from '@ant-design/pro-table';
-import type { ProColumns } from '@ant-design/pro-table';
-import { ProConfigProvider, enUSIntl } from '@ant-design/pro-provider';
 import { nswTokens } from '../theme';
 import rawData from './transactions.json';
-
-const { Text, Link } = Typography;
 
 type Txn = {
   key: string; id: number; receiptDate: string; importDate: string;
@@ -189,30 +185,28 @@ export default function TransactionList() {
 
   /* ── Main list view ── */
   return (
-    <ProConfigProvider intl={enUSIntl}>
-      <>
-        <PageHeader breadcrumb="Payment integrator / Reports / Transactions" title="Transactions" />
-        <div style={{ padding: 16 }}>
-          <ProTable<Txn>
-            columns={columns.map(col => ({ ...col, title: typeof col.title === 'string' ? <span style={{ whiteSpace: 'nowrap' }}>{col.title}</span> : col.title }))}
-            dataSource={filtered}
-            rowKey="key"
-            search={false}
-            dateFormatter="string"
-            headerTitle="Transactions"
-            options={{ reload: true, density: true, setting: true, fullScreen: true }}
-           
-            columnsState={{ persistenceType: 'localStorage', persistenceKey: 'pi-txn-cols-v3' }}
-            scroll={{ x: 1400 }}
-            pagination={{ defaultPageSize: 50, showSizeChanger: true, showQuickJumper: true, pageSizeOptions: ['50','100','200','500'] }}
-            toolbar={{ search: { placeholder: 'Search transactions...', allowClear: true, style: { width: 232 }, onSearch: (v: string) => setSearchText(v) } }}
-            toolBarRender={() => [
-              <Button key="export" icon={<DownloadOutlined />} onClick={() => {}}>Export</Button>,
-            ]}
-          />
-        </div>
-      </>
-    </ProConfigProvider>
+    <>
+      <PageHeader breadcrumb="Payment integrator / Reports / Transactions" title="Transactions" />
+      <div style={{ padding: 16 }}>
+        <ProTable<Txn>
+          columns={columns.map(col => ({ ...col, title: typeof col.title === 'string' ? <span style={{ whiteSpace: 'nowrap' }}>{col.title}</span> : col.title }))}
+          dataSource={filtered}
+          rowKey="key"
+          search={false}
+          dateFormatter="string"
+          headerTitle="Transactions"
+          options={{ reload: true, density: true, setting: true, fullScreen: true }}
+         
+          columnsState={{ persistenceType: 'localStorage', persistenceKey: 'pi-txn-cols-v3' }}
+          scroll={{ x: 1400 }}
+          pagination={{ defaultPageSize: 50, showSizeChanger: true, showQuickJumper: true, pageSizeOptions: ['50','100','200','500'] }}
+          toolbar={{ search: { placeholder: 'Search transactions...', allowClear: true, style: { width: 232 }, onSearch: (v: string) => setSearchText(v) } }}
+          toolBarRender={() => [
+            <Button key="export" icon={<DownloadOutlined />} onClick={() => {}}>Export</Button>,
+          ]}
+        />
+      </div>
+    </>
   );
 }
 

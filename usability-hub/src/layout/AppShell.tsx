@@ -1,17 +1,18 @@
 import { useState } from 'react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
-import { Layout, Menu, ConfigProvider, Typography, Badge, FloatButton, Drawer, Radio, Space, Divider, Button, Dropdown } from 'antd';
 import type { MenuProps } from 'antd';
 import {
+  NswLayout as Layout, NswMenu as Menu, NswConfigProvider as ConfigProvider, NswText as Text,
+  NswBadge as Badge, NswFloatButton as FloatButton, NswDrawer as Drawer, NswRadio as Radio,
+  NswSpace as Space, NswDivider as Divider, NswButton as Button, NswDropdown as Dropdown,
   MenuFoldOutlined, MenuUnfoldOutlined, DashboardOutlined, ToolOutlined,
   SearchOutlined, AuditOutlined, BarChartOutlined, SettingOutlined, ControlOutlined, ReloadOutlined,
   UserOutlined, LogoutOutlined, DownOutlined,
-} from '@ant-design/icons';
+} from '../../../src/components';
 import { useAuth } from '../auth';
 import { nswTokens } from '../theme';
 
 const { Header, Sider, Content } = Layout;
-const { Text } = Typography;
 
 const menuItems = [
   { key: '/status', icon: <DashboardOutlined />, label: 'Status' },
@@ -115,6 +116,7 @@ export default function AppShell() {
           style={{ background: nswTokens.grey.white, borderRight: '1px solid #f0f0f0', overflow: 'hidden' }}>
           <ConfigProvider theme={siderTheme}>
             <Menu
+              aria-label="Main navigation"
               mode="inline"
               selectedKeys={[selectedKey]}
               defaultOpenKeys={openKeys}

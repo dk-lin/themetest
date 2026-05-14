@@ -1,10 +1,8 @@
 import { useState } from 'react';
-import { Typography, Card, Radio, Divider, Button, message, Space } from 'antd';
-import { ReloadOutlined } from '@ant-design/icons';
+import { NswText as Text, NswCard as Card, NswDivider as Divider, NswButton as Button, NswMessage as message, NswSpace as Space, NswRadio as Radio } from '../../../src/components';
+import { ReloadOutlined } from '../../../src/components';
 import PageHeader from '../components/PageHeader';
 import { nswTokens } from '../theme';
-
-const { Text } = Typography;
 
 const scenarios = [
   { key: 'happy', label: 'Happy path', description: 'All files imported, no errors. Export has not run. 157 carried-over errors from previous day.' },

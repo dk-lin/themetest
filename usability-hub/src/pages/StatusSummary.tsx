@@ -1,12 +1,10 @@
-import { Card, Table, Typography, Alert, Button, Tooltip } from 'antd';
+import { NswCard as Card, NswTable as Table, NswText as Text, NswAlert as Alert, NswButton as Button, NswTooltip as Tooltip } from '../../../src/components';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CheckOutlined, ExclamationOutlined } from '@ant-design/icons';
+import { CheckOutlined, ExclamationOutlined } from '../../../src/components';
 import { nswTokens, summaryRowBg } from '../theme';
 import StatusBadge from '../components/StatusBadge';
 import PageHeader from '../components/PageHeader';
-
-const { Text } = Typography;
 
 function StatRow({ label, value, badge, color }: { label: string; value: string | number; badge?: boolean; color?: string }) {
   return (

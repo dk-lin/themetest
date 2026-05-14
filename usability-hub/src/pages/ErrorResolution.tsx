@@ -1,15 +1,11 @@
 import { useState, useMemo } from 'react';
-import { Typography, Button, Input, Space, Timeline, Select, Tabs, Alert, Checkbox, Table, Breadcrumb } from 'antd';
-import { SaveOutlined, CheckCircleOutlined, ArrowLeftOutlined, RightOutlined } from '@ant-design/icons';
+import { NswText as Text, NswLink as Link, NswButton as Button, NswInput as Input, NswSpace as Space, NswTimeline as Timeline, NswSelect as Select, NswTabs as Tabs, NswAlert as Alert, NswCheckbox as Checkbox, NswTable as Table, NswBreadcrumb as Breadcrumb, NswProTable as ProTable } from '../../../src/components';
+import type { ProColumns } from '../../../src/components';
+import { SaveOutlined, CheckCircleOutlined, ArrowLeftOutlined, RightOutlined } from '../../../src/components';
 import StatusBadge from '../components/StatusBadge';
 import PageHeader from '../components/PageHeader';
-import ProTable from '@ant-design/pro-table';
-import type { ProColumns } from '@ant-design/pro-table';
-import { ProConfigProvider, enUSIntl } from '@ant-design/pro-provider';
 import { nswTokens, splitBorder } from '../theme';
 import rawData from './transactions.json';
-
-const { Text, Link } = Typography;
 
 type AuditEntry = { time: string; action: string; user: string };
 type Txn = {
@@ -133,7 +129,6 @@ export default function ErrorResolution({ defaultState }: { defaultState?: 'spli
   const tableTitle = 'Transactions';
 
   return (
-    <ProConfigProvider intl={enUSIntl}>
       <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
         <PageHeader breadcrumb="Payment integrator / Operations / Error resolution" title="Error resolution" />
         <div style={{ display: 'flex', flex: 1, overflow: 'hidden' }}>
@@ -281,6 +276,5 @@ export default function ErrorResolution({ defaultState }: { defaultState?: 'spli
           )}
         </div>
       </div>
-    </ProConfigProvider>
   );
 }

@@ -1,5 +1,5 @@
 import { Routes, Route, useLocation } from 'react-router-dom';
-import { Card, Empty } from 'antd';
+import { NswCard as Card, NswEmpty as Empty } from '../../../src/components';
 import PageHeader from '../components/PageHeader';
 import { nswTokens } from '../theme';
 
